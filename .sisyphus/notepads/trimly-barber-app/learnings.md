@@ -744,3 +744,10 @@ public LiveData<Resource<UserEntity>> login(String email, String password) {
 - Observed `LiveData` with `getViewLifecycleOwner()` to prevent memory leaks in Fragments.
 - Managed back-stack navigation using `FLAG_ACTIVITY_NEW_TASK` and `FLAG_ACTIVITY_CLEAR_TASK` upon successful login.
 - Supported RTL using `marginStart`/`marginEnd`.
+
+### T2.8 RegisterFragment Implementation
+- **Material Design 3**: Used `TextInputLayout` and `TextInputEditText` for form inputs, restricting to Latin characters with `android:digits`.
+- **Validation**: Performed field checks (email format, password strength, password matching) directly in the Fragment before calling `AuthViewModel.register`.
+- **UI State**: Utilized `ProgressBar` to show loading state while disabling form inputs during the process to prevent duplicate submissions.
+- **RTL Support**: Constraints used `start/end` instead of `left/right` to ensure the layout automatically adapts to Arabic orientation.
+- **Role Selection**: Implemented with `RadioGroup` offering predefined String roles ("CUSTOMER", "BARBER_OWNER") matching the required UserEntity constraints.

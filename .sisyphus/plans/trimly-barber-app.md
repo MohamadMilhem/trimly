@@ -395,7 +395,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Fragment compiles, layout exists
   - **Evidence**: Read LoginFragment.java and layout XML
 
-- [ ] **T2.8**: Create `RegisterFragment` + layout
+- [x] **T2.8**: Create `RegisterFragment` + layout
   - Path: `app/src/main/java/com/trimly/ui/fragment/RegisterFragment.java`
   - Layout: `app/src/main/res/layout/fragment_register.xml`
   - TextInputLayouts for email, password, confirm password

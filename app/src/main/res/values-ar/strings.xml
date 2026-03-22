@@ -11,4 +11,13 @@
     <string name="register_link">ليس لديك حساب؟ سجل الآن</string>
     <string name="email_required">البريد الإلكتروني مطلوب</string>
     <string name="password_required">كلمة المرور مطلوبة</string>
+    <string name="register_title">تسجيل حساب جديد</string>
+    <string name="confirm_password_hint">تأكيد كلمة المرور</string>
+    <string name="register_button">تسجيل</string>
+    <string name="role_label">أنا:</string>
+    <string name="role_customer">عميل</string>
+    <string name="role_barber">صاحب صالون</string>
+    <string name="login_link">لديك حساب؟ سجل دخول</string>
+    <string name="passwords_mismatch">كلمات المرور غير متطابقة</string>
+    <string name="registration_success">تم التسجيل بنجاح! يرجى تسجيل الدخول.</string>
 </resources>

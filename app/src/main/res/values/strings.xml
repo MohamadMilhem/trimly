@@ -11,4 +11,13 @@
     <string name="register_link">Don\'t have an account? Register</string>
     <string name="email_required">Email is required</string>
     <string name="password_required">Password is required</string>
+    <string name="register_title">Register</string>
+    <string name="confirm_password_hint">Confirm Password</string>
+    <string name="register_button">Register</string>
+    <string name="role_label">I am a:</string>
+    <string name="role_customer">Customer</string>
+    <string name="role_barber">Barber Owner</string>
+    <string name="login_link">Already have an account? Login</string>
+    <string name="passwords_mismatch">Passwords do not match</string>
+    <string name="registration_success">Registration successful! Please login.</string>
 </resources>
