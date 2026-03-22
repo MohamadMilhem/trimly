@@ -91,8 +91,29 @@ public class BookingRepository {
         });
     }
     
+    /**
+     * Updates booking status with state machine validation.
+     * 
+     * <p>Validates that the status transition follows the booking state machine:</p>
+     * <ul>
+     *   <li>PENDING → CONFIRMED only</li>
+     *   <li>CONFIRMED → COMPLETED, CANCELLED, NO_SHOW</li>
+     * </ul>
+     * 
+     * <p>Retrieves current booking status, validates transition, then updates if valid.</p>
+     * 
+     * @param bookingId The booking ID to update
+     * @param newStatus The target status
+     * @throws IllegalStateException if booking not found or transition is invalid
+     */
     public void updateStatus(long bookingId, String newStatus) {
         executors.diskIO().execute(() -> {
+            BookingEntity booking = bookingDao.getByIdSync(bookingId);
+            if (booking == null) {
+                throw new IllegalStateException("Booking not found: " + bookingId);
+            }
+            
+            validateStateTransition(booking.getStatus(), newStatus);
             bookingDao.updateStatus(bookingId, newStatus);
         });
     }
@@ -132,5 +153,42 @@ public class BookingRepository {
                 }
             });
         });
+    }
+    
+    /**
+     * Validates booking status transition according to state machine rules.
+     * 
+     * <p>Valid transitions:</p>
+     * <ul>
+     *   <li>PENDING → CONFIRMED</li>
+     *   <li>CONFIRMED → COMPLETED, CANCELLED, NO_SHOW</li>
+     * </ul>
+     * 
+     * <p>All other transitions are invalid and will throw IllegalStateException.</p>
+     * 
+     * @param currentStatus Current booking status
+     * @param newStatus Target status
+     * @throws IllegalStateException if transition is invalid
+     */
+    static void validateStateTransition(String currentStatus, String newStatus) {
+        if (currentStatus == null || newStatus == null) {
+            throw new IllegalStateException("Status cannot be null");
+        }
+        
+        boolean isValid = false;
+        
+        if ("PENDING".equals(currentStatus)) {
+            isValid = "CONFIRMED".equals(newStatus);
+        } else if ("CONFIRMED".equals(currentStatus)) {
+            isValid = "COMPLETED".equals(newStatus) || 
+                      "CANCELLED".equals(newStatus) || 
+                      "NO_SHOW".equals(newStatus);
+        }
+        
+        if (!isValid) {
+            throw new IllegalStateException(
+                "Invalid status transition: " + currentStatus + " → " + newStatus
+            );
+        }
     }
 }

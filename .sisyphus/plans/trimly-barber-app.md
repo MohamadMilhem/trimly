@@ -578,20 +578,20 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Activity compiles, slots displayed
   - **Evidence**: Select service → navigate to slot selection → see available times
 
-- [ ] **T6.5**: Create `SlotAdapter` (RecyclerView)
+- [x] **T6.5**: Create `SlotAdapter` (RecyclerView)
   - Layout: `item_time_slot.xml` (chip-like button showing time, disabled if booked)
   - Click listener selects slot
   - **Definition of Done**: Adapter compiles
   - **Evidence**: Read SlotAdapter.java
 
-- [ ] **T6.6**: Implement booking confirmation logic
+- [x] **T6.6**: Implement booking confirmation logic
   - On "Confirm Booking" click: call BookingViewModel.createBooking()
   - Observe result: SUCCESS → show Toast "Booking confirmed", navigate back to Home
   - ERROR → show error message (e.g., "Slot no longer available")
   - **Definition of Done**: Booking creates successfully or shows error
   - **Evidence**: Complete booking flow → verify booking appears in database
 
-- [ ] **T6.7**: Implement booking state machine validation
+- [x] **T6.7**: Implement booking state machine validation
   - Only allow transitions: PENDING → CONFIRMED, CONFIRMED → COMPLETED/CANCELLED/NO_SHOW
   - Prevent invalid transitions (e.g., COMPLETED → PENDING)
   - **Definition of Done**: State transitions validated in BookingRepository
