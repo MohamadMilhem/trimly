@@ -150,3 +150,28 @@
 - UI ViewModels will observe LiveData<Resource<T>> and react to status changes (LOADING → show spinner, SUCCESS → show data, ERROR → show error message)
 - Example usage pattern: result.setValue(Resource.loading(null)); then later result.setValue(Resource.success(entity)); or result.setValue(Resource.error("msg", null));
 - This single wrapper class enables consistent state management across entire app data layer
+
+## [2026-03-22 17:00] Task: T1.3 - Converters Class for Room TypeConverters
+
+**What worked**:
+- Two static methods with @TypeConverter annotations implement LocalDateTime ↔ Long conversion correctly
+- `fromLocalDateTime(LocalDateTime)` chain: atZone(systemDefault()) → toInstant() → toEpochMilli() stores as milliseconds
+- `toLocalDateTime(Long)` chain: Instant.ofEpochMilli() → atZone(systemDefault()) → toLocalDateTime() reconstructs datetime
+- Null-safety implemented on both methods: null input returns null output (Room handles nullable fields correctly)
+- Package structure created: com.trimly.data.local mirrors Android resource organization convention
+- File syntax verified: proper Java 11 syntax, all imports correct (androidx.room.TypeConverter, java.time.*)
+- File location matches spec exactly: app/src/main/java/com/trimly/data/local/Converters.java
+
+**Gotchas**:
+- Java Runtime not available in environment — compile verification skipped (plan uses ./gradlew assembleDebug but JRE missing)
+- Static methods required: Room's @TypeConverter MUST be static for registration in @Database
+- ZoneId.systemDefault() is critical: database stores UTC-equivalent Long, but display respects user's timezone
+- Instance methods would NOT work: Room annotation processor expects static converters only
+
+**For future tasks**:
+- T1.4 (TrimlyApp): Will reference AppExecutors from T1.1
+- T1.5+ (Entity classes): Will use @ColumnInfo fields like `LocalDateTime bookingDate` — Converters handles serialization automatically
+- T1.7 (AppDatabase): Must register Converters via `@TypeConverters({Converters.class})` annotation on RoomDatabase class to enable conversion on all entities
+- All 8 entities (Barber, Booking, Customer, Review, Service, TimeSlot, Availability, Availability Template) can now safely use LocalDateTime for timestamps
+- Example: `@ColumnInfo(name = "created_at") private LocalDateTime createdAt;` will be automatically converted by Room using Converters.fromLocalDateTime/toLocalDateTime
+
