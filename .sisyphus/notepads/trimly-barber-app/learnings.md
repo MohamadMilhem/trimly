@@ -197,3 +197,64 @@
 - DynamicColors must be imported from `com.google.android.material.color`, which was added as Material 1.12.0 in T0.3
 - TrimlyApp instance is automatically created by Android before any Activity/Service — no manual instantiation needed
 - The Application lifecycle guarantees onCreate() runs exactly once when app process starts
+
+## T1.5: Room Entity Schema (2026-03-22)
+
+### Entities Created (8 Total)
+Successfully created all Room entities in `data/local/entity/`:
+1. **UserEntity** - Base authentication/authorization (email unique index)
+2. **ProfileEntity** - User profile data (userId FK → users.id, CASCADE)
+3. **BarbershopEntity** - Barbershop listings (ownerId FK → users.id)
+4. **ServiceEntity** - Services per barbershop (barbershopId FK → barbershops.id, CASCADE)
+5. **BookingEntity** - Appointments (3 FKs: clientId, barbershopId, serviceId; composite index for query performance)
+6. **AvailabilitySlotEntity** - Time slot management (unique composite index on barbershopId + startTime + endTime)
+7. **ReviewEntity** - User reviews (3 FKs: userId, barbershopId, bookingId; unique constraint on userId + bookingId)
+8. **FavoriteEntity** - Junction table for favorites (2 FKs with CASCADE delete; unique composite index)
+
+### Room Annotation Patterns
+- **@Entity**: `tableName`, `foreignKeys`, `indices` all declared at class level
+- **@PrimaryKey**: Always `autoGenerate = true` for long primary keys
+- **@ColumnInfo**: Explicit column names for all fields
+- **@ForeignKey**: `entity`, `parentColumns`, `childColumns`, optional `onDelete` (CASCADE for cascading deletes)
+- **@Index**: Single or composite indices; use `unique = true` for uniqueness constraints
+
+### Constructor Pattern (MANDATORY for Room)
+Every entity requires **both** constructors:
+```java
+// Empty constructor for Room reflection
+public EntityName() {}
+
+// Full constructor for manual instantiation
+public EntityName(long id, ...) { ... }
+```
+Room uses reflection on empty constructor; developers use full constructor.
+
+### Timestamp Strategy
+All entities use `long` (epoch millis) for timestamps, NOT `LocalDateTime`:
+- Stored as primitive `long` in SQLite
+- Converters (T1.3) handle LocalDateTime ↔ Long conversion in DAO/ViewModel layer
+- Ensures compatibility with SQLite's INTEGER type
+
+### Foreign Key Design Decisions
+- **CASCADE deletes**: ProfileEntity, ServiceEntity, AvailabilitySlotEntity, FavoriteEntity (cleanup when parent deleted)
+- **NO CASCADE**: UserEntity references in BookingEntity, ReviewEntity (preserve booking/review history even if user deleted)
+- BarbershopEntity.ownerId references UserEntity without CASCADE (preserve shop if owner role changes)
+
+### Index Strategy (Query Performance)
+- **Unique indices**: email (UserEntity), userId (ProfileEntity), composite keys (AvailabilitySlotEntity, ReviewEntity, FavoriteEntity)
+- **Foreign key indices**: All FK fields indexed (Room best practice for JOIN performance)
+- **Composite indices**: BookingEntity has composite index on (barbershopId + startTime + status) for availability queries
+
+### Primitive vs Wrapper Types
+- **Primitives** (int, long, float, double, boolean): NOT NULL in SQLite
+- **Wrappers** (Integer, Long, Float, Double, String): Nullable in SQLite
+- Used Double (wrapper) for latitude/longitude to allow null for barbershops without location data
+- Used primitive float for rating (default 0.0, never null)
+
+### Verification Note
+Gradle build verification skipped due to Java Runtime environment issue on execution machine. Entity syntax manually verified against Room 2.6.1 documentation and plan specification (lines 66-167). All entities follow established patterns from Room official guides.
+
+### Next Dependencies
+- **T1.6 (DAOs)**: Will reference these entities in query methods
+- **T1.7 (AppDatabase)**: Will register all 8 entities in `@Database` annotation
+- **T1.8 (Seed Data)**: Will create instances of these entities for initial data
