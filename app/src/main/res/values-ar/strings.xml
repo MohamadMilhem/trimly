@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">تريملي</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_search">البحث</string>
+    <string name="nav_bookings">الحجوزات</string>
+    <string name="nav_profile">الملف الشخصي</string>
 </resources>

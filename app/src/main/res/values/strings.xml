@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">trimly</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_bookings">Bookings</string>
+    <string name="nav_profile">Profile</string>
 </resources>

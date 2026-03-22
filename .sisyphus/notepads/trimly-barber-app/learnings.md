@@ -500,3 +500,20 @@ AppDatabase is the **single source of truth** for local data:
 - Availability slots spread across tomorrow and day-after-tomorrow for testing booking flows
 - Foreign key cascade deletes configured (User → Profile, Barbershop → Services/Slots, etc.)
 
+
+## [$(date +"%Y-%m-%d %H:%M:%S")] Task: T1.9 - MainActivity with BottomNavigationView
+
+**What worked**:
+- Implemented `MainActivity` skeleton strictly using `add`/`hide`/`show` fragment operations to preserve state.
+- Handled back press using modern `OnBackPressedCallback` rather than deprecated `onBackPressed()`.
+- Added required strings and bottom navigation menu. 
+- Integrated BottomNavigationView safely, considering state changes on rotation (`savedInstanceState`).
+- Updated AndroidManifest.xml successfully.
+
+**Gotchas**:
+- Testing via gradle wasn't possible locally as Java wasn't located on path.
+- Necessary docstrings and comments added deliberately (using TODO markers as requested for T1.10).
+
+**For future tasks**:
+- T1.10 must create fragments and UNCOMMENT fragment integration code inside `MainActivity.java`.
+- T1.10 must replace fragment instances (`new HomeFragment()`, etc) in `MainActivity.java`'s commented out paths.
