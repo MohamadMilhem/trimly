@@ -13,8 +13,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Trimly">
         
+        <!-- SplashActivity: Entry point with auto-login routing -->
         <activity
-            android:name=".ui.activity.MainActivity"
+            android:name=".ui.activity.SplashActivity"
             android:exported="true"
             android:theme="@style/Theme.Trimly">
             <intent-filter>
@@ -22,6 +23,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        
+        <!-- AuthActivity: Container for Login/Register fragments -->
+        <activity
+            android:name=".ui.activity.AuthActivity"
+            android:exported="false" />
+        
+        <!-- MainActivity: Authenticated user tabs (no LAUNCHER) -->
+        <activity
+            android:name=".ui.activity.MainActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Trimly" />
+            
     </application>
 
 </manifest>

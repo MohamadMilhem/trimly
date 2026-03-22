@@ -413,7 +413,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Splash screen routes correctly
   - **Evidence**: Launch app, verify splash → login or main based on session
 
-- [ ] **T2.10**: Update AndroidManifest for auth flow
+- [x] **T2.10**: Update AndroidManifest for auth flow
   - SplashActivity is MAIN/LAUNCHER
   - MainActivity has no intent-filter (launched from SplashActivity)
   - **Definition of Done**: Manifest updated
