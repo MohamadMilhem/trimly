@@ -39,4 +39,17 @@
     <string name="duration_format">%d دقيقة</string>
     <string name="not_available">غير متوفر</string>
 
+
+    <!-- Slot Selection -->
+    <string name="select_date">اختر التاريخ</string>
+    <string name="select_time">اختر الوقت</string>
+    <string name="select_time_slot">اختر وقت الحجز</string>
+    <string name="confirm_booking">تأكيد الحجز</string>
+    <string name="no_available_slots">لا توجد أوقات متاحة لهذا التاريخ</string>
+    <string name="loading_slots">جاري تحميل الأوقات...</string>
+    <string name="slot_time_format">HH:mm</string>
+    <string name="booking_confirmed">تم تأكيد الحجز!</string>
+    <string name="booking_error">فشل إنشاء الحجز. يرجى المحاولة مرة أخرى.</string>
+    <string name="select_slot_first">الرجاء اختيار وقت</string>
+
 </resources>

@@ -1,5 +1,6 @@
 package com.trimly.ui.activity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
@@ -17,8 +18,11 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.trimly.R;
+import com.trimly.data.Resource;
 import com.trimly.data.local.entity.AvailabilitySlotEntity;
+import com.trimly.data.local.entity.BookingEntity;
 import com.trimly.ui.adapter.SlotAdapter;
+import com.trimly.util.SessionManager;
 import com.trimly.viewmodel.BookingViewModel;
 
 import java.util.ArrayList;
@@ -102,6 +106,9 @@ public class SlotSelectionActivity extends AppCompatActivity {
             selectedDate.set(Calendar.MILLISECOND, 0);
             filterSlotsForDate();
         });
+
+        // Add confirm button click listener
+        confirmButton.setOnClickListener(v -> onConfirmBookingClick());
     }
 
     private void setupViewModel() {
@@ -116,6 +123,31 @@ public class SlotSelectionActivity extends AppCompatActivity {
             } else {
                 allSlots.clear();
                 showEmptyState(true);
+            }
+        });
+
+        // Observe booking result
+        bookingViewModel.getBookingResult().observe(this, resource -> {
+            if (resource == null) return;
+
+            switch (resource.getStatus()) {
+                case LOADING:
+                    confirmButton.setEnabled(false);
+                    progressBar.setVisibility(View.VISIBLE);
+                    break;
+                case SUCCESS:
+                    progressBar.setVisibility(View.GONE);
+                    Toast.makeText(this, R.string.booking_confirmed, Toast.LENGTH_SHORT).show();
+                    Intent intent = new Intent(this, MainActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
+                    break;
+                case ERROR:
+                    progressBar.setVisibility(View.GONE);
+                    confirmButton.setEnabled(true);
+                    Toast.makeText(this, resource.getMessage(), Toast.LENGTH_SHORT).show();
+                    break;
             }
         });
     }
@@ -163,5 +195,25 @@ public class SlotSelectionActivity extends AppCompatActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void onConfirmBookingClick() {
+        if (selectedSlot == null) {
+            Toast.makeText(this, R.string.select_slot_first, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        long userId = SessionManager.getInstance(this).getUserId();
+        BookingEntity booking = new BookingEntity(
+                0,
+                userId,
+                barbershopId,
+                serviceId,
+                selectedSlot.getStartTime(),
+                "PENDING",
+                System.currentTimeMillis()
+        );
+
+        bookingViewModel.createBooking(booking);
     }
 }
