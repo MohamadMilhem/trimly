@@ -751,3 +751,33 @@ public LiveData<Resource<UserEntity>> login(String email, String password) {
 - **UI State**: Utilized `ProgressBar` to show loading state while disabling form inputs during the process to prevent duplicate submissions.
 - **RTL Support**: Constraints used `start/end` instead of `left/right` to ensure the layout automatically adapts to Arabic orientation.
 - **Role Selection**: Implemented with `RadioGroup` offering predefined String roles ("CUSTOMER", "BARBER_OWNER") matching the required UserEntity constraints.
+
+## T2.9 SplashActivity + AuthActivity Implementation
+
+**Architectural Solution**: Plan required LoginFragment to be launched from SplashActivity, but LoginFragment is a Fragment (not an Activity). Solution: Created AuthActivity as a container Activity.
+
+**SplashActivity** (`com.trimly.ui.activity.SplashActivity`):
+- Checked as LAUNCHER activity in AndroidManifest (removes LAUNCHER from MainActivity)
+- `onCreate()` calls `SessionManager.getInstance(this).isLoggedIn()` to determine routing
+- If logged in: Starts MainActivity with `FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK` (clears back stack)
+- If not logged in: Starts AuthActivity (normal navigation)
+- Always calls `finish()` after navigation to prevent back-press loop
+
+**AuthActivity** (`com.trimly.ui.activity.AuthActivity`):
+- Simple FragmentActivity extending AppCompatActivity
+- Loads LoginFragment by default in `onCreate()` if `savedInstanceState == null`
+- Public methods for fragment switching:
+  - `showRegisterFragment()`: Loads RegisterFragment with back stack (user can back to LoginFragment)
+  - `showLoginFragment()`: Loads LoginFragment without back stack
+- Layout: Single FrameLayout with id="fragment_container" for fragment replacement
+
+**Fragment Integration Points**:
+- LoginFragment: Will call `((AuthActivity)getActivity()).showRegisterFragment()` for "Create account" flow
+- RegisterFragment: Will call `((AuthActivity)getActivity()).showLoginFragment()` for "Already have account" flow
+- Both fragments will keep `navigateToMain()` unchanged (starts MainActivity with flags)
+
+**Layout** (`activity_auth.xml`):
+- Minimal FrameLayout (match_parent x match_parent)
+- No toolbar, no decorations (auth UI entirely in LoginFragment/RegisterFragment)
+
+**Build Status**: SUCCESS (gradle build -x test passes with no errors)

@@ -404,7 +404,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Fragment compiles, validation works
   - **Evidence**: Read RegisterFragment.java and layout XML
 
-- [ ] **T2.9**: Create `SplashActivity` for auto-login
+- [x] **T2.9**: Create `SplashActivity` for auto-login
   - Path: `app/src/main/java/com/trimly/ui/activity/SplashActivity.java`
   - Check SessionManager.isLoggedIn()
   - If logged in → navigate to MainActivity
