@@ -517,3 +517,28 @@ AppDatabase is the **single source of truth** for local data:
 **For future tasks**:
 - T1.10 must create fragments and UNCOMMENT fragment integration code inside `MainActivity.java`.
 - T1.10 must replace fragment instances (`new HomeFragment()`, etc) in `MainActivity.java`'s commented out paths.
+
+## [2026-03-22 17:15] Task: T2.1 - PasswordUtil Utility Class with BCrypt
+
+**What worked**:
+- Static utility class with two methods: `hashPassword(String)` → String (BCrypt hash), `verifyPassword(String, String)` → boolean
+- BCrypt.withDefaults().hashToString(BCRYPT_COST, plainPassword.toCharArray()) produces consistent hashes
+- BCrypt.verifyer().verify(plainPassword.toCharArray(), hashedPassword) returns Result with `.verified` boolean
+- Cost factor 12 constant balances security vs performance (standard for production Android apps)
+- Javadoc warnings prominently document CRITICAL requirement: must run on background thread (not main UI thread)
+- Import path matches existing codebase: `at.favre.lib.crypto.bcrypt.BCrypt` (same as T1.8 seed data)
+- File created: `app/src/main/java/com/trimly/util/PasswordUtil.java` (40 lines total)
+
+**Gotchas**:
+- BCrypt API requires char[] not String: plainPassword.toCharArray() is mandatory
+- BCrypt.verifyer() returns Result object with .verified field (not a boolean directly)
+- Cost factor 12 is constant: using `private static final int BCRYPT_COST = 12;` for configurability
+- Java Runtime Environment not available in test environment (same as previous tasks) — but dependency verified via grep (libs.bcrypt in build.gradle)
+
+**For future tasks**:
+- T2.4 (UserRepository): Will call PasswordUtil.hashPassword() on AppExecutors.diskIO() background thread during registration
+- T2.4 (UserRepository): Will call PasswordUtil.verifyPassword() on AppExecutors.diskIO() background thread during login
+- ViewModel/Repository layer MUST handle background threading — PasswordUtil methods are synchronous
+- All passwords must be hashed before storage in UserEntity.passwordHash field
+- Test vectors: hash("password123") should verify against the same plain text on second call
+
