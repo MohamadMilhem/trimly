@@ -32,4 +32,7 @@ public interface ServiceDao {
 
     @Query("SELECT * FROM services")
     LiveData<List<ServiceEntity>> getAll();
+
+    @Query("SELECT * FROM services WHERE price BETWEEN :minPrice AND :maxPrice")
+    LiveData<List<ServiceEntity>> filterByPrice(double minPrice, double maxPrice);
 }

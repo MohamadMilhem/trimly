@@ -807,3 +807,32 @@ public LiveData<Resource<UserEntity>> login(String email, String password) {
 - filterByRating() provides database-level filtering (more efficient than post-filtering in Java)
 - All DAO methods are now wrapped with proper thread management at repository layer
 
+
+## [2026-03-22 20:15] Task: T3.2 - ServiceRepository with CRUD and Price Filter
+
+**What worked**:
+- Created ServiceRepository at `app/src/main/java/com/trimly/data/repository/ServiceRepository.java` (130 lines total)
+- Repository pattern follows BarbershopRepository exactly: Application constructor, AppDatabase singleton initialization, AppExecutors for background ops
+- All 5 required methods implemented: getServicesByBarbershopId(long), insert(ServiceEntity), update(ServiceEntity), delete(ServiceEntity), filterByPrice(double, double)
+- Query methods (getServicesByBarbershopId, filterByPrice) return LiveData directly from DAO - Room handles async execution automatically
+- Write methods (insert, update, delete) execute on diskIO() thread pool using `executors.diskIO().execute(() -> { ... })`
+- Constructor initializes: AppDatabase.getInstance(application), serviceDao from database, AppExecutors.getInstance()
+- Added filterByPrice() query method to ServiceDao: `@Query("SELECT * FROM services WHERE price BETWEEN :minPrice AND :maxPrice") LiveData<List<ServiceEntity>> filterByPrice(double minPrice, double maxPrice);`
+- JavaDoc pattern matches BarbershopRepository: class-level docs with responsibilities + thread safety, method-level docs with @param/@return/@see
+- No Resource wrapper needed - simple repository with direct LiveData return types
+- Price filter uses BETWEEN operator for inclusive range queries (both minPrice and maxPrice included)
+
+**Gotchas**:
+- ServiceDao initially had no filterByPrice() method - added new method with @Query annotation matching specification
+- Query methods must NOT use diskIO() wrapper - LiveData from Room DAO already executes asynchronously
+- Write methods MUST use diskIO() - insert/update/delete are synchronous blocking operations
+- Constructor takes Application parameter (not Context) to prevent memory leaks with activity references
+- Double type used for price parameters (not float) to match ServiceEntity price field type
+
+**For future tasks**:
+- ServiceRepository is now complete and fully compiled
+- Can be injected into ViewModels for service CRUD and price filtering operations
+- LiveData-based queries automatically notify UI observers of data changes
+- filterByPrice() provides database-level filtering via BETWEEN operator (more efficient than post-filtering in Java)
+- All DAO methods now wrapped with proper thread management at repository layer
+- Service pricing workflow: ViewModel calls serviceRepository.filterByPrice(min, max) → LiveData notifies UI with matching services

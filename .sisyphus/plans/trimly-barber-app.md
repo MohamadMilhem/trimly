@@ -436,7 +436,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Repository compiles
   - **Evidence**: Read BarbershopRepository.java
 
-- [ ] **T3.2**: Create `ServiceRepository`
+- [x] **T3.2**: Create `ServiceRepository`
   - Methods: `getServicesByBarbershopId(barbershopId)`, `insert(Service)`, `update(Service)`, `delete(Service)`
   - Filter: `filterByPrice(double minPrice, double maxPrice)`
   - **Definition of Done**: Repository compiles
