@@ -16,7 +16,7 @@ import java.util.List;
 public interface BarbershopDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert(BarbershopEntity barbershop);
+    long insert(BarbershopEntity barbershop);
 
     @Update
     void update(BarbershopEntity barbershop);

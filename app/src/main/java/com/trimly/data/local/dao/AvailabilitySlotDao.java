@@ -16,7 +16,7 @@ import java.util.List;
 public interface AvailabilitySlotDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert(AvailabilitySlotEntity slot);
+    long insert(AvailabilitySlotEntity slot);
 
     @Update
     void update(AvailabilitySlotEntity slot);

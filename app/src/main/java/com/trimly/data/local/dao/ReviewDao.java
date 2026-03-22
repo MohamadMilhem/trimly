@@ -16,7 +16,7 @@ import java.util.List;
 public interface ReviewDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert(ReviewEntity review);
+    long insert(ReviewEntity review);
 
     @Update
     void update(ReviewEntity review);

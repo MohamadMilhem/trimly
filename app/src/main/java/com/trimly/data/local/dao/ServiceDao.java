@@ -16,7 +16,7 @@ import java.util.List;
 public interface ServiceDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert(ServiceEntity service);
+    long insert(ServiceEntity service);
 
     @Update
     void update(ServiceEntity service);

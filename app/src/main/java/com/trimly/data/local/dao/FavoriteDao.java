@@ -15,7 +15,7 @@ import java.util.List;
 public interface FavoriteDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert(FavoriteEntity favorite);
+    long insert(FavoriteEntity favorite);
 
     @Delete
     void delete(FavoriteEntity favorite);

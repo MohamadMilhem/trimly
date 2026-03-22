@@ -17,7 +17,7 @@ import java.util.List;
 public interface BookingDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert(BookingEntity booking);
+    long insert(BookingEntity booking);
 
     @Update
     void update(BookingEntity booking);

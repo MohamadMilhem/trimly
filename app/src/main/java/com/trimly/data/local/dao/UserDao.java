@@ -16,7 +16,7 @@ import java.util.List;
 public interface UserDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert(UserEntity user);
+    long insert(UserEntity user);
 
     @Update
     void update(UserEntity user);

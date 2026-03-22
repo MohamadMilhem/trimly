@@ -473,3 +473,30 @@ AppDatabase is the **single source of truth** for local data:
 - TypeConverters automatically applied to all entities' LocalDateTime fields
 - Seed data callback structure ready for T1.8 implementation
 
+
+## [2026-03-22] Task: T1.8 - Seed Data Implementation
+
+**What worked**:
+- Custom RoomDatabase.Callback class with Context constructor pattern enables DAO access
+- BCrypt password hashing with cost factor 12 on background thread (AppExecutors.diskIO())
+- Foreign key dependency chain strictly enforced: Users → Profiles → Barbershops → Services → Slots → Bookings → Reviews → Favorites
+- All insert() methods now return `long` (generated ID) instead of `void` for foreign key references
+- Arabic seed data (shop names, service descriptions, review comments) for realistic demo
+- 2 users (CUSTOMER, BARBER_OWNER), 5 barbershops, 15 services, 20 availability slots, 3 bookings, 2 reviews, 2 favorites
+
+**Gotchas**:
+- Original DAOs all returned `void` from insert() - had to fix all 8 DAOs to return `long`
+- Room callback needs Context to access database instance - solved with custom callback class constructor
+- ProfileEntity constructor takes 5 params (id, userId, displayName, phone, profileImageUri) - null for profileImageUri acceptable
+- BarbershopEntity uses `float` for rating, not `double`
+- Epoch milliseconds (long) for all timestamps, not LocalDateTime
+- OnConflictStrategy.REPLACE on all inserts for seed data idempotency
+
+**For future tasks**:
+- Phase 2 ViewModels can assume seed data exists on first launch
+- Test users: customer@trimly.com / owner@trimly.com (both password: "password123")
+- Seed data creates realistic demo: 5 shops in Palestinian cities (Ramallah, Nablus, Hebron, Bethlehem, Jenin)
+- Services range from 15-150 NIS, durations 10-120 minutes
+- Availability slots spread across tomorrow and day-after-tomorrow for testing booking flows
+- Foreign key cascade deletes configured (User → Profile, Barbershop → Services/Slots, etc.)
+

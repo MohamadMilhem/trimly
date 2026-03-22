@@ -16,7 +16,7 @@ import java.util.List;
 public interface ProfileDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    void insert(ProfileEntity profile);
+    long insert(ProfileEntity profile);
 
     @Update
     void update(ProfileEntity profile);

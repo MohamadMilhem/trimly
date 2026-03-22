@@ -24,6 +24,9 @@ import com.trimly.data.local.entity.ProfileEntity;
 import com.trimly.data.local.entity.ReviewEntity;
 import com.trimly.data.local.entity.ServiceEntity;
 import com.trimly.data.local.entity.UserEntity;
+import com.trimly.util.AppExecutors;
+
+import at.favre.lib.crypto.bcrypt.BCrypt;
 
 /**
  * Room Database singleton for the Trimly barber booking application.
@@ -135,7 +138,7 @@ public abstract class AppDatabase extends RoomDatabase {
                         AppDatabase.class,
                         DATABASE_NAME
                     )
-                    .addCallback(seedDatabaseCallback)
+                    .addCallback(new SeedDatabaseCallback(context))
                     .build();
                 }
             }
@@ -147,14 +150,236 @@ public abstract class AppDatabase extends RoomDatabase {
      * Database callback for seed data initialization.
      * 
      * <p>onCreate() is called once when the database is first created.
-     * Seed data implementation scheduled for T1.8.</p>
+     * Populates demo data: 2 users, 2 profiles, 5 barbershops, 15+ services, 
+     * 20+ availability slots, sample bookings, reviews, and favorites.</p>
      */
-    private static final RoomDatabase.Callback seedDatabaseCallback = new RoomDatabase.Callback() {
+    private static class SeedDatabaseCallback extends RoomDatabase.Callback {
+        private final Context context;
+        
+        SeedDatabaseCallback(Context context) {
+            this.context = context.getApplicationContext();
+        }
+        
         @Override
         public void onCreate(@NonNull SupportSQLiteDatabase db) {
             super.onCreate(db);
-            // TODO: T1.8 - Implement seed data insertion here using AppExecutors.getInstance().diskIO()
-            // Will populate initial data for barbershops, services, availability slots, and sample users
+            
+            AppExecutors.getInstance().diskIO().execute(() -> {
+                AppDatabase database = AppDatabase.getInstance(context);
+                
+                // Hash passwords with BCrypt (cost factor 12)
+                String customerPasswordHash = BCrypt.withDefaults()
+                    .hashToString(12, "password123".toCharArray());
+                String ownerPasswordHash = BCrypt.withDefaults()
+                    .hashToString(12, "password123".toCharArray());
+                
+                long now = System.currentTimeMillis();
+                long oneDay = 24 * 60 * 60 * 1000L;
+                long oneHour = 60 * 60 * 1000L;
+                
+                // 1. Insert Users
+                UserEntity customer = new UserEntity(0, "customer@trimly.com", 
+                    customerPasswordHash, "CUSTOMER", now);
+                UserEntity owner = new UserEntity(0, "owner@trimly.com", 
+                    ownerPasswordHash, "BARBER_OWNER", now);
+                
+                long customerId = database.userDao().insert(customer);
+                long ownerId = database.userDao().insert(owner);
+                
+                // 2. Insert Profiles
+                ProfileEntity customerProfile = new ProfileEntity(0, customerId, 
+                    "محمد العميل", "0599123456", null);
+                ProfileEntity ownerProfile = new ProfileEntity(0, ownerId, 
+                    "أحمد الحلاق", "0598765432", null);
+                
+                database.profileDao().insert(customerProfile);
+                database.profileDao().insert(ownerProfile);
+                
+                // 3. Insert Barbershops (5 shops)
+                BarbershopEntity shop1 = new BarbershopEntity(0, ownerId, "صالون الأناقة",
+                    "صالون عصري متخصص في قصات الشعر الكلاسيكية والحديثة",
+                    "رام الله - البيرة، شارع ركب", 31.9, 35.2, 4.5f, now);
+                BarbershopEntity shop2 = new BarbershopEntity(0, ownerId, "حلاق الملوك",
+                    "خدمات حلاقة فاخرة للرجال مع أفضل الحلاقين المحترفين",
+                    "نابلس - المدينة القديمة", 32.2, 35.3, 4.7f, now);
+                BarbershopEntity shop3 = new BarbershopEntity(0, ownerId, "الماسة للحلاقة",
+                    "صالون متكامل يقدم خدمات الحلاقة والعناية بالشعر واللحية",
+                    "الخليل - باب الزاوية", 31.5, 35.1, 4.3f, now);
+                BarbershopEntity shop4 = new BarbershopEntity(0, ownerId, "قمة الجمال",
+                    "صالون راقي مع أحدث التقنيات في قص وتصفيف الشعر",
+                    "بيت لحم - شارع المهد", 31.7, 35.2, 4.6f, now);
+                BarbershopEntity shop5 = new BarbershopEntity(0, ownerId, "النخبة للرجال",
+                    "صالون حلاقة رجالي مع خدمات العناية الشخصية والحمام المغربي",
+                    "جنين - وسط البلد", 32.5, 35.3, 4.4f, now);
+                
+                long shop1Id = database.barbershopDao().insert(shop1);
+                long shop2Id = database.barbershopDao().insert(shop2);
+                long shop3Id = database.barbershopDao().insert(shop3);
+                long shop4Id = database.barbershopDao().insert(shop4);
+                long shop5Id = database.barbershopDao().insert(shop5);
+                
+                // 4. Insert Services (15+ services, ~3 per shop)
+                // Shop 1 services
+                ServiceEntity service1 = new ServiceEntity(0, shop1Id, "قص شعر كلاسيكي",
+                    "قصة شعر تقليدية مع تشذيب دقيق", 50.0, 30);
+                ServiceEntity service2 = new ServiceEntity(0, shop1Id, "حلاقة ذقن",
+                    "حلاقة ذقن نظيفة باستخدام الموس التقليدي", 25.0, 15);
+                ServiceEntity service3 = new ServiceEntity(0, shop1Id, "تشذيب لحية",
+                    "تشذيب وتهذيب اللحية حسب الطلب", 30.0, 20);
+                
+                // Shop 2 services
+                ServiceEntity service4 = new ServiceEntity(0, shop2Id, "قصة شعر عصرية",
+                    "قصات شعر حديثة ومواكبة للموضة", 60.0, 40);
+                ServiceEntity service5 = new ServiceEntity(0, shop2Id, "صبغة شعر",
+                    "صبغ الشعر بألوان طبيعية أو عصرية", 120.0, 60);
+                ServiceEntity service6 = new ServiceEntity(0, shop2Id, "تصفيف شعر",
+                    "تصفيف الشعر للمناسبات الخاصة", 40.0, 30);
+                
+                // Shop 3 services
+                ServiceEntity service7 = new ServiceEntity(0, shop3Id, "قص شعر وحلاقة ذقن",
+                    "باكج متكامل يشمل قص الشعر وحلاقة الذقن", 70.0, 45);
+                ServiceEntity service8 = new ServiceEntity(0, shop3Id, "تشذيب شارب",
+                    "تشذيب الشارب بدقة واحترافية", 15.0, 10);
+                ServiceEntity service9 = new ServiceEntity(0, shop3Id, "ماسك للشعر",
+                    "علاج وتقوية الشعر بالماسكات الطبيعية", 45.0, 30);
+                
+                // Shop 4 services
+                ServiceEntity service10 = new ServiceEntity(0, shop4Id, "قص شعر أطفال",
+                    "قص شعر مخصص للأطفال في جو مريح", 35.0, 25);
+                ServiceEntity service11 = new ServiceEntity(0, shop4Id, "تمليس شعر",
+                    "فرد وتمليس الشعر باستخدام تقنيات حديثة", 100.0, 90);
+                ServiceEntity service12 = new ServiceEntity(0, shop4Id, "حمام كريم",
+                    "حمام كريم للعناية بالشعر وترطيبه", 35.0, 30);
+                
+                // Shop 5 services
+                ServiceEntity service13 = new ServiceEntity(0, shop5Id, "حمام مغربي",
+                    "حمام مغربي كامل مع تقشير وتدليك", 150.0, 120);
+                ServiceEntity service14 = new ServiceEntity(0, shop5Id, "قص شعر VIP",
+                    "قصة شعر فاخرة مع خدمة مميزة", 80.0, 50);
+                ServiceEntity service15 = new ServiceEntity(0, shop5Id, "عناية باللحية",
+                    "عناية شاملة باللحية تشمل تشذيب وترطيب وتصفيف", 55.0, 35);
+                
+                long service1Id = database.serviceDao().insert(service1);
+                long service2Id = database.serviceDao().insert(service2);
+                long service3Id = database.serviceDao().insert(service3);
+                long service4Id = database.serviceDao().insert(service4);
+                long service5Id = database.serviceDao().insert(service5);
+                long service6Id = database.serviceDao().insert(service6);
+                long service7Id = database.serviceDao().insert(service7);
+                long service8Id = database.serviceDao().insert(service8);
+                long service9Id = database.serviceDao().insert(service9);
+                long service10Id = database.serviceDao().insert(service10);
+                long service11Id = database.serviceDao().insert(service11);
+                long service12Id = database.serviceDao().insert(service12);
+                long service13Id = database.serviceDao().insert(service13);
+                long service14Id = database.serviceDao().insert(service14);
+                long service15Id = database.serviceDao().insert(service15);
+                
+                // 5. Insert Availability Slots (20+ slots, ~4 per shop)
+                // Shop 1 slots (tomorrow, different times)
+                long tomorrow = now + oneDay;
+                AvailabilitySlotEntity slot1 = new AvailabilitySlotEntity(0, shop1Id, 
+                    tomorrow + (9 * oneHour), tomorrow + (10 * oneHour), false);
+                AvailabilitySlotEntity slot2 = new AvailabilitySlotEntity(0, shop1Id,
+                    tomorrow + (11 * oneHour), tomorrow + (12 * oneHour), false);
+                AvailabilitySlotEntity slot3 = new AvailabilitySlotEntity(0, shop1Id,
+                    tomorrow + (14 * oneHour), tomorrow + (15 * oneHour), true);
+                AvailabilitySlotEntity slot4 = new AvailabilitySlotEntity(0, shop1Id,
+                    tomorrow + (16 * oneHour), tomorrow + (17 * oneHour), false);
+                
+                // Shop 2 slots
+                AvailabilitySlotEntity slot5 = new AvailabilitySlotEntity(0, shop2Id,
+                    tomorrow + (10 * oneHour), tomorrow + (11 * oneHour), false);
+                AvailabilitySlotEntity slot6 = new AvailabilitySlotEntity(0, shop2Id,
+                    tomorrow + (13 * oneHour), tomorrow + (14 * oneHour), true);
+                AvailabilitySlotEntity slot7 = new AvailabilitySlotEntity(0, shop2Id,
+                    tomorrow + (15 * oneHour), tomorrow + (16 * oneHour), false);
+                AvailabilitySlotEntity slot8 = new AvailabilitySlotEntity(0, shop2Id,
+                    tomorrow + (17 * oneHour), tomorrow + (18 * oneHour), false);
+                
+                // Shop 3 slots (day after tomorrow)
+                long dayAfterTomorrow = now + (2 * oneDay);
+                AvailabilitySlotEntity slot9 = new AvailabilitySlotEntity(0, shop3Id,
+                    dayAfterTomorrow + (9 * oneHour), dayAfterTomorrow + (10 * oneHour), false);
+                AvailabilitySlotEntity slot10 = new AvailabilitySlotEntity(0, shop3Id,
+                    dayAfterTomorrow + (12 * oneHour), dayAfterTomorrow + (13 * oneHour), false);
+                AvailabilitySlotEntity slot11 = new AvailabilitySlotEntity(0, shop3Id,
+                    dayAfterTomorrow + (14 * oneHour), dayAfterTomorrow + (15 * oneHour), false);
+                AvailabilitySlotEntity slot12 = new AvailabilitySlotEntity(0, shop3Id,
+                    dayAfterTomorrow + (16 * oneHour), dayAfterTomorrow + (17 * oneHour), true);
+                
+                // Shop 4 slots
+                AvailabilitySlotEntity slot13 = new AvailabilitySlotEntity(0, shop4Id,
+                    tomorrow + (8 * oneHour), tomorrow + (9 * oneHour), false);
+                AvailabilitySlotEntity slot14 = new AvailabilitySlotEntity(0, shop4Id,
+                    tomorrow + (10 * oneHour), tomorrow + (11 * oneHour), false);
+                AvailabilitySlotEntity slot15 = new AvailabilitySlotEntity(0, shop4Id,
+                    tomorrow + (13 * oneHour), tomorrow + (14 * oneHour), false);
+                AvailabilitySlotEntity slot16 = new AvailabilitySlotEntity(0, shop4Id,
+                    tomorrow + (15 * oneHour), tomorrow + (16 * oneHour), false);
+                
+                // Shop 5 slots
+                AvailabilitySlotEntity slot17 = new AvailabilitySlotEntity(0, shop5Id,
+                    dayAfterTomorrow + (10 * oneHour), dayAfterTomorrow + (12 * oneHour), false);
+                AvailabilitySlotEntity slot18 = new AvailabilitySlotEntity(0, shop5Id,
+                    dayAfterTomorrow + (13 * oneHour), dayAfterTomorrow + (15 * oneHour), false);
+                AvailabilitySlotEntity slot19 = new AvailabilitySlotEntity(0, shop5Id,
+                    dayAfterTomorrow + (15 * oneHour), dayAfterTomorrow + (17 * oneHour), false);
+                AvailabilitySlotEntity slot20 = new AvailabilitySlotEntity(0, shop5Id,
+                    dayAfterTomorrow + (17 * oneHour), dayAfterTomorrow + (19 * oneHour), false);
+                
+                long slot1Id = database.availabilitySlotDao().insert(slot1);
+                long slot2Id = database.availabilitySlotDao().insert(slot2);
+                long slot3Id = database.availabilitySlotDao().insert(slot3);
+                long slot4Id = database.availabilitySlotDao().insert(slot4);
+                long slot5Id = database.availabilitySlotDao().insert(slot5);
+                long slot6Id = database.availabilitySlotDao().insert(slot6);
+                long slot7Id = database.availabilitySlotDao().insert(slot7);
+                long slot8Id = database.availabilitySlotDao().insert(slot8);
+                long slot9Id = database.availabilitySlotDao().insert(slot9);
+                long slot10Id = database.availabilitySlotDao().insert(slot10);
+                long slot11Id = database.availabilitySlotDao().insert(slot11);
+                long slot12Id = database.availabilitySlotDao().insert(slot12);
+                long slot13Id = database.availabilitySlotDao().insert(slot13);
+                long slot14Id = database.availabilitySlotDao().insert(slot14);
+                long slot15Id = database.availabilitySlotDao().insert(slot15);
+                long slot16Id = database.availabilitySlotDao().insert(slot16);
+                long slot17Id = database.availabilitySlotDao().insert(slot17);
+                long slot18Id = database.availabilitySlotDao().insert(slot18);
+                long slot19Id = database.availabilitySlotDao().insert(slot19);
+                long slot20Id = database.availabilitySlotDao().insert(slot20);
+                
+                // 6. Insert Bookings (3 bookings)
+                long weekAgo = now - (7 * oneDay);
+                long twoDaysAgo = now - (2 * oneDay);
+                
+                BookingEntity booking1 = new BookingEntity(0, customerId, shop1Id, service1Id,
+                    tomorrow + (14 * oneHour), "COMPLETED", weekAgo);
+                BookingEntity booking2 = new BookingEntity(0, customerId, shop2Id, service4Id,
+                    tomorrow + (13 * oneHour), "COMPLETED", twoDaysAgo);
+                BookingEntity booking3 = new BookingEntity(0, customerId, shop3Id, service7Id,
+                    dayAfterTomorrow + (16 * oneHour), "CONFIRMED", now);
+                
+                long booking1Id = database.bookingDao().insert(booking1);
+                long booking2Id = database.bookingDao().insert(booking2);
+                long booking3Id = database.bookingDao().insert(booking3);
+                
+                // 7. Insert Reviews (2 reviews for completed bookings)
+                ReviewEntity review1 = new ReviewEntity(0, customerId, shop1Id, booking1Id,
+                    5, "خدمة ممتازة والحلاق محترف جداً، أنصح بالزيارة", weekAgo + oneDay);
+                ReviewEntity review2 = new ReviewEntity(0, customerId, shop2Id, booking2Id,
+                    4, "المكان نظيف والأسعار معقولة، الانتظار كان قليلاً", twoDaysAgo + oneDay);
+                
+                database.reviewDao().insert(review1);
+                database.reviewDao().insert(review2);
+                
+                // 8. Insert Favorites (2 favorites)
+                FavoriteEntity favorite1 = new FavoriteEntity(0, customerId, shop1Id, now);
+                FavoriteEntity favorite2 = new FavoriteEntity(0, customerId, shop2Id, now);
+                
+                database.favoriteDao().insert(favorite1);
+                database.favoriteDao().insert(favorite2);
+            });
         }
-    };
+    }
 }
