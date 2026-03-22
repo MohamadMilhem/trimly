@@ -597,7 +597,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: State transitions validated in BookingRepository
   - **Evidence**: Unit test verifies invalid transitions rejected
 
-- [ ] **T6.8**: Commit Phase 6 changes
+- [x] **T6.8**: Commit Phase 6 changes
   - `git add .`
   - `git commit -m "Phase 6: Booking flow — service selection, slot selection, confirmation"`
   - **Evidence**: `git log --oneline` shows commit
