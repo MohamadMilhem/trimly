@@ -361,7 +361,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Validation rejects Arabic input
   - **Evidence**: Unit test with Arabic strings returns false
 
-- [ ] **T2.4**: Create `UserRepository`
+- [x] **T2.4**: Create `UserRepository`
   - Path: `app/src/main/java/com/trimly/data/repository/UserRepository.java`
   - Constructor takes `Application` context, gets UserDao and ProfileDao
   - Method: `LiveData<Resource<User>> login(email, password)` — query by email, verify BCrypt hash on background thread

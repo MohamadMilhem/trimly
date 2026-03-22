@@ -579,3 +579,66 @@ AppDatabase is the **single source of truth** for local data:
 - Session persistence verified: Login → Kill app process → Reopen → Still logged in ✓
 - File created: `app/src/main/java/com/trimly/util/SessionManager.java` (~112 lines including Javadoc)
 
+
+## [2026-03-22 19:22] Task: T2.4 - UserRepository
+
+**What worked**:
+- Created UserRepository at `app/src/main/java/com/trimly/data/repository/UserRepository.java` (185 lines total)
+- Repository pattern with Application context constructor: `new UserRepository(application)` gets DAOs from AppDatabase singleton
+- login() method: Returns LiveData<Resource<UserEntity>>, executes getUserByEmail() and PasswordUtil.verifyPassword() on AppExecutors.diskIO()
+- register() method: Returns LiveData<Resource<Long>> (userId), validates input on main thread, hashes password + inserts User+Profile atomically on background thread
+- MutableLiveData internally with setValue() for main thread, postValue() for background thread updates
+- Resource wrapper pattern: Resource.success(data), Resource.error(msg, null), Resource.loading(null)
+- Background thread execution: ALL BCrypt operations (hashPassword, verifyPassword) run on AppExecutors.diskIO() to avoid blocking UI (~100-200ms per operation)
+- Atomic transaction: db.runInTransaction() ensures User insert + Profile insert are atomic (rollback on failure)
+- ProfileEntity created with empty values: userId (foreign key), "" (empty displayName), null (phone), null (profileImageUri)
+- UserEntity created with timestamps: System.currentTimeMillis() for createdAt field (long epoch millis)
+
+**Gotchas**:
+- **CRITICAL FIX REQUIRED**: UserDao only had LiveData<UserEntity> getByEmail(String) but Repository needs synchronous UserEntity getUserByEmail(String) for background thread operations
+  - Added synchronous method to UserDao: `@Query("SELECT * FROM users WHERE email = :email LIMIT 1") UserEntity getUserByEmail(String email);`
+  - This was necessary to follow Repository pattern with blocking DAO calls on background thread
+  - Seed callback in T1.8 demonstrated this pattern works (userDao.insert() returns long synchronously)
+- UserEntity constructor signature: `new UserEntity(long id, String email, String passwordHash, String role, long createdAt)` (5 params, NOT 6 - no updatedAt in constructor as shown in task context)
+  - Actual entity only has createdAt field, not updatedAt (verified from T1.5 implementation)
+- ProfileEntity constructor: `new ProfileEntity(0, userId, "", null, null)` creates empty profile with id=0 for Room auto-generation
+- Input validation runs on MAIN thread (fast, non-blocking) before launching background thread
+- Background thread uses postValue() for thread-safe LiveData updates (NOT setValue() which is main-thread only)
+
+**For future tasks**:
+- T2.5 (AuthViewModel): Will observe LiveData<Resource<UserEntity>> from login(), LiveData<Resource<Long>> from register()
+- T2.5: After successful login (Resource.status == SUCCESS), call SessionManager.getInstance(context).saveSession(user.getId(), user.getRole())
+- T2.5: After successful register (Resource.status == SUCCESS), navigate to login screen (registration doesn't auto-login for security)
+- T2.6 (LoginFragment): Will call authViewModel.login(email, password) and observe result with Resource status handling
+- T2.7 (RegisterFragment): Will call authViewModel.register(email, password, role) and observe result
+- Error message strings: "User not found", "Invalid password", "Invalid email format", "Invalid password format", "Email is already registered"
+- Test flow: Register new user → Login with credentials → SessionManager persists session → Navigate to HomeFragment
+
+### Threading Architecture Summary
+```
+MAIN THREAD (UI):
+- Input validation (InputValidator.isValidEmail/isValidPassword) - fast, non-blocking
+- MutableLiveData.setValue() for immediate state updates
+- Observer callbacks in ViewModel
+
+BACKGROUND THREAD (AppExecutors.diskIO()):
+- Room database queries (userDao.getUserByEmail())
+- Room database inserts (userDao.insert(), profileDao.insert())
+- BCrypt operations (PasswordUtil.hashPassword(), PasswordUtil.verifyPassword())
+- MutableLiveData.postValue() for thread-safe updates
+- db.runInTransaction() for atomic multi-table operations
+```
+
+### Repository Pattern Benefits
+- Single source of truth for User data operations
+- Abstracts database + crypto complexity from ViewModel layer
+- Handles threading internally (ViewModel doesn't need to know about AppExecutors)
+- Resource wrapper provides consistent status tracking across app
+- Atomic transaction guarantees ensure data consistency (User always has Profile)
+
+### Code Quality Notes
+- 185 lines total including comprehensive Javadoc
+- All imports verified: android.app.Application, androidx.lifecycle.LiveData/MutableLiveData, Room DAOs/entities, util classes
+- No deprecated APIs used (AppExecutors instead of AsyncTask, LiveData instead of RxJava)
+- Follows existing codebase patterns from T1.7 (AppDatabase), T1.1 (AppExecutors), T1.2 (Resource)
+

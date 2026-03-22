@@ -27,6 +27,9 @@ public interface UserDao {
     @Query("SELECT * FROM users WHERE id = :id")
     LiveData<UserEntity> getById(long id);
 
+    @Query("SELECT * FROM users WHERE email = :email LIMIT 1")
+    UserEntity getUserByEmail(String email);
+
     @Query("SELECT * FROM users WHERE email = :email")
     LiveData<UserEntity> getByEmail(String email);
 
