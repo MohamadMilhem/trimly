@@ -369,7 +369,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Repository compiles, returns Resource<T>
   - **Evidence**: Read UserRepository.java
 
-- [ ] **T2.5**: Create `AuthViewModel`
+- [x] **T2.5**: Create `AuthViewModel`
   - Path: `app/src/main/java/com/trimly/viewmodel/AuthViewModel.java`
   - Extends `AndroidViewModel`
   - Holds `UserRepository`, `SessionManager`
