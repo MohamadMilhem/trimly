@@ -52,4 +52,9 @@
     <string name="booking_error">Failed to create booking. Please try again.</string>
     <string name="select_slot_first">Please select a time slot</string>
 
+    <string name="tab_upcoming">Upcoming</string>
+    <string name="tab_past">Past</string>
+    <string name="no_bookings_yet">No upcoming bookings</string>
+    <string name="no_past_bookings">No past bookings</string>
+
 </resources>

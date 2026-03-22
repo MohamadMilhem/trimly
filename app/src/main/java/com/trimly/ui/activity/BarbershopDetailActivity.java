@@ -73,7 +73,11 @@ public class BarbershopDetailActivity extends AppCompatActivity {
             com.trimly.ui.dialog.ServiceSelectionDialog dialog = 
                 com.trimly.ui.dialog.ServiceSelectionDialog.newInstance(barbershopId);
             dialog.setOnServiceSelectedListener(service -> {
-                Toast.makeText(this, "Selected: " + service.getName(), Toast.LENGTH_SHORT).show();
+                android.content.Intent intent = new android.content.Intent(this, SlotSelectionActivity.class);
+                intent.putExtra(SlotSelectionActivity.EXTRA_BARBERSHOP_ID, barbershopId);
+                intent.putExtra(SlotSelectionActivity.EXTRA_SERVICE_ID, service.getId());
+                intent.putExtra(SlotSelectionActivity.EXTRA_SERVICE_NAME, service.getName());
+                startActivity(intent);
             });
             dialog.show(getSupportFragmentManager(), "service_selection");
         });
@@ -84,7 +88,11 @@ public class BarbershopDetailActivity extends AppCompatActivity {
             com.trimly.ui.dialog.ServiceSelectionDialog dialog = 
                 com.trimly.ui.dialog.ServiceSelectionDialog.newInstance(getIntent().getLongExtra(EXTRA_BARBERSHOP_ID, -1));
             dialog.setOnServiceSelectedListener(s -> {
-                Toast.makeText(this, "Selected: " + s.getName(), Toast.LENGTH_SHORT).show();
+                android.content.Intent intent = new android.content.Intent(this, SlotSelectionActivity.class);
+                intent.putExtra(SlotSelectionActivity.EXTRA_BARBERSHOP_ID, getIntent().getLongExtra(EXTRA_BARBERSHOP_ID, -1));
+                intent.putExtra(SlotSelectionActivity.EXTRA_SERVICE_ID, s.getId());
+                intent.putExtra(SlotSelectionActivity.EXTRA_SERVICE_NAME, s.getName());
+                startActivity(intent);
             });
             dialog.show(getSupportFragmentManager(), "service_selection");
         });

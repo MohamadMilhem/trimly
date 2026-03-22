@@ -41,6 +41,13 @@
             android:parentActivityName=".ui.activity.MainActivity"
             android:theme="@style/Theme.Trimly" />
             
+    
+        <activity
+            android:name=".ui.activity.SlotSelectionActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.activity.BarbershopDetailActivity"
+            android:theme="@style/Theme.Trimly" />
+            
     </application>
 
 </manifest>

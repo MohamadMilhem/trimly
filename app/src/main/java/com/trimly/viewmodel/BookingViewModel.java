@@ -95,6 +95,16 @@ public class BookingViewModel extends AndroidViewModel {
     }
     
     /**
+     * Returns a LiveData list of bookings for a specific user.
+     * 
+     * @param userId The user ID to get bookings for
+     * @return LiveData of user bookings
+     */
+    public LiveData<List<BookingEntity>> getBookingsByUserId(long userId) {
+        return bookingRepository.getBookingsByUserId(userId);
+    }
+    
+    /**
      * Loads available slots filtered by barbershop, service, and date.
      * 
      * <p>Queries the AvailabilitySlotRepository for slots matching the specified criteria.

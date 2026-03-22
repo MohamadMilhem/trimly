@@ -606,7 +606,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
 
 ### Phase 7: Bookings Tab (View & Manage)
 
-- [ ] **T7.1**: Implement `BookingsFragment` UI
+- [x] **T7.1**: Implement `BookingsFragment` UI
   - Update `fragment_bookings.xml` with:
     - TabLayout or SegmentedButton (Upcoming / Past)
     - RecyclerView for bookings (reuse BookingAdapter)
