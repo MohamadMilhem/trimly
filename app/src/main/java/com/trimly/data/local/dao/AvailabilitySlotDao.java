@@ -1,0 +1,41 @@
+package com.trimly.data.local.dao;
+
+import androidx.lifecycle.LiveData;
+import androidx.room.Dao;
+import androidx.room.Delete;
+import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
+import androidx.room.Query;
+import androidx.room.Update;
+
+import com.trimly.data.local.entity.AvailabilitySlotEntity;
+
+import java.util.List;
+
+@Dao
+public interface AvailabilitySlotDao {
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    void insert(AvailabilitySlotEntity slot);
+
+    @Update
+    void update(AvailabilitySlotEntity slot);
+
+    @Delete
+    void delete(AvailabilitySlotEntity slot);
+
+    @Query("SELECT * FROM availability_slots WHERE id = :id")
+    LiveData<AvailabilitySlotEntity> getById(long id);
+
+    @Query("SELECT * FROM availability_slots WHERE barbershopId = :barbershopId")
+    LiveData<List<AvailabilitySlotEntity>> getByBarbershopId(long barbershopId);
+
+    @Query("SELECT * FROM availability_slots WHERE barbershopId = :barbershopId AND isBooked = :isBooked")
+    LiveData<List<AvailabilitySlotEntity>> getAvailableSlots(long barbershopId, boolean isBooked);
+
+    @Query("SELECT * FROM availability_slots")
+    LiveData<List<AvailabilitySlotEntity>> getAll();
+
+    @Query("UPDATE availability_slots SET isBooked = :isBooked WHERE id = :id")
+    void updateBookedStatus(long id, boolean isBooked);
+}

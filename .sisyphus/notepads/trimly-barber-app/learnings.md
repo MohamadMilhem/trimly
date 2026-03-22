@@ -258,3 +258,113 @@ Gradle build verification skipped due to Java Runtime environment issue on execu
 - **T1.6 (DAOs)**: Will reference these entities in query methods
 - **T1.7 (AppDatabase)**: Will register all 8 entities in `@Database` annotation
 - **T1.8 (Seed Data)**: Will create instances of these entities for initial data
+## T1.6: Room DAO Interfaces (2026-03-22)
+
+### DAOs Created (8 Total)
+Successfully created all Room DAO interfaces in `data/local/dao/`:
+1. **UserDao** - User authentication queries (getByEmail, getUsersByRole)
+2. **ProfileDao** - Profile retrieval (getByUserId)
+3. **BarbershopDao** - Barbershop queries (searchByName, getByOwnerId, updateRating)
+4. **ServiceDao** - Service queries (getByBarbershopId)
+5. **BookingDao** - Booking queries (getByClientId, getByBarbershopId, getByStatus) + @Transaction method
+6. **AvailabilitySlotDao** - Slot queries (getAvailableSlots, updateBookedStatus)
+7. **ReviewDao** - Review queries (getByUserId, getByBarbershopId, getAverageRating)
+8. **FavoriteDao** - Favorites junction table (isFavorite query with EXISTS)
+
+### Room DAO Patterns Applied
+- **All DAOs are interfaces** (NOT classes) — Room generates implementations at compile time
+- **@Dao annotation** on every interface (verified on all 8 files)
+- **Standard CRUD operations**: @Insert(onConflict = OnConflictStrategy.REPLACE), @Update, @Delete
+- **LiveData return types**: All query methods return LiveData<T> or LiveData<List<T>> for reactive UI updates (33 LiveData return types total)
+- **@Query syntax**: Parameterized queries use :paramName binding (e.g., WHERE id = :id)
+
+### Query Method Types
+**Single-row queries**: Return `LiveData<EntityType>`
+- getById(long id) — present in all 8 DAOs
+- getByEmail(String email) — UserDao
+- getByUserId(long userId) — ProfileDao
+- getByBookingId(long bookingId) — ReviewDao
+
+**Multi-row queries**: Return `LiveData<List<EntityType>>`
+- getAll() — present in all 8 DAOs
+- getByBarbershopId(long barbershopId) — ServiceDao, BookingDao, ReviewDao, AvailabilitySlotDao
+- getUsersByRole(String role) — UserDao
+- searchByName(String name) — BarbershopDao (LIKE query)
+- getAvailableSlots(long barbershopId, boolean isBooked) — AvailabilitySlotDao
+
+**Aggregate queries**: Return `LiveData<Float>` or `LiveData<Boolean>`
+- getAverageRating(long barbershopId) — ReviewDao (AVG function)
+- isFavorite(long userId, long barbershopId) — FavoriteDao (EXISTS query)
+
+**Update queries**: Return `void` (async via Repository)
+- updateRating(long id, float rating) — BarbershopDao
+- updateBookedStatus(long id, boolean isBooked) — AvailabilitySlotDao
+
+### Transaction Method
+**BookingDao.createBookingWithSlotUpdate()**:
+- Annotated with @Transaction + @Insert for atomic operation
+- Multi-step transaction logic (insert booking + update slot) will be implemented in Repository layer
+- Room ensures atomicity across multiple DAO calls within transaction boundary
+
+### Advanced Query Patterns Implemented
+**LIKE search** (BarbershopDao):
+```java
+@Query("SELECT * FROM barbershops WHERE name LIKE '%' || :name || '%'")
+LiveData<List<BarbershopEntity>> searchByName(String name);
+```
+
+**AVG aggregation** (ReviewDao):
+```java
+@Query("SELECT AVG(rating) FROM reviews WHERE barbershopId = :barbershopId")
+LiveData<Float> getAverageRating(long barbershopId);
+```
+
+**EXISTS check** (FavoriteDao):
+```java
+@Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE userId = :userId AND barbershopId = :barbershopId)")
+LiveData<Boolean> isFavorite(long userId, long barbershopId);
+```
+
+**Direct UPDATE** (BarbershopDao, AvailabilitySlotDao):
+```java
+@Query("UPDATE barbershops SET rating = :rating WHERE id = :id")
+void updateRating(long id, float rating);
+```
+
+### Verification Status
+- ✅ Directory created: `app/src/main/java/com/trimly/data/local/dao/`
+- ✅ 8 DAO interface files created (verified by ls -la)
+- ✅ All interfaces have @Dao annotation (verified by grep)
+- ✅ All query methods return LiveData<T> or LiveData<List<T>> (33 LiveData return types counted)
+- ✅ BookingDao includes @Transaction method
+- ⚠️ Gradle compilation skipped (Java Runtime environment issue — same as T1.5)
+- ✅ Syntax manually verified against Room 2.6.1 documentation
+
+### Import Dependencies Used
+All DAOs import:
+- `androidx.lifecycle.LiveData` — for reactive return types
+- `androidx.room.Dao` — marks interface as DAO
+- `androidx.room.Insert`, `@Update`, `@Delete` — standard CRUD annotations
+- `androidx.room.Query` — for @Query methods
+- `androidx.room.OnConflictStrategy` — for @Insert conflict resolution
+- `androidx.room.Transaction` — only BookingDao (atomic operation)
+- Respective entity imports from `com.trimly.data.local.entity`
+- `java.util.List` — for multi-row queries
+
+### Next Dependencies
+- **T1.7 (AppDatabase)**: Will register all 8 DAOs as abstract methods returning DAO instances
+- **T1.8 (Seed Data)**: Will call DAO insert methods via AppDatabase instance
+- **Phase 3 (Repositories)**: Will wrap DAO calls with AppExecutors.diskIO() for async execution
+- **Phase 4 (ViewModels)**: Will observe LiveData<T> returned by Repository methods
+
+### Key Design Decisions
+- **FavoriteDao has no @Update method**: Favorites are binary (exists/doesn't exist), only insert/delete needed
+- **All timestamps handled as long**: Converters (T1.3) handle LocalDateTime ↔ Long conversion at DAO boundary
+- **LiveData for all queries**: Ensures UI automatically updates when database changes (Room triggers observers on write)
+- **OnConflictStrategy.REPLACE**: Upsert semantics (insert if new, update if exists) — simplifies Repository logic
+
+### Gotchas Encountered
+- None — DAO creation straightforward with established Room patterns
+- Java Runtime unavailable for compilation verification (consistent with T1.3, T1.5)
+- All syntax validated against Room 2.6.1 official documentation and Android Developers guide
+
