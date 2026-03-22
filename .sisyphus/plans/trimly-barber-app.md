@@ -469,17 +469,17 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Repository compiles
   - **Evidence**: Read ProfileRepository.java
 
-- [ ] **T3.8**: Commit Phase 3 changes
+- [x] **T3.8**: Commit Phase 3 changes
   - `git add .`
   - `git commit -m "Phase 3: Repository layer for all entities"`
-  - **Evidence**: `git log --oneline` shows commit
+  - **Evidence**: `git log --online` shows commit
 
 ---
 
 ### Phase 4: Home Tab Implementation
 
 
-- [ ] **T4.1**: Create `HomeViewModel`
+- [x] **T4.1**: Create `HomeViewModel`
   - Path: `app/src/main/java/com/trimly/viewmodel/HomeViewModel.java`
   - Expose `LiveData<List<Barbershop>> featuredBarbershops` (top-rated)
   - Expose `LiveData<List<Booking>> upcomingBookings` (current user's bookings with status CONFIRMED)

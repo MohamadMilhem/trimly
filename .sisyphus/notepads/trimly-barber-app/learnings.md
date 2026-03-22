@@ -933,3 +933,33 @@ public LiveData<Resource<UserEntity>> login(String email, String password) {
 - Add/remove favorite operations execute asynchronously on background thread - no UI blocking
 - Follows composite key pattern from FavoriteEntity index: unique (userId, barbershopId)
 
+
+## [2026-03-22] Task: T4.1 - Create HomeViewModel
+
+**What worked**:
+- Created HomeViewModel at app/src/main/java/com/trimly/viewmodel/HomeViewModel.java (93 lines)
+- Pattern: Extends AndroidViewModel, Application constructor, repository delegation (matches AuthViewModel exactly)
+- featuredBarbershops: Delegates to barbershopRepository.filterByRating(4.0f) for 4+ star barbershops
+- upcomingBookings: Delegates to bookingRepository.getBookingsByUserId(sessionManager.getUserId())
+- No manual threading - LiveData from repositories already executes async on Room background threads
+- JavaDoc matches AuthViewModel style: class-level docs (responsibilities, thread safety), method docs with @param/@return
+- Build verified: `./gradlew build -x test` → BUILD SUCCESSFUL in 4s
+
+**Implementation details**:
+- SessionManager.getUserId() called once in constructor (not lazily) - user won't change mid-session
+- upcomingBookings returns ALL user bookings, not filtered by status - LiveData from bookingDao.getByClientId()
+- filterByRating(4.0f) threshold: 4 stars and above = "featured" definition
+- Two private repository fields initialized in constructor with Application context
+- Two public LiveData fields exposed via getter methods (standard MVVM pattern)
+
+**Gotchas**:
+- SessionManager.getUserId() returns -1L if not logged in - ViewModel doesn't validate, just passes to repo
+- bookingRepository.getBookingsByUserId() includes ALL statuses (CONFIRMED/CANCELLED/COMPLETED) - UI layer can filter if needed per T4.4
+- LiveData is immutable once set - no refresh() method like some ViewModels (repositories handle updates via Room triggers)
+- observeForever() anti-pattern from AuthViewModel NOT used here - just expose LiveData directly
+
+**For future tasks**:
+- HomeFragment (T4.4) will observe both LiveData fields with submitList() to adapters
+- May need BarbershopAdapter (T4.2) and BookingAdapter (T4.3) before HomeFragment can display
+- ViewModelFactory not needed unless Fragment constructor has complex dependencies (T4.1 uses simple Application)
+- If home screen needs empty state or loading state, those should be in Fragment, not ViewModel
