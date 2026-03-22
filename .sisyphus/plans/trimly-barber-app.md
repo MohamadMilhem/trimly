@@ -563,7 +563,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: ViewModel compiles
   - **Evidence**: Read BookingViewModel.java
 
-- [ ] **T6.3**: Create `ServiceSelectionDialog` (BottomSheet or Dialog)
+- [x] **T6.3**: Create `ServiceSelectionDialog` (BottomSheet or Dialog)
   - Shows list of services for selected barbershop
   - User selects service → proceeds to slot selection
   - **Definition of Done**: Dialog compiles, selection works

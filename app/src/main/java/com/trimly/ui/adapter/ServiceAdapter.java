@@ -15,7 +15,13 @@ import com.trimly.data.local.entity.ServiceEntity;
 
 public class ServiceAdapter extends ListAdapter<ServiceEntity, ServiceAdapter.ViewHolder> {
 
-    public ServiceAdapter() {
+    private final OnItemClickListener listener;
+
+    public interface OnItemClickListener {
+        void onServiceClick(ServiceEntity service);
+    }
+
+    public ServiceAdapter(OnItemClickListener listener) {
         super(new DiffUtil.ItemCallback<ServiceEntity>() {
             @Override
             public boolean areItemsTheSame(@NonNull ServiceEntity oldItem, @NonNull ServiceEntity newItem) {
@@ -29,6 +35,7 @@ public class ServiceAdapter extends ListAdapter<ServiceEntity, ServiceAdapter.Vi
                        oldItem.getDurationMinutes() == newItem.getDurationMinutes();
             }
         });
+        this.listener = listener;
     }
 
     @NonNull
@@ -41,7 +48,7 @@ public class ServiceAdapter extends ListAdapter<ServiceEntity, ServiceAdapter.Vi
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        holder.bind(getItem(position));
+        holder.bind(getItem(position), listener);
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
@@ -56,7 +63,7 @@ public class ServiceAdapter extends ListAdapter<ServiceEntity, ServiceAdapter.Vi
             priceText = itemView.findViewById(R.id.text_service_price);
         }
 
-        void bind(ServiceEntity service) {
+        void bind(ServiceEntity service, OnItemClickListener listener) {
             nameText.setText(service.getName());
             
             String duration = itemView.getContext().getString(
@@ -66,6 +73,12 @@ public class ServiceAdapter extends ListAdapter<ServiceEntity, ServiceAdapter.Vi
             String price = itemView.getContext().getString(
                     R.string.price_format, service.getPrice());
             priceText.setText(price);
+
+            itemView.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onServiceClick(service);
+                }
+            });
         }
     }
 }

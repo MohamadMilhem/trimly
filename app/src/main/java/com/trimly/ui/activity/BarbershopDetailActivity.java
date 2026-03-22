@@ -51,7 +51,7 @@ public class BarbershopDetailActivity extends AppCompatActivity {
             return;
         }
 
-        initViews();
+        initViews(barbershopId);
         setupRecyclerView();
 
         barbershopRepository = new BarbershopRepository(getApplication());
@@ -60,7 +60,7 @@ public class BarbershopDetailActivity extends AppCompatActivity {
         loadData(barbershopId);
     }
 
-    private void initViews() {
+    private void initViews(long barbershopId) {
         nameText = findViewById(R.id.text_barbershop_name);
         descriptionText = findViewById(R.id.text_barbershop_description);
         ratingText = findViewById(R.id.text_rating);
@@ -69,13 +69,25 @@ public class BarbershopDetailActivity extends AppCompatActivity {
         bookNowButton = findViewById(R.id.button_book_now);
         recyclerView = findViewById(R.id.recycler_view_services);
 
-        bookNowButton.setOnClickListener(v -> 
-            Toast.makeText(this, "Booking functionality coming soon", Toast.LENGTH_SHORT).show()
-        );
+        bookNowButton.setOnClickListener(v -> {
+            com.trimly.ui.dialog.ServiceSelectionDialog dialog = 
+                com.trimly.ui.dialog.ServiceSelectionDialog.newInstance(barbershopId);
+            dialog.setOnServiceSelectedListener(service -> {
+                Toast.makeText(this, "Selected: " + service.getName(), Toast.LENGTH_SHORT).show();
+            });
+            dialog.show(getSupportFragmentManager(), "service_selection");
+        });
     }
 
     private void setupRecyclerView() {
-        serviceAdapter = new ServiceAdapter();
+        serviceAdapter = new ServiceAdapter(service -> {
+            com.trimly.ui.dialog.ServiceSelectionDialog dialog = 
+                com.trimly.ui.dialog.ServiceSelectionDialog.newInstance(getIntent().getLongExtra(EXTRA_BARBERSHOP_ID, -1));
+            dialog.setOnServiceSelectedListener(s -> {
+                Toast.makeText(this, "Selected: " + s.getName(), Toast.LENGTH_SHORT).show();
+            });
+            dialog.show(getSupportFragmentManager(), "service_selection");
+        });
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(serviceAdapter);
     }

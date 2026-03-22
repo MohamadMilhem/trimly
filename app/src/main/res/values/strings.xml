@@ -33,6 +33,7 @@
     <string name="no_search_results">No results found</string>
 
     <string name="services">Services</string>
+    <string name="select_service">Select a Service</string>
     <string name="book_now">Book Now</string>
     <string name="price_format">$%.2f</string>
     <string name="duration_format">%d min</string>

@@ -1122,3 +1122,5 @@ cancelBooking(long):
 - observeForever() tech debt fixed in Phase 12 polish (replace with MediatorLiveData pattern)
 - Integration tests should verify LOADING state shows before repository operation completes
 
+- **BottomSheet Dialogs for Selection**: We implemented `BottomSheetDialogFragment` (`ServiceSelectionDialog`) for displaying a list of options (Services). This dialog takes arguments (like `barbershopId`) via a `newInstance` factory method, ensuring proper bundle passing, and initializes its own repository observers directly from `requireActivity().getApplication()` to maintain UI consistency.
+- **RecyclerView OnItemClickListener in ListAdapter**: For our `ServiceAdapter`, we added an interface `OnItemClickListener` with a method `onServiceClick(ServiceEntity)`. We pass this interface in the adapter constructor and bind it in `ViewHolder.bind(...)` via `itemView.setOnClickListener`. This allows parent fragments/activities (like our `ServiceSelectionDialog`) to easily receive click events and trigger UI actions (like `dismiss()` and subsequent navigation or feedback).
