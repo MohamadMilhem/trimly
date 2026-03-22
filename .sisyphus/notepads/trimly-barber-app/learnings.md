@@ -1124,3 +1124,30 @@ cancelBooking(long):
 
 - **BottomSheet Dialogs for Selection**: We implemented `BottomSheetDialogFragment` (`ServiceSelectionDialog`) for displaying a list of options (Services). This dialog takes arguments (like `barbershopId`) via a `newInstance` factory method, ensuring proper bundle passing, and initializes its own repository observers directly from `requireActivity().getApplication()` to maintain UI consistency.
 - **RecyclerView OnItemClickListener in ListAdapter**: For our `ServiceAdapter`, we added an interface `OnItemClickListener` with a method `onServiceClick(ServiceEntity)`. We pass this interface in the adapter constructor and bind it in `ViewHolder.bind(...)` via `itemView.setOnClickListener`. This allows parent fragments/activities (like our `ServiceSelectionDialog`) to easily receive click events and trigger UI actions (like `dismiss()` and subsequent navigation or feedback).
+
+## [$(date +"%Y-%m-%d %H:%M:%S")] Task: T6.4 - SlotSelectionActivity Creation
+
+**What worked**:
+- Created `SlotSelectionActivity` using `CalendarView` for dates.
+- Created `activity_slot_selection.xml` using `ConstraintLayout` and MD3 components (Toolbar, CalendarView, MaterialButton).
+- Used `ContextCompat.getColor()` for programmatic colors to avoid deprecation warnings.
+- Used a temporary inner `SimpleAdapter` to display loaded slots to fulfill the "slots displayed" Definition of Done before T6.5 (`SlotAdapter`).
+- Successfully navigated from `ServiceSelectionDialog` (inside `BarbershopDetailActivity`) passing `barbershop_id`, `service_id`, and `service_name`.
+- Filtered slots locally based on the selected `CalendarView` date comparing `startTime` from midnight to next midnight.
+
+**Gotchas**:
+- `AvailabilitySlotEntity.startTime` is stored as an epoch timestamp (long), so we need to instantiate a `Calendar` to calculate start/end of the chosen day.
+- Using `android.R.color` directly in `getColor(int)` is deprecated, replaced with `ContextCompat.getColor()`.
+- Had to add python string manipulation to safely replace methods without complex sed regex.
+
+**For future tasks**:
+- In T6.5, replace `SimpleAdapter` with the newly created `SlotAdapter`.
+- `SlotSelectionActivity` has all required UI IDs (`recycler_view_slots`, `btn_confirm_booking`) for the next tasks to latch onto.
+- Selected slot is temporarily highlighted; actual styling should be handled strictly by `SlotAdapter`.
+
+## T6.5: Time Slot Selection Adapter
+- Successfully replaced SimpleAdapter with SlotAdapter in SlotSelectionActivity.
+- Utilized MaterialButton as a chip inside item_time_slot.xml to show individual selectable slots.
+- Handled state list backgrounds programmatically via ContextCompat and theme attributes (`?attr/colorPrimary`) for selected and unselected states.
+- Handled disable states (isBooked) with alpha adjustments and disabled click listeners.
+- Updated strings.xml files for correct formatting of time string tokens (`HH:mm`).
