@@ -1,4 +1,4 @@
-package com.example.trimly;
+package com.trimly;
 
 import org.junit.Test;
 
