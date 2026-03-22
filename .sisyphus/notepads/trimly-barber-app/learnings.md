@@ -368,3 +368,108 @@ All DAOs import:
 - Java Runtime unavailable for compilation verification (consistent with T1.3, T1.5)
 - All syntax validated against Room 2.6.1 official documentation and Android Developers guide
 
+
+## T1.7: AppDatabase Room Singleton (2026-03-22)
+
+### What Created
+Successfully created `AppDatabase.java` at `app/src/main/java/com/trimly/data/local/AppDatabase.java`:
+- **@Database annotation** with all 8 entities registered (UserEntity, ProfileEntity, BarbershopEntity, ServiceEntity, BookingEntity, AvailabilitySlotEntity, ReviewEntity, FavoriteEntity)
+- **version = 1** (first database release)
+- **exportSchema = true** (schema exported to $projectDir/schemas as configured in T0.4)
+- **@TypeConverters({Converters.class})** registered for LocalDateTime ↔ Long conversion across all entities
+- **8 abstract DAO methods** (userDao(), profileDao(), barbershopDao(), serviceDao(), bookingDao(), availabilitySlotDao(), reviewDao(), favoriteDao())
+- **Singleton pattern** with double-checked locking (volatile INSTANCE + synchronized LOCK)
+- **RoomDatabase.Callback** structure with onCreate() method (empty with TODO for T1.8 seed data)
+
+### Room Database Singleton Pattern Applied
+**Double-checked locking**:
+- First `if (INSTANCE == null)` without lock is fast path (99% of calls after initialization)
+- Synchronized block on LOCK ensures only ONE instance created if multiple threads call getInstance() simultaneously
+- Second `if (INSTANCE == null)` inside synchronized block prevents duplicate creation
+- Volatile keyword ensures INSTANCE changes are visible to all threads immediately (prevents instruction reordering)
+
+**Context handling**:
+- `context.getApplicationContext()` used in Room.databaseBuilder() to prevent memory leaks
+- Activity contexts can leak if activity destroyed but database holds reference
+- Application context lives for entire app lifecycle — safe to hold reference
+
+**Callback registration**:
+- `.addCallback(seedDatabaseCallback)` registered in Room.databaseBuilder()
+- onCreate() fires ONCE when database is first created (not on subsequent app launches)
+- Perfect place for seed data insertion (T1.8 will implement)
+- Callback runs on background thread automatically — no need for manual threading
+
+### Build Verification
+✅ **BUILD SUCCESSFUL** with `./gradlew assembleDebug`
+- Compilation completed with 0 errors
+- 18 warnings from Room annotation processor:
+  - "Multiple good constructors" warnings (expected — entities have both no-arg and full constructors for Room compatibility)
+  - Foreign key index warnings for ReviewEntity.bookingId and FavoriteEntity.barbershopId (performance optimization suggestions — acceptable for V1)
+- All 8 entities, 8 DAOs, and AppDatabase compiled successfully
+- Room generated DAO implementations at compile time
+- Schema will be exported to schemas/com.trimly.data.local.AppDatabase/1.json on first database creation
+
+### Imports Required
+All imports successfully resolved:
+- `android.content.Context` — for getInstance() parameter
+- `androidx.annotation.NonNull` — for callback parameter annotation
+- `androidx.room.Database, Room, RoomDatabase, TypeConverters` — Room annotations and classes
+- `androidx.sqlite.db.SupportSQLiteDatabase` — for callback parameter type
+- All 8 DAO interfaces from `com.trimly.data.local.dao.*`
+- All 8 entity classes from `com.trimly.data.local.entity.*`
+
+### Database Configuration
+- **Database name**: `trimly.db` (stored in device's internal storage: /data/data/com.trimly/databases/)
+- **Version**: 1 (first release — migrations will increment this in future)
+- **Schema export**: Enabled (JSON schema will be generated in schemas/ directory)
+- **TypeConverters**: Registered globally for all entities (Converters from T1.3)
+
+### Room Warnings Analysis
+**"Multiple good constructors"** (16 warnings):
+- Room entities have TWO constructors: empty constructor (for Room reflection) + full constructor (for manual instantiation)
+- Room picks no-arg constructor by default (correct behavior)
+- No action needed — this is the intended pattern from T1.5
+
+**Foreign key index warnings** (2 warnings):
+- ReviewEntity.bookingId and FavoriteEntity.barbershopId reference foreign keys but are NOT part of an index
+- Room warns that parent table modifications may trigger full table scans
+- **Decision**: Acceptable for V1 — these tables are small and not frequently updated
+- **Future optimization**: If performance issues arise, add composite indices in database migration
+
+### Next Dependencies
+- **T1.8 (Seed Data)**: Will implement onCreate() callback using AppExecutors.getInstance().diskIO()
+- **Phase 3 (Repositories)**: Will call AppDatabase.getInstance(context) and access DAO methods
+- **Phase 4 (ViewModels)**: Will inject repositories that use AppDatabase
+- **Future migrations**: Version increments will trigger Room migration logic
+
+### Singleton Usage Pattern
+```java
+// In Repository class constructor:
+private final UserDao userDao;
+
+public UserRepository(Context context) {
+    AppDatabase db = AppDatabase.getInstance(context);
+    this.userDao = db.userDao();
+}
+```
+
+### Gotchas Encountered
+- None — AppDatabase creation straightforward with established Room patterns
+- All dependencies from T1.3 (Converters), T1.5 (Entities), T1.6 (DAOs) integrated successfully
+- Singleton pattern and callback structure match Android architecture best practices
+
+### Key Design Decisions
+- **Static volatile INSTANCE**: Ensures visibility across threads without excessive synchronization overhead
+- **Object LOCK**: Separate lock object (not synchronized on class) is best practice for fine-grained locking
+- **context.getApplicationContext()**: Critical for memory leak prevention — never hold activity context in singleton
+- **addCallback() in builder chain**: Callback registered before build() ensures onCreate() fires correctly
+- **TODO comment in onCreate()**: Explicit T1.8 dependency marker prevents premature seed data implementation
+
+### Architecture Context
+AppDatabase is the **single source of truth** for local data:
+- All repositories get DAO instances from AppDatabase.getInstance()
+- Only ONE database connection exists per app process
+- Thread-safe singleton ensures no race conditions during initialization
+- TypeConverters automatically applied to all entities' LocalDateTime fields
+- Seed data callback structure ready for T1.8 implementation
+
