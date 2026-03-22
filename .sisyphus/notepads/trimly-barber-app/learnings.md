@@ -989,3 +989,32 @@ public LiveData<Resource<UserEntity>> login(String email, String password) {
 **For future tasks**:
 - HomeFragment (T4.4) will instantiate BarbershopAdapter with a click listener.
 - Horizontal RecyclerView for featured barbershops will require `android:orientation="horizontal"`.
+
+## [2026-03-22] Task: T4.3 - Create BookingAdapter
+
+**What worked**:
+- Created BookingAdapter at app/src/main/java/com/trimly/ui/adapter/BookingAdapter.java (120 lines)
+- Created item_booking.xml at app/src/main/res/layout/ (56 lines)
+- Extends ListAdapter<BookingEntity, ViewHolder> with DiffUtil.ItemCallback
+- DiffUtil compares by ID (areItemsTheSame) and by displayed fields (areContentsTheSame)
+- No click listener needed (bookings are view-only in home tab)
+- SimpleDateFormat for timestamp-to-date conversion
+- Status badge with colored backgrounds (green/red/grey)
+
+**Implementation details**:
+- ViewHolder binds: serviceTextView ("Service #123"), barbershopTextView ("Barbershop #456"), dateTimeTextView (formatted), statusTextView (badge)
+- Layout: MaterialCardView → LinearLayout (vertical) → 4 TextViews
+- Date format: "MMM dd, yyyy hh:mm a" (e.g., "Mar 22, 2026 02:30 PM")
+- Status colors: CONFIRMED=holo_green_light, CANCELLED=holo_red_light, COMPLETED=darker_gray
+
+**Gotchas**:
+- BookingEntity only stores IDs, not joined names - adapter displays "Service #X" temporarily
+- HomeFragment will need to transform data or use DAO queries with JOINs for real names
+- startTime is long (milliseconds), not LocalDateTime - SimpleDateFormat handles conversion
+- Status badge needs setBackgroundColor() + white text color for visibility
+- Arabic string resources needed to be updated to pass lint
+
+**For future tasks**:
+- HomeFragment (T4.4) will instantiate BookingAdapter (no click listener constructor param)
+- Vertical RecyclerView for upcoming bookings
+- May need ViewModel transformation or DAO JOIN queries to display actual service/barbershop names instead of IDs

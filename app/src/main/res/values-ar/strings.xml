@@ -21,4 +21,6 @@
     <string name="passwords_mismatch">كلمات المرور غير متطابقة</string>
     <string name="registration_success">تم التسجيل بنجاح! يرجى تسجيل الدخول.</string>
     <string name="barbershop_image">صورة الصالون</string>
+    <string name="booking_service_format">خدمة #%1$d</string>
+    <string name="booking_barbershop_format">صالون #%1$d</string>
 </resources>

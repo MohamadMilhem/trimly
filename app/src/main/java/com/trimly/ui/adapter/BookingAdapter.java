@@ -1,0 +1,102 @@
+package com.trimly.ui.adapter;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
+import androidx.recyclerview.widget.RecyclerView;
+import com.trimly.R;
+import com.trimly.data.local.entity.BookingEntity;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.ViewHolder> {
+    
+    public BookingAdapter() {
+        super(DIFF_CALLBACK);
+    }
+    
+    private static final DiffUtil.ItemCallback<BookingEntity> DIFF_CALLBACK = 
+        new DiffUtil.ItemCallback<BookingEntity>() {
+            @Override
+            public boolean areItemsTheSame(@NonNull BookingEntity oldItem, @NonNull BookingEntity newItem) {
+                return oldItem.getId() == newItem.getId();
+            }
+            
+            @Override
+            public boolean areContentsTheSame(@NonNull BookingEntity oldItem, @NonNull BookingEntity newItem) {
+                boolean statusSame = false;
+                if (oldItem.getStatus() != null && newItem.getStatus() != null) {
+                    statusSame = oldItem.getStatus().equals(newItem.getStatus());
+                } else if (oldItem.getStatus() == null && newItem.getStatus() == null) {
+                    statusSame = true;
+                }
+                
+                return oldItem.getServiceId() == newItem.getServiceId() &&
+                       oldItem.getBarbershopId() == newItem.getBarbershopId() &&
+                       oldItem.getStartTime() == newItem.getStartTime() &&
+                       statusSame;
+            }
+        };
+    
+    @NonNull
+    @Override
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(parent.getContext())
+            .inflate(R.layout.item_booking, parent, false);
+        return new ViewHolder(view);
+    }
+    
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        holder.bind(getItem(position));
+    }
+    
+    static class ViewHolder extends RecyclerView.ViewHolder {
+        private final TextView serviceTextView;
+        private final TextView barbershopTextView;
+        private final TextView dateTimeTextView;
+        private final TextView statusTextView;
+        
+        ViewHolder(@NonNull View itemView) {
+            super(itemView);
+            serviceTextView = itemView.findViewById(R.id.booking_service);
+            barbershopTextView = itemView.findViewById(R.id.booking_barbershop);
+            dateTimeTextView = itemView.findViewById(R.id.booking_datetime);
+            statusTextView = itemView.findViewById(R.id.booking_status);
+        }
+        
+        void bind(BookingEntity booking) {
+            // Temporary: Display IDs
+            serviceTextView.setText(itemView.getContext().getString(R.string.booking_service_format, booking.getServiceId()));
+            barbershopTextView.setText(itemView.getContext().getString(R.string.booking_barbershop_format, booking.getBarbershopId()));
+            
+            // Format date/time from timestamp
+            SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy hh:mm a", Locale.getDefault());
+            dateTimeTextView.setText(sdf.format(new Date(booking.getStartTime())));
+            
+            // Status badge with color
+            String status = booking.getStatus() != null ? booking.getStatus() : "UNKNOWN";
+            statusTextView.setText(status);
+            int backgroundColor;
+            switch (status) {
+                case "CONFIRMED":
+                    backgroundColor = itemView.getContext().getColor(android.R.color.holo_green_light);
+                    break;
+                case "CANCELLED":
+                    backgroundColor = itemView.getContext().getColor(android.R.color.holo_red_light);
+                    break;
+                case "COMPLETED":
+                    backgroundColor = itemView.getContext().getColor(android.R.color.darker_gray);
+                    break;
+                default:
+                    backgroundColor = itemView.getContext().getColor(android.R.color.darker_gray);
+            }
+            statusTextView.setBackgroundColor(backgroundColor);
+        }
+    }
+}

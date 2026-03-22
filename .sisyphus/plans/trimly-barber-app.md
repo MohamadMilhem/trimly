@@ -494,7 +494,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Adapter compiles, DiffUtil present
   - **Evidence**: Read BarbershopAdapter.java
 
-- [ ] **T4.3**: Create `BookingAdapter` (RecyclerView)
+- [x] **T4.3**: Create `BookingAdapter` (RecyclerView)
   - Path: `app/src/main/java/com/trimly/ui/adapter/BookingAdapter.java`
   - Extends `ListAdapter` with `DiffUtil.ItemCallback<Booking>`
   - Layout: `app/src/main/res/layout/item_booking.xml` (CardView with service name, barbershop, date/time, status badge)

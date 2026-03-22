@@ -21,4 +21,6 @@
     <string name="passwords_mismatch">Passwords do not match</string>
     <string name="registration_success">Registration successful! Please login.</string>
     <string name="barbershop_image">Barbershop photo</string>
+    <string name="booking_service_format">Service #%1$d</string>
+    <string name="booking_barbershop_format">Barbershop #%1$d</string>
 </resources>
