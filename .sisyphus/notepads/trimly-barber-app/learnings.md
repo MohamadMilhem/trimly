@@ -781,3 +781,29 @@ public LiveData<Resource<UserEntity>> login(String email, String password) {
 - No toolbar, no decorations (auth UI entirely in LoginFragment/RegisterFragment)
 
 **Build Status**: SUCCESS (gradle build -x test passes with no errors)
+
+## [2026-03-22 16:52] Task: T3.1 - Create BarbershopRepository with CRUD and Search/Filter
+
+**What worked**:
+- Created BarbershopRepository following exact UserRepository pattern (Application constructor, AppDatabase singleton initialization, AppExecutors for background ops)
+- All 7 required methods implemented: getAllBarbershops(), getBarbershopById(id), insert(), update(), delete(), searchByName(), filterByRating()
+- Query methods (getAllBarbershops, getBarbershopById, searchByName, filterByRating) return LiveData directly from DAO - Room handles async execution automatically
+- Write methods (insert, update, delete) execute on diskIO() thread pool using `executors.diskIO().execute(() -> { ... })`
+- Constructor initializes: AppDatabase.getInstance(application), barbershopDao from database, AppExecutors.getInstance()
+- Added missing filterByRating() query method to BarbershopDao: `@Query("SELECT * FROM barbershops WHERE rating >= :minRating")`
+- JavaDoc pattern matches UserRepository: class-level docs with responsibilities, thread safety, method-level docs with @param/@return
+- No Resource wrapper needed (unlike UserRepository which uses Resource for auth errors) - simple repository with direct return types
+
+**Gotchas**:
+- BarbershopDao initially missing filterByRating() method - had to add `@Query("SELECT * FROM barbershops WHERE rating >= :minRating") LiveData<List<BarbershopEntity>> filterByRating(float minRating);`
+- Query methods must NOT use diskIO() wrapper - LiveData from Room DAO already executes asynchronously
+- Write methods MUST use diskIO() - insert/update/delete are synchronous blocking operations
+- Constructor takes Application parameter (not Context) to prevent memory leaks with activity references
+
+**For future tasks**:
+- BarbershopRepository is now complete and fully compiled
+- Can be injected into ViewModels for barbershop CRUD operations
+- LiveData-based queries automatically notify UI observers of data changes
+- filterByRating() provides database-level filtering (more efficient than post-filtering in Java)
+- All DAO methods are now wrapped with proper thread management at repository layer
+

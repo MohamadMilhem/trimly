@@ -38,4 +38,7 @@ public interface BarbershopDao {
 
     @Query("UPDATE barbershops SET rating = :rating WHERE id = :id")
     void updateRating(long id, float rating);
+
+    @Query("SELECT * FROM barbershops WHERE rating >= :minRating")
+    LiveData<List<BarbershopEntity>> filterByRating(float minRating);
 }

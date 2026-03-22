@@ -428,7 +428,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
 
 ### Phase 3: Repository Layer
 
-- [ ] **T3.1**: Create `BarbershopRepository`
+- [x] **T3.1**: Create `BarbershopRepository`
   - Path: `app/src/main/java/com/trimly/data/repository/BarbershopRepository.java`
   - Methods: `getAllBarbershops()`, `getBarbershopById(id)`, `insert(Barbershop)`, `update(Barbershop)`, `delete(Barbershop)`
   - Search: `searchByName(String query)`
