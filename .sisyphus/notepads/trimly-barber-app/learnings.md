@@ -1026,3 +1026,38 @@ public LiveData<Resource<UserEntity>> login(String email, String password) {
 - Setup UI layout `fragment_home.xml` with an overarching `NestedScrollView` to wrap both sections. Used `android:nestedScrollingEnabled="false"` on the vertical `RecyclerView` (bookings) to prevent scroll conflicts, but deliberately omitted it from the horizontal `RecyclerView` (barbershops) so its independent scrolling works smoothly.
 - Extracted and added all new static string resources in both English (`strings.xml`) and Arabic (`values-ar/strings.xml`).
 - Build verified successfully (`./gradlew build -x test`).
+
+## [2026-03-22 17:25] Task: T5.1 - SearchViewModel Creation
+
+**What worked**:
+- SearchViewModel follows HomeViewModel pattern exactly: `extends AndroidViewModel` with `Application` constructor
+- MutableLiveData<List<BarbershopEntity>> used internally, exposed as public LiveData<> getter
+- Three methods delegate cleanly to BarbershopRepository: search(), filterByRating(), resetFilters()
+- observeForever() used to bridge repository LiveData to ViewModel's searchResults MutableLiveData
+- All imports correct (no kotlin imports, pure Java)
+- Comprehensive JavaDoc comments explain delegations and threading model
+
+**Gotchas**:
+- observeForever() creates a permanent observer that never unsubscribes (appropriate for ViewModel since it manages lifecycle)
+- Empty query check (query == null || query.trim().isEmpty()) prevents passing blank searches to repository
+- resetFilters() just sets searchResults to null (doesn't reload all barbershops) - UI can detect null and show initial state
+- ViewModel doesn't need ViewModelFactory yet (that's T5.2) — constructor only takes Application parameter
+- Package must be com.trimly.viewmodel (not androidx.lifecycle.viewmodel)
+
+**For future tasks**:
+- T5.2 will create SearchViewModelFactory to handle any additional dependencies
+- Fragment will observe getSearchResults() LiveData to update UI when search results change
+- Fragment will call search(), filterByRating(), resetFilters() based on user interactions
+- If debouncing needed on Fragment side, use Handler.postDelayed() before calling search()
+- SearchFragment will likely be similar to HomeFragment but with SearchView for query input
+
+**Build verification**:
+- gradlew build -x test: BUILD SUCCESSFUL in 3s
+- Zero compilation errors
+- File created successfully at app/src/main/java/com/trimly/viewmodel/SearchViewModel.java
+
+- 2026-03-22: SearchFragment UI implementation:
+  - Reused BarbershopAdapter for search results.
+  - Used Handler.postDelayed for SearchView debouncing to minimize search calls while typing.
+  - Handled memory leak prevention by utilizing `getViewLifecycleOwner()` for LiveData observers and cleaning up handlers in `onDestroyView()`.
+  - Chip toggling logic to filter by rating (4.0+ and 4.5+).

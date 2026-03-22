@@ -27,4 +27,9 @@
     <string name="no_featured_barbershops">لا توجد صالونات مميزة</string>
     <string name="upcoming_bookings">الحجوزات القادمة</string>
     <string name="no_upcoming_bookings">لا توجد حجوزات قادمة</string>
+    <string name="search_hint">ابحث عن صالونات الحلاقة...</string>
+    <string name="filter_4_plus">4+ نجوم</string>
+    <string name="filter_45_plus">4.5+ نجوم</string>
+    <string name="no_search_results">لا توجد نتائج</string>
+
 </resources>

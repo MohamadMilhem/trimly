@@ -27,4 +27,9 @@
     <string name="no_featured_barbershops">No featured barbershops available</string>
     <string name="upcoming_bookings">Upcoming Bookings</string>
     <string name="no_upcoming_bookings">No upcoming bookings</string>
+    <string name="search_hint">Search barbershops...</string>
+    <string name="filter_4_plus">4+ Stars</string>
+    <string name="filter_45_plus">4.5+ Stars</string>
+    <string name="no_search_results">No results found</string>
+
 </resources>

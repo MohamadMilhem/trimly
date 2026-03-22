@@ -527,7 +527,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: ViewModel compiles
   - **Evidence**: Read SearchViewModel.java
 
-- [ ] **T5.2**: Implement `SearchFragment` UI
+- [x] **T5.2**: Implement `SearchFragment` UI
   - Update `fragment_search.xml` with:
     - SearchView at top
     - Filter chips (Chip group for ratings: 4+, 4.5+)
