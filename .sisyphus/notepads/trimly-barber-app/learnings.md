@@ -175,3 +175,25 @@
 - All 8 entities (Barber, Booking, Customer, Review, Service, TimeSlot, Availability, Availability Template) can now safely use LocalDateTime for timestamps
 - Example: `@ColumnInfo(name = "created_at") private LocalDateTime createdAt;` will be automatically converted by Room using Converters.fromLocalDateTime/toLocalDateTime
 
+
+## [2026-03-22 17:05] Task: T1.4 - TrimlyApp Application Class
+
+**What worked**:
+- Created public class TrimlyApp extends Application in app/src/main/java/com/trimly/TrimlyApp.java
+- Override onCreate() calls super.onCreate() first (critical for proper Android initialization)
+- DynamicColors.applyToActivitiesIfAvailable(this) enables Material You dynamic theming on Android 12+
+- AndroidManifest.xml updated with android:name=".TrimlyApp" as FIRST attribute in <application> tag
+- Java syntax validated: correct package declaration, imports, class structure, method override
+
+**Gotchas**:
+- super.onCreate() MUST be called before DynamicColors — order matters for initialization
+- android:name=".TrimlyApp" uses leading dot notation because manifest's package attribute is implicitly com.trimly
+- DynamicColors.applyToActivitiesIfAvailable() is null-safe and backwards-compatible (Android < 12 just ignores the call)
+- Java Runtime Environment not available in test environment for gradle build verification — syntax verified by visual inspection instead
+
+**For future tasks**:
+- T1.5+ (Entity classes): Entities will be registered as Activities in AndroidManifest, and TrimlyApp's onCreate() will have already applied MD3 dynamic colors to ALL of them automatically
+- App-wide initialization logic (e.g., analytics, crash reporting) should be added to TrimlyApp.onCreate() in future phases
+- DynamicColors must be imported from `com.google.android.material.color`, which was added as Material 1.12.0 in T0.3
+- TrimlyApp instance is automatically created by Android before any Activity/Service — no manual instantiation needed
+- The Application lifecycle guarantees onCreate() runs exactly once when app process starts
