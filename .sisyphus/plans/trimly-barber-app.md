@@ -546,7 +546,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
 
 ### Phase 6: Booking Flow
 
-- [ ] **T6.1**: Create `BarbershopDetailActivity`
+- [x] **T6.1**: Create `BarbershopDetailActivity`
   - Path: `app/src/main/java/com/trimly/ui/activity/BarbershopDetailActivity.java`
   - Layout: `app/src/main/res/layout/activity_barbershop_detail.xml`
   - Show barbershop info (name, description, rating, location)

@@ -16,9 +16,10 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
+import android.content.Intent;
 import com.google.android.material.chip.Chip;
 import com.trimly.R;
+import com.trimly.ui.activity.BarbershopDetailActivity;
 import com.trimly.ui.adapter.BarbershopAdapter;
 import com.trimly.viewmodel.SearchViewModel;
 import com.trimly.viewmodel.SearchViewModelFactory;
@@ -58,7 +59,9 @@ public class SearchFragment extends Fragment {
 
         // Setup RecyclerView
         adapter = new BarbershopAdapter(barbershop -> {
-            Toast.makeText(requireContext(), barbershop.getName(), Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(requireContext(), BarbershopDetailActivity.class);
+            intent.putExtra(BarbershopDetailActivity.EXTRA_BARBERSHOP_ID, barbershop.getId());
+            startActivity(intent);
         });
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         recyclerView.setAdapter(adapter);

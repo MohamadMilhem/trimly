@@ -32,4 +32,10 @@
     <string name="filter_45_plus">4.5+ نجوم</string>
     <string name="no_search_results">لا توجد نتائج</string>
 
+    <string name="services">الخدمات</string>
+    <string name="book_now">احجز الآن</string>
+    <string name="price_format">$%.2f</string>
+    <string name="duration_format">%d دقيقة</string>
+    <string name="not_available">غير متوفر</string>
+
 </resources>

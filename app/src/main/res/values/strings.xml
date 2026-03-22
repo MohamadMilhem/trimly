@@ -32,4 +32,10 @@
     <string name="filter_45_plus">4.5+ Stars</string>
     <string name="no_search_results">No results found</string>
 
+    <string name="services">Services</string>
+    <string name="book_now">Book Now</string>
+    <string name="price_format">$%.2f</string>
+    <string name="duration_format">%d min</string>
+    <string name="not_available">Not available</string>
+
 </resources>

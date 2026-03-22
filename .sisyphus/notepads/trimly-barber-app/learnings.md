@@ -1061,3 +1061,8 @@ public LiveData<Resource<UserEntity>> login(String email, String password) {
   - Used Handler.postDelayed for SearchView debouncing to minimize search calls while typing.
   - Handled memory leak prevention by utilizing `getViewLifecycleOwner()` for LiveData observers and cleaning up handlers in `onDestroyView()`.
   - Chip toggling logic to filter by rating (4.0+ and 4.5+).
+## Phase 6 (T6.1) - BarbershopDetailActivity
+- BarbershopEntity doesn't actually have a `phoneNumber` field in Phase 1's entity design, but UI mockup has a phone icon. Handled by providing a placeholder string so the app builds correctly.
+- Used ListAdapter pattern for `ServiceAdapter` successfully, same as `BarbershopAdapter`.
+- Added string resources correctly in both `values` and `values-ar`.
+- Started new detail activity using `Intent.putExtra(EXTRA_BARBERSHOP_ID, id)` and launched from `HomeFragment` and `SearchFragment`.
