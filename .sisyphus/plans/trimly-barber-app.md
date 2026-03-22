@@ -419,7 +419,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Manifest updated
   - **Evidence**: Read AndroidManifest.xml
 
-- [ ] **T2.11**: Commit Phase 2 changes
+- [x] **T2.11**: Commit Phase 2 changes
   - `git add .`
   - `git commit -m "Phase 2: Authentication system — BCrypt, SessionManager, Login/Register"`
   - **Evidence**: `git log --oneline` shows commit
