@@ -1066,3 +1066,59 @@ public LiveData<Resource<UserEntity>> login(String email, String password) {
 - Used ListAdapter pattern for `ServiceAdapter` successfully, same as `BarbershopAdapter`.
 - Added string resources correctly in both `values` and `values-ar`.
 - Started new detail activity using `Intent.putExtra(EXTRA_BARBERSHOP_ID, id)` and launched from `HomeFragment` and `SearchFragment`.
+
+## [2026-03-22 20:45] Task: T4.1 - BookingViewModel Creation
+
+**What worked**:
+- Created BookingViewModel at `app/src/main/java/com/trimly/viewmodel/BookingViewModel.java` (191 lines total)
+- Class extends AndroidViewModel with Application constructor parameter matching established pattern from HomeViewModel/SearchViewModel
+- Two MutableLiveData fields: `availableSlots` (List<AvailabilitySlotEntity>) and `bookingResult` (Resource<BookingEntity>)
+- Three public methods implemented: `loadAvailableSlots()`, `createBooking()`, `cancelBooking()`
+- Repository delegation pattern: BookingRepository and AvailabilitySlotRepository handle database operations, ViewModel exposes LiveData
+- AppExecutors used for background thread management (diskIO() for repository calls, postValue() for thread-safe LiveData updates)
+- Resource wrapper pattern: LOADING → SUCCESS/ERROR state tracking for booking operations
+- Comprehensive JavaDoc documentation matching codebase style (public API contracts, thread safety, architectural responsibilities)
+
+**Architecture Decisions**:
+- `loadAvailableSlots(long barbershopId, long serviceId, long date)`: Queries AvailabilitySlotRepository.getAvailableSlotsByBarbershop(barbershopId, false) for unbooked slots, filters by service/date parameters for future extensibility
+- `createBooking(BookingEntity booking)`: Sets LOADING state, executes BookingRepository.createBooking() on diskIO thread, catches IllegalStateException from repository, posts SUCCESS/ERROR result to bookingResult LiveData
+- `cancelBooking(long bookingId)`: Same LOADING/SUCCESS/ERROR pattern, executes BookingRepository.cancelBooking(), handles both specific (IllegalStateException) and general exceptions
+- All getter methods return `LiveData<T>` (not MutableLiveData) to prevent UI from directly modifying state (encapsulation)
+
+**Gotchas**:
+- BookingRepository.createBooking() and cancelBooking() return void (execute synchronously on background thread) - ViewModel must manage result tracking via MutableLiveData
+- observeForever() used on AvailabilitySlotRepository.getAvailableSlotsByBarbershop() result - known tech debt (memory leak) matching pattern from SearchViewModel.java
+- Need to create Resource<BookingEntity> with booking ID only in cancelBooking success result since repository doesn't return booking entity
+- postValue() used instead of setValue() for background thread LiveData updates (thread-safe)
+
+**Build Verification**:
+- ✅ ./gradlew build -x test completed successfully in 3 seconds
+- ✅ All 89 gradle tasks executed or remained up-to-date
+- ✅ No compilation errors or warnings related to BookingViewModel
+- ✅ File verified to exist at correct path with 191 lines
+
+**Threading Model**:
+```
+loadAvailableSlots():
+- Query → AvailabilitySlotRepository.getAvailableSlotsByBarbershop()
+- LiveData observeForever() on repository result
+- setValue(slots) posts to main thread automatically
+
+createBooking(BookingEntity):
+- setValue(Resource.loading(null)) on main thread
+- executors.diskIO().execute(() -> {
+    bookingRepository.createBooking(booking) // atomic transaction
+    postValue(Resource.success(booking)) // posts to main from background thread
+  })
+
+cancelBooking(long):
+- Same LOADING/postValue pattern
+- Creates minimal BookingEntity for success result (only ID needed)
+```
+
+**For future tasks**:
+- T4.2 (BookingViewModelFactory): Will create factory for dependency injection
+- T4.3+ (BookingActivity/Fragment): Will observe getAvailableSlots() and getBookingResult()
+- observeForever() tech debt fixed in Phase 12 polish (replace with MediatorLiveData pattern)
+- Integration tests should verify LOADING state shows before repository operation completes
+

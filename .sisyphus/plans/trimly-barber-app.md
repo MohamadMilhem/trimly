@@ -555,7 +555,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Activity compiles, displays data
   - **Evidence**: Tap barbershop from Home → detail opens
 
-- [ ] **T6.2**: Create `BookingViewModel`
+- [x] **T6.2**: Create `BookingViewModel`
   - Path: `app/src/main/java/com/trimly/viewmodel/BookingViewModel.java`
   - Expose `LiveData<List<AvailabilitySlot>> availableSlots`
   - Method: `createBooking(Booking)` — calls repository's atomic transaction
