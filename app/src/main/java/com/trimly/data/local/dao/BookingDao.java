@@ -28,6 +28,9 @@ public interface BookingDao {
     @Query("SELECT * FROM bookings WHERE id = :id")
     LiveData<BookingEntity> getById(long id);
 
+    @Query("SELECT * FROM bookings WHERE id = :id")
+    BookingEntity getByIdSync(long id);
+
     @Query("SELECT * FROM bookings WHERE clientId = :clientId")
     LiveData<List<BookingEntity>> getByClientId(long clientId);
 
@@ -39,6 +42,9 @@ public interface BookingDao {
 
     @Query("SELECT * FROM bookings")
     LiveData<List<BookingEntity>> getAll();
+
+    @Query("UPDATE bookings SET status = :status WHERE id = :bookingId")
+    void updateStatus(long bookingId, String status);
 
     @Transaction
     @Insert(onConflict = OnConflictStrategy.REPLACE)

@@ -27,6 +27,12 @@ public interface AvailabilitySlotDao {
     @Query("SELECT * FROM availability_slots WHERE id = :id")
     LiveData<AvailabilitySlotEntity> getById(long id);
 
+    @Query("SELECT * FROM availability_slots WHERE id = :id")
+    AvailabilitySlotEntity getByIdSync(long id);
+
+    @Query("SELECT * FROM availability_slots WHERE barbershopId = :barbershopId AND startTime = :startTime LIMIT 1")
+    AvailabilitySlotEntity findByBarbershopAndTime(long barbershopId, long startTime);
+
     @Query("SELECT * FROM availability_slots WHERE barbershopId = :barbershopId")
     LiveData<List<AvailabilitySlotEntity>> getByBarbershopId(long barbershopId);
 
@@ -38,4 +44,12 @@ public interface AvailabilitySlotDao {
 
     @Query("UPDATE availability_slots SET isBooked = :isBooked WHERE id = :id")
     void updateBookedStatus(long id, boolean isBooked);
+
+    default void markAsBooked(long slotId) {
+        updateBookedStatus(slotId, true);
+    }
+
+    default void markAsAvailable(long slotId) {
+        updateBookedStatus(slotId, false);
+    }
 }

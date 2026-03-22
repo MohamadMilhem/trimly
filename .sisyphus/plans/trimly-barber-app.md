@@ -442,7 +442,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Repository compiles
   - **Evidence**: Read ServiceRepository.java
 
-- [ ] **T3.3**: Create `BookingRepository`
+- [x] **T3.3**: Create `BookingRepository`
   - Methods: `getBookingsByUserId(userId)`, `createBooking(Booking)`, `updateStatus(bookingId, newStatus)`, `cancelBooking(bookingId)`
   - Atomic booking: use `runInTransaction()` to check slot availability → create booking → mark slot as booked
   - **Definition of Done**: Repository with transaction logic compiles

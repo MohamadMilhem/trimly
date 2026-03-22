@@ -836,3 +836,67 @@ public LiveData<Resource<UserEntity>> login(String email, String password) {
 - filterByPrice() provides database-level filtering via BETWEEN operator (more efficient than post-filtering in Java)
 - All DAO methods now wrapped with proper thread management at repository layer
 - Service pricing workflow: ViewModel calls serviceRepository.filterByPrice(min, max) → LiveData notifies UI with matching services
+
+## [2026-03-22] Task: T3.3 - BookingRepository with Atomic Transaction Logic
+
+**What worked**:
+- Created BookingRepository at `app/src/main/java/com/trimly/data/repository/BookingRepository.java` (136 lines total)
+- Repository pattern follows established conventions: Application constructor, AppDatabase singleton initialization, AppExecutors for background ops
+- Added synchronous DAO methods for transaction safety: `getByIdSync(long id)` to BookingDao and AvailabilitySlotDao
+- Added `findByBarbershopAndTime(long barbershopId, long startTime)` query to AvailabilitySlotDao for slot lookup in transactions
+- Implemented helper methods in AvailabilitySlotDao using `default` keyword: `markAsBooked(long slotId)`, `markAsAvailable(long slotId)`
+- Atomic booking creation with `db.runInTransaction()` pattern:
+  1. Query slot by barbershopId + startTime (synchronous)
+  2. Verify slot exists and is not already booked
+  3. Insert booking
+  4. Mark slot as booked
+- Atomic booking cancellation with `db.runInTransaction()`:
+  1. Get booking by ID (synchronous)
+  2. Update booking status to "CANCELLED"
+  3. Find slot by barbershopId + startTime
+  4. Mark slot as available
+- All 4 required methods implemented: `getBookingsByUserId(long userId)`, `createBooking(BookingEntity booking)`, `updateStatus(long bookingId, String newStatus)`, `cancelBooking(long bookingId)`
+
+**Gotchas**:
+- BookingEntity doesn't have slotId foreign key - relationship is implicit through barbershopId + startTime matching
+- Required adding synchronous query methods to both BookingDao and AvailabilitySlotDao for use inside transactions
+  - `@Query("SELECT * FROM bookings WHERE id = :id") BookingEntity getByIdSync(long id);`
+  - `@Query("SELECT * FROM availability_slots WHERE id = :id") AvailabilitySlotEntity getByIdSync(long id);`
+  - `@Query("SELECT * FROM availability_slots WHERE barbershopId = :barbershopId AND startTime = :startTime LIMIT 1") AvailabilitySlotEntity findByBarbershopAndTime(long barbershopId, long startTime);`
+- DAO helper methods use `default` keyword (Java 8+ interface feature) to provide implementation in interface:
+  ```java
+  default void markAsBooked(long slotId) {
+      updateBookedStatus(slotId, true);
+  }
+  ```
+- Transactions must use synchronous queries - LiveData cannot be used inside `runInTransaction()` block
+- createBooking() throws IllegalStateException if slot not found or already booked - callers must handle exceptions
+- cancelBooking() gracefully handles missing slot (null check before markAsAvailable) - slot might have been deleted
+
+**Transaction safety**:
+- `db.runInTransaction()` provides ACID guarantees:
+  - Atomic: All steps succeed or all rollback
+  - Consistent: Foreign key constraints enforced
+  - Isolated: No other thread can see partial state
+  - Durable: Committed changes persist
+- Prevents double-booking race condition: Two clients trying to book same slot simultaneously will serialize through transaction lock
+- If slot is marked booked but booking insert fails, transaction rolls back and slot remains available
+
+**For future tasks**:
+- BookingViewModel will call createBooking() on background thread and observe LiveData from getBookingsByUserId()
+- UI must handle IllegalStateException from createBooking() with user-friendly error message
+- cancelBooking() provides "soft delete" pattern - booking status updated to CANCELLED but record preserved for history
+- Transaction pattern can be reused for other multi-step operations (e.g., updating booking + sending notification)
+- Slot availability queries should filter by `isBooked = false` to show only available slots
+
+**Schema limitation identified**:
+- BookingEntity lacks direct slotId foreign key - must query by barbershopId + startTime combination
+- This works but is less efficient than direct FK lookup
+- Future schema migration could add slotId FK to BookingEntity for better performance
+
+**Code quality**:
+- 136 lines total including comprehensive JavaDoc documenting transaction behavior
+- All imports verified: android.app.Application, androidx.lifecycle.LiveData, Room DAOs/entities, AppExecutors
+- Follows established patterns from T2.4 (UserRepository), T3.1 (BarbershopRepository), T3.2 (ServiceRepository)
+- Public API methods have JavaDoc explaining transaction guarantees and exception behavior
+
