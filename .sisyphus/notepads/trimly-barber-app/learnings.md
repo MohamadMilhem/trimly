@@ -736,3 +736,11 @@ public LiveData<Resource<UserEntity>> login(String email, String password) {
 - Search for `observeForever` in codebase
 - Replace all instances with MediatorLiveData pattern
 - Verify no memory leaks with Android Profiler
+
+## T2.7 Login Fragment Implementation
+- Used `TextInputLayout` and `TextInputEditText` for Material Design 3 inputs.
+- Applied `android:digits` attribute to enforce Latin-only inputs for email and password.
+- Integrated `AuthViewModel` using `ViewModelProvider` with `AuthViewModelFactory`.
+- Observed `LiveData` with `getViewLifecycleOwner()` to prevent memory leaks in Fragments.
+- Managed back-stack navigation using `FLAG_ACTIVITY_NEW_TASK` and `FLAG_ACTIVITY_CLEAR_TASK` upon successful login.
+- Supported RTL using `marginStart`/`marginEnd`.

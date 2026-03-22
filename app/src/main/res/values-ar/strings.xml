@@ -4,4 +4,11 @@
     <string name="nav_search">البحث</string>
     <string name="nav_bookings">الحجوزات</string>
     <string name="nav_profile">الملف الشخصي</string>
+    <string name="login_title">تسجيل الدخول</string>
+    <string name="email_hint">البريد الإلكتروني</string>
+    <string name="password_hint">كلمة المرور</string>
+    <string name="login_button">تسجيل الدخول</string>
+    <string name="register_link">ليس لديك حساب؟ سجل الآن</string>
+    <string name="email_required">البريد الإلكتروني مطلوب</string>
+    <string name="password_required">كلمة المرور مطلوبة</string>
 </resources>

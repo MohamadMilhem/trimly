@@ -385,7 +385,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Factory compiles
   - **Evidence**: Read AuthViewModelFactory.java
 
-- [ ] **T2.7**: Create `LoginFragment` + layout
+- [x] **T2.7**: Create `LoginFragment` + layout
   - Path: `app/src/main/java/com/trimly/ui/fragment/LoginFragment.java`
   - Layout: `app/src/main/res/layout/fragment_login.xml`
   - TextInputLayouts for email/password (with Latin-only inputType filters)
