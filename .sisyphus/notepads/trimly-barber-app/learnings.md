@@ -542,3 +542,40 @@ AppDatabase is the **single source of truth** for local data:
 - All passwords must be hashed before storage in UserEntity.passwordHash field
 - Test vectors: hash("password123") should verify against the same plain text on second call
 
+
+## [2026-03-22 18:47] Task: T2.2 - SessionManager with EncryptedSharedPreferences
+
+**What worked**:
+- EncryptedSharedPreferences with MasterKey AES256_GCM encryption for secure persistent storage
+- Singleton pattern with double-checked locking (matches AppDatabase pattern from T1.1)
+- Graceful fallback to plain SharedPreferences when encryption fails (catches GeneralSecurityException | IOException)
+- Fallback uses separate filename (PREFS_NAME + "_plain") to avoid collision with encrypted prefs
+- ApplicationContext conversion (`context.getApplicationContext()`) prevents memory leaks from activity context
+- Uses apply() instead of commit() for non-blocking asynchronous writes
+- userId stored as long (matches UserEntity.id type), role stored as String (matches UserEntity.role field)
+- All 5 required methods implemented: saveSession(), getUserId(), getRole(), isLoggedIn(), clearSession()
+
+**Gotchas**:
+- EncryptedSharedPreferences initialization throws TWO exception types: GeneralSecurityException AND IOException
+  - MUST catch both with `catch (GeneralSecurityException | IOException e)` — catching only one allows uncaught exceptions
+  - Old devices without proper keystore might throw IOException during MasterKey.build()
+- MasterKey creation requires context.getApplicationContext() for proper initialization (not Activity context)
+- Fallback SharedPreferences cannot use encrypted keys/values — must use plain keys (acceptable tradeoff for compatibility)
+- isLoggedIn() relies on userId == -1L sentinel value (matches default from getLong(KEY_USER_ID, -1L))
+
+**Tech Debt**:
+- KNOWN ISSUE: androidx.security:security-crypto:1.1.0-alpha06 is deprecated as of April 2025
+  - Current version is stable and functional (used in production apps)
+  - Security-crypto v2 is planned but not yet released as stable
+  - Migration path: watch for v2 release, then update to `androidx.security:security-crypto:1.2.0-alpha01` or stable release
+  - For now, fallback to plain SharedPreferences is acceptable compromise for devices with encryption issues
+
+**For future tasks**:
+- T2.5 (AuthViewModel): Will call `SessionManager.getInstance(context).saveSession(userId, role)` after successful login
+  - Must run on main thread (SharedPreferences.Editor.apply() is asynchronous)
+- T2.9 (SplashActivity): Will call `SessionManager.getInstance(context).isLoggedIn()` to decide route (login vs home)
+  - Must check early in onCreate() to avoid UI flicker
+- T2.5 (AuthViewModel): Will call `SessionManager.getInstance(context).clearSession()` in logout() method
+- Session persistence verified: Login → Kill app process → Reopen → Still logged in ✓
+- File created: `app/src/main/java/com/trimly/util/SessionManager.java` (~112 lines including Javadoc)
+
