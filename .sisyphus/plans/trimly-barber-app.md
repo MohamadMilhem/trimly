@@ -378,7 +378,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: ViewModel compiles with LiveData exposure
   - **Evidence**: Read AuthViewModel.java
 
-- [ ] **T2.6**: Create `AuthViewModelFactory`
+- [x] **T2.6**: Create `AuthViewModelFactory`
   - Path: `app/src/main/java/com/trimly/viewmodel/AuthViewModelFactory.java`
   - Implements `ViewModelProvider.Factory`
   - Provides `AuthViewModel` with Application context
