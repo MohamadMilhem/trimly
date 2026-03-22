@@ -173,14 +173,14 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
 
 ### Phase 0: Foundation Setup
 
-- [ ] **T0.1**: Initialize git repository and commit empty template
+- [x] **T0.1**: Initialize git repository and commit empty template
   - `git init`
   - `git add .`
   - `git commit -m "Initial commit: Empty Android Studio template"`
   - **Definition of Done**: Git log shows initial commit, .git directory exists
   - **Evidence**: `git log --oneline` shows 1 commit
 
-- [ ] **T0.2**: Change package from `com.example.trimly` to `com.trimly`
+- [x] **T0.2**: Change package from `com.example.trimly` to `com.trimly`
   - Update `namespace` in `app/build.gradle` from `com.example.trimly` to `com.trimly`
   - Update `applicationId` in `app/build.gradle` from `com.example.trimly` to `com.trimly`
   - Rename directory structure: `app/src/main/java/com/example/trimly/` → `app/src/main/java/com/trimly/`
@@ -188,14 +188,14 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Build succeeds, package name is `com.trimly` everywhere
   - **Evidence**: `./gradlew assembleDebug` passes, check namespace in build.gradle
 
-- [ ] **T0.3**: Update version catalog with ALL dependencies
+- [x] **T0.3**: Update version catalog with ALL dependencies
   - Edit `gradle/libs.versions.toml`
   - Add versions: room = "2.6.1", lifecycle = "2.7.0", bcrypt = "0.10.2", glide = "4.16.0", security-crypto = "1.1.0-alpha06", desugar = "2.0.4", material = "1.12.0" (upgrade from 1.10.0), constraintlayout = "2.1.4"
   - Add library entries for all above
   - **Definition of Done**: All dependency versions centralized in catalog
   - **Evidence**: Read `gradle/libs.versions.toml`, verify all entries present
 
-- [ ] **T0.4**: Update `app/build.gradle` with dependencies
+- [x] **T0.4**: Update `app/build.gradle` with dependencies
   - Add `coreLibraryDesugaringEnabled true` to `compileOptions` block
   - Add Room dependencies (runtime + annotationProcessor)
   - Add Lifecycle dependencies (viewmodel + livedata)
@@ -206,7 +206,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: `./gradlew assembleDebug` succeeds with all dependencies resolved
   - **Evidence**: Build passes, check dependencies in build.gradle
 
-- [ ] **T0.5**: Upgrade theme to Material Design 3
+- [x] **T0.5**: Upgrade theme to Material Design 3
   - Edit `app/src/main/res/values/themes.xml`
   - Change parent from `Theme.MaterialComponents.DayNight.DarkActionBar` to `Theme.Material3.DayNight.NoActionBar`
   - Define MD3 color tokens (md_theme_light_primary, md_theme_light_onPrimary, md_theme_light_surface, etc.) using Material Theme Builder palette
@@ -215,20 +215,20 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Theme uses Material3, colors follow MD3 guidelines
   - **Evidence**: Read themes.xml, verify parent is Theme.Material3.*
 
-- [ ] **T0.6**: Enable RTL support in AndroidManifest
+- [x] **T0.6**: Enable RTL support in AndroidManifest
   - Edit `app/src/main/AndroidManifest.xml`
   - Add `android:supportsRtl="true"` to `<application>` tag
   - **Definition of Done**: Manifest declares RTL support
   - **Evidence**: Read AndroidManifest.xml, verify supportsRtl="true"
 
-- [ ] **T0.7**: Create Arabic strings resource file
+- [x] **T0.7**: Create Arabic strings resource file
   - Create `app/src/main/res/values-ar/strings.xml`
   - Copy all string keys from `values/strings.xml`
   - Translate to Arabic (app_name, navigation labels, button labels, placeholders, error messages)
   - **Definition of Done**: All UI strings have Arabic translations
   - **Evidence**: Read values-ar/strings.xml, verify Arabic content
 
-- [ ] **T0.8**: Commit Phase 0 changes
+- [x] **T0.8**: Commit Phase 0 changes
   - `git add .`
   - `git commit -m "Phase 0: Build config, package rename, Material3, Arabic localization"`
   - **Evidence**: `git log --oneline` shows commit
@@ -237,13 +237,13 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
 
 ### Phase 1: Core Infrastructure
 
-- [ ] **T1.1**: Create `AppExecutors` utility class
+- [x] **T1.1**: Create `AppExecutors` utility class
   - Path: `app/src/main/java/com/trimly/util/AppExecutors.java`
   - Singleton with `Executor diskIO()` (single-thread for DB writes) and `Handler mainThread()` (for UI updates)
   - **Definition of Done**: Class compiles, provides thread executors
   - **Evidence**: Read AppExecutors.java, verify methods present
 
-- [ ] **T1.2**: Create `Resource<T>` wrapper class
+- [x] **T1.2**: Create `Resource<T>` wrapper class
   - Path: `app/src/main/java/com/trimly/data/Resource.java`
   - Enum `Status { SUCCESS, ERROR, LOADING }`
   - Fields: `Status status`, `T data`, `String message`
@@ -251,14 +251,14 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Class compiles, all factory methods present
   - **Evidence**: Read Resource.java, verify structure
 
-- [ ] **T1.3**: Create `Converters` class for Room TypeConverters
+- [x] **T1.3**: Create `Converters` class for Room TypeConverters
   - Path: `app/src/main/java/com/trimly/data/local/Converters.java`
   - `@TypeConverter` methods: `Long fromLocalDateTime(LocalDateTime)`, `LocalDateTime toLocalDateTime(Long)`
   - Store as epoch milliseconds using `ZoneId.systemDefault()`
   - **Definition of Done**: Class compiles with TypeConverter annotations
   - **Evidence**: Read Converters.java, verify methods
 
-- [ ] **T1.4**: Create `TrimlyApp` Application class
+- [x] **T1.4**: Create `TrimlyApp` Application class
   - Path: `app/src/main/java/com/trimly/TrimlyApp.java`
   - Extends `Application`
   - Override `onCreate()` with `DynamicColors.applyToActivitiesIfAvailable(this)` for MD3 dynamic colors
@@ -266,7 +266,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Application class exists and is declared in manifest
   - **Evidence**: Read TrimlyApp.java and AndroidManifest.xml
 
-- [ ] **T1.5**: Create all 8 entity classes
+- [x] **T1.5**: Create all 8 entity classes
   - Paths: `app/src/main/java/com/trimly/data/local/entity/*.java`
   - Files: UserEntity, ProfileEntity, BarbershopEntity, ServiceEntity, BookingEntity, AvailabilitySlotEntity, ReviewEntity, FavoriteEntity
   - Use @Entity, @PrimaryKey, @ColumnInfo, @Index, @ForeignKey as per schema above
@@ -274,7 +274,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: All 8 entities compile, annotations correct
   - **Evidence**: Read each entity file, verify schema matches
 
-- [ ] **T1.6**: Create all 8 DAO interfaces
+- [x] **T1.6**: Create all 8 DAO interfaces
   - Paths: `app/src/main/java/com/trimly/data/local/dao/*.java`
   - Files: UserDao, ProfileDao, BarbershopDao, ServiceDao, BookingDao, AvailabilitySlotDao, ReviewDao, FavoriteDao
   - Each DAO has: `@Insert`, `@Update`, `@Delete`, `@Query` methods returning `LiveData<List<Entity>>` or `LiveData<Entity>`
@@ -282,7 +282,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: All DAOs compile with Room annotations
   - **Evidence**: Read each DAO file, verify CRUD methods
 
-- [ ] **T1.7**: Create `AppDatabase` class
+- [x] **T1.7**: Create `AppDatabase` class
   - Path: `app/src/main/java/com/trimly/data/local/AppDatabase.java`
   - Extend `RoomDatabase`
   - `@Database(entities = {UserEntity.class, ProfileEntity.class, ...}, version = 1, exportSchema = true)`
@@ -293,7 +293,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Database class compiles, singleton works
   - **Evidence**: Read AppDatabase.java, verify structure
 
-- [ ] **T1.8**: Add seed data in AppDatabase.Callback.onCreate()
+- [x] **T1.8**: Add seed data in AppDatabase.Callback.onCreate()
   - Insert 2 demo users (1 CUSTOMER, 1 BARBER_OWNER) with BCrypt hashed passwords ("password123")
   - Insert 2 profiles for those users
   - Insert 5+ barbershops (owned by BARBER_OWNER user)
@@ -306,7 +306,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Seed data populates on first launch
   - **Evidence**: After app launch, query database via `adb shell` or debug, verify counts
 
-- [ ] **T1.9**: Create `MainActivity` skeleton with BottomNavigationView
+- [x] **T1.9**: Create `MainActivity` skeleton with BottomNavigationView
   - Path: `app/src/main/java/com/trimly/ui/activity/MainActivity.java`
   - Layout: `app/src/main/res/layout/activity_main.xml` with `BottomNavigationView` + `FrameLayout` (fragment container)
   - Menu: `app/src/main/res/menu/bottom_nav_menu.xml` with 4 items (Home, Search, Bookings, Profile)
@@ -317,7 +317,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: MainActivity compiles, app launches with bottom nav
   - **Evidence**: `./gradlew assembleDebug && adb install -r app/build/outputs/apk/debug/app-debug.apk` — app opens with bottom nav
 
-- [ ] **T1.10**: Create 4 empty fragment skeletons
+- [x] **T1.10**: Create 4 empty fragment skeletons
   - Paths: `app/src/main/java/com/trimly/ui/fragment/*.java`
   - Files: HomeFragment, SearchFragment, BookingsFragment, ProfileFragment
   - Each extends `Fragment`, has `onCreateView()` inflating a basic layout
@@ -326,7 +326,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: All 4 fragments compile, tab switching works
   - **Evidence**: Launch app, tap each bottom nav tab, verify fragment switches
 
-- [ ] **T1.11**: Commit Phase 1 changes
+- [x] **T1.11**: Commit Phase 1 changes
   - `git add .`
   - `git commit -m "Phase 1: Core infrastructure, entities, DAOs, AppDatabase, MainActivity, fragments"`
   - **Evidence**: `git log --oneline` shows commit
@@ -336,7 +336,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
 ### Phase 2: Authentication System
 
 
-- [ ] **T2.1**: Create `PasswordUtil` class with BCrypt
+- [x] **T2.1**: Create `PasswordUtil` class with BCrypt
   - Path: `app/src/main/java/com/trimly/util/PasswordUtil.java`
   - Method: `String hashPassword(String plain)` — uses BCrypt.hashpw() with cost factor 12
   - Method: `boolean verifyPassword(String plain, String hashed)` — uses BCrypt.checkpw()
@@ -344,7 +344,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Class compiles, hash/verify work
   - **Evidence**: Unit test verifies hash roundtrip
 
-- [ ] **T2.2**: Create `SessionManager` class with EncryptedSharedPreferences
+- [x] **T2.2**: Create `SessionManager` class with EncryptedSharedPreferences
   - Path: `app/src/main/java/com/trimly/util/SessionManager.java`
   - Use `androidx.security:security-crypto:1.1.0-alpha06`
   - Methods: `saveSession(userId, role)`, `getUserId()`, `getRole()`, `isLoggedIn()`, `clearSession()`
@@ -352,7 +352,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Session persists across app restarts
   - **Evidence**: Login → kill app → reopen → still logged in
 
-- [ ] **T2.3**: Create `InputValidator` utility for Latin-only validation
+- [x] **T2.3**: Create `InputValidator` utility for Latin-only validation
   - Path: `app/src/main/java/com/trimly/util/InputValidator.java`
   - Method: `boolean isValidUsername(String)` — regex: `^[a-zA-Z0-9_]{3,20}$`
   - Method: `boolean isValidEmail(String)` — regex: `^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`
