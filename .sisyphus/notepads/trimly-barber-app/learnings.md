@@ -1018,3 +1018,11 @@ public LiveData<Resource<UserEntity>> login(String email, String password) {
 - HomeFragment (T4.4) will instantiate BookingAdapter (no click listener constructor param)
 - Vertical RecyclerView for upcoming bookings
 - May need ViewModel transformation or DAO JOIN queries to display actual service/barbershop names instead of IDs
+
+### T4.4: HomeFragment Implementation
+- Created `HomeViewModelFactory` to pass the application context to `HomeViewModel`.
+- Implemented `HomeFragment` setting up horizontal/vertical RecyclerViews with their respective adapters (`BarbershopAdapter`, `BookingAdapter`).
+- Ensured to observe LiveData properly within Fragment using `getViewLifecycleOwner()` instead of `this` to prevent memory leaks during fragment replacements.
+- Setup UI layout `fragment_home.xml` with an overarching `NestedScrollView` to wrap both sections. Used `android:nestedScrollingEnabled="false"` on the vertical `RecyclerView` (bookings) to prevent scroll conflicts, but deliberately omitted it from the horizontal `RecyclerView` (barbershops) so its independent scrolling works smoothly.
+- Extracted and added all new static string resources in both English (`strings.xml`) and Arabic (`values-ar/strings.xml`).
+- Build verified successfully (`./gradlew build -x test`).

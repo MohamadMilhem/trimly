@@ -501,7 +501,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Adapter compiles
   - **Evidence**: Read BookingAdapter.java
 
-- [ ] **T4.4**: Implement `HomeFragment` UI
+- [x] **T4.4**: Implement `HomeFragment` UI
   - Update `fragment_home.xml` with:
     - "Featured Barbershops" section with horizontal RecyclerView
     - "Upcoming Bookings" section with vertical RecyclerView

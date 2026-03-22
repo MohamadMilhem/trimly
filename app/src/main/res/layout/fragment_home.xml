@@ -1,15 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp">
+    android:fillViewport="true">
     
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:text="@string/nav_home"
-        android:textSize="24sp"
-        android:textStyle="bold" />
+        android:orientation="vertical"
+        android:padding="16dp">
         
-</FrameLayout>
+        <!-- Featured Barbershops Section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/featured_barbershops"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+            android:layout_marginBottom="8dp" />
+        
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/barbershops_recycler"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        
+        <TextView
+            android:id="@+id/empty_barbershops"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/no_featured_barbershops"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:visibility="gone"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp" />
+        
+        <!-- Upcoming Bookings Section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/upcoming_bookings"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="8dp" />
+        
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/bookings_recycler"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        
+        <TextView
+            android:id="@+id/empty_bookings"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/no_upcoming_bookings"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:visibility="gone"
+            android:layout_marginTop="16dp" />
+        
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

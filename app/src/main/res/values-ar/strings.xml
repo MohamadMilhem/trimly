@@ -23,4 +23,8 @@
     <string name="barbershop_image">صورة الصالون</string>
     <string name="booking_service_format">خدمة #%1$d</string>
     <string name="booking_barbershop_format">صالون #%1$d</string>
+    <string name="featured_barbershops">صالونات مميزة</string>
+    <string name="no_featured_barbershops">لا توجد صالونات مميزة</string>
+    <string name="upcoming_bookings">الحجوزات القادمة</string>
+    <string name="no_upcoming_bookings">لا توجد حجوزات قادمة</string>
 </resources>
