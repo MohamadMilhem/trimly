@@ -448,23 +448,23 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Repository with transaction logic compiles
   - **Evidence**: Read BookingRepository.java
 
-- [ ] **T3.4**: Create `AvailabilitySlotRepository`
+- [x] **T3.4**: Create `AvailabilitySlotRepository`
   - Methods: `getAvailableSlotsByBarbershop(barbershopId, date)`, `insert(AvailabilitySlot)`, `markAsBooked(slotId)`
   - **Definition of Done**: Repository compiles
   - **Evidence**: Read AvailabilitySlotRepository.java
 
-- [ ] **T3.5**: Create `ReviewRepository`
+- [x] **T3.5**: Create `ReviewRepository`
   - Methods: `getReviewsByBarbershop(barbershopId)`, `insert(Review)`, `update(Review)`, `delete(Review)`
   - Calculate average rating: `updateBarbershopRating(barbershopId)` — query reviews, compute AVG(rating), update Barbershop.rating
   - **Definition of Done**: Repository compiles
   - **Evidence**: Read ReviewRepository.java
 
-- [ ] **T3.6**: Create `FavoriteRepository`
+- [x] **T3.6**: Create `FavoriteRepository`
   - Methods: `getFavoritesByUserId(userId)`, `addFavorite(userId, barbershopId)`, `removeFavorite(userId, barbershopId)`, `isFavorite(userId, barbershopId)`
   - **Definition of Done**: Repository compiles
   - **Evidence**: Read FavoriteRepository.java
 
-- [ ] **T3.7**: Create `ProfileRepository`
+- [x] **T3.7**: Create `ProfileRepository`
   - Methods: `getProfileByUserId(userId)`, `update(Profile)`
   - **Definition of Done**: Repository compiles
   - **Evidence**: Read ProfileRepository.java

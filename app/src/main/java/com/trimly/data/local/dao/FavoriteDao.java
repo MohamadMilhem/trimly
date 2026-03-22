@@ -31,4 +31,7 @@ public interface FavoriteDao {
 
     @Query("SELECT * FROM favorites")
     LiveData<List<FavoriteEntity>> getAll();
+
+    @Query("DELETE FROM favorites WHERE userId = :userId AND barbershopId = :barbershopId")
+    void deleteByUserIdAndBarbershopId(long userId, long barbershopId);
 }

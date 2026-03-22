@@ -900,3 +900,36 @@ public LiveData<Resource<UserEntity>> login(String email, String password) {
 - Follows established patterns from T2.4 (UserRepository), T3.1 (BarbershopRepository), T3.2 (ServiceRepository)
 - Public API methods have JavaDoc explaining transaction guarantees and exception behavior
 
+
+## [2026-03-22] Task: T3.6 - Create FavoriteRepository
+
+**What worked**:
+- Created FavoriteRepository at `app/src/main/java/com/trimly/data/repository/FavoriteRepository.java` (123 lines total)
+- Repository pattern follows established UserRepository/BarbershopRepository exactly: Application constructor, AppDatabase singleton initialization, AppExecutors for background ops
+- All 4 required methods implemented: getFavoritesByUserId(userId), addFavorite(userId, barbershopId), removeFavorite(userId, barbershopId), isFavorite(userId, barbershopId)
+- Query methods (getFavoritesByUserId, isFavorite) return LiveData directly from DAO - Room handles async execution automatically
+- Write methods (addFavorite, removeFavorite) execute on diskIO() thread pool using `executors.diskIO().execute(() -> { ... })`
+- addFavorite() creates FavoriteEntity with id=0 (auto-generate), userId, barbershopId, timestamp=System.currentTimeMillis()
+- removeFavorite() calls new FavoriteDao method: deleteByUserIdAndBarbershopId(userId, barbershopId)
+- isFavorite() returns LiveData<Boolean> from DAO EXISTS query (true/false)
+- JavaDoc pattern matches existing repositories: class-level docs with responsibilities, thread safety, method-level docs with @param/@return
+
+**Changes made**:
+- Added deleteByUserIdAndBarbershopId(userId, barbershopId) method to FavoriteDao (@Query DELETE with composite key)
+- FavoriteDao now has 6 methods: insert, delete, getById, getByUserId, isFavorite, deleteByUserIdAndBarbershopId
+
+**Gotchas**:
+- FavoriteDao initially missing method to delete by composite key (userId + barbershopId) - added as: `@Query("DELETE FROM favorites WHERE userId = :userId AND barbershopId = :barbershopId") void deleteByUserIdAndBarbershopId(long userId, long barbershopId);`
+- addFavorite must use System.currentTimeMillis() for timestamp, not System.currentTime() (latter is nanoseconds, not milliseconds)
+- FavoriteEntity constructor requires: `new FavoriteEntity(0, userId, barbershopId, timestamp)` where 0 is for auto-generation of id
+- Query methods must NOT use diskIO() wrapper - LiveData from Room DAO already executes asynchronously
+- Write methods MUST use diskIO() - insert/delete are synchronous blocking operations
+
+**For future tasks**:
+- FavoriteRepository is now complete and fully compiled
+- Can be injected into ViewModels for favorite CRUD operations
+- LiveData<Boolean> from isFavorite() can drive UI "favorite" button state (true = filled heart, false = hollow heart)
+- LiveData<List<FavoriteEntity>> from getFavoritesByUserId() can populate "My Favorites" list screen
+- Add/remove favorite operations execute asynchronously on background thread - no UI blocking
+- Follows composite key pattern from FavoriteEntity index: unique (userId, barbershopId)
+
