@@ -537,7 +537,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Search works, filters work, results update
   - **Evidence**: Launch app, type in search, verify results update
 
-- [ ] **T5.3**: Commit Phase 5 changes
+- [x] **T5.3**: Commit Phase 5 changes
   - `git add .`
   - `git commit -m "Phase 5: Search tab with filters"`
   - **Evidence**: `git log --oneline` shows commit
