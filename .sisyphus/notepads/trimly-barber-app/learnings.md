@@ -1,0 +1,152 @@
+## [2026-03-22 16:31] Task: T0.2 - Package Rename com.example.trimly → com.trimly
+
+**What worked**:
+- Direct file editing with Edit tool for build.gradle lines (namespace and applicationId)
+- Using `mv` command to rename directories preserves Java files intact
+- Updating package declarations in Java source files must be done AFTER directory rename
+- Updating assertion in androidTest to match new package name
+
+**Gotchas**:
+- Java source files contain package declarations that must match directory structure
+- The `assertEquals("com.example.trimly", appContext.getPackageName())` assertion must be updated to match new package
+- Empty directories (com/example/) must be removed with rmdir after mv completes
+- Build verification requires Java Runtime Environment (not available in test environment)
+
+**For future tasks**:
+- When renaming packages, update in this order: (1) build.gradle, (2) rename directories, (3) update Java package declarations, (4) update test assertions
+- All package references throughout codebase must be consistent
+- No `com/example/` references should remain anywhere in app/ directory
+
+## [2026-03-22 14:15] Task: T0.3 - Version Catalog Update
+
+**What worked**:
+- TOML structure simple: `key = "value"` for versions, `key = { group = "...", name = "...", version.ref = "..." }` for libraries
+- Version naming follows convention: kebab-case (e.g., security-crypto, desugar-jdk-libs)
+- All 13 version entries and 14 library entries added successfully without conflicts
+- Material upgraded from 1.10.0 to 1.12.0 as required
+- Room 2.6.1 is Java-compatible, suitable for this project phase
+
+**Gotchas**:
+- TOML requires double quotes, not single quotes
+- Library keys use kebab-case (room-runtime, glide-compiler), NOT camelCase
+- version.ref MUST match the exact version key name (e.g., version.ref = "room" references room = "2.6.1")
+- BCrypt library is from `at.favre.lib`, NOT `org.mindrot` (Android-optimized version)
+- Security-crypto uses alpha version 1.1.0-alpha06 (stable 1.0.0 is deprecated)
+- Desugar uses `desugar_jdk_libs` as the artifact name (underscore, not hyphen)
+
+**For future tasks**:
+- Version catalogs centralize dependency management — greatly simplifies build.gradle files
+- T0.4 will reference these entries like: `implementation libs.room.runtime`, `kapt libs.room.compiler`
+- Maintaining a single TOML source prevents version drift across modules
+- All 14 libraries are now available for T0.4 to use in app/build.gradle
+
+## [2026-03-22 16:42] Task: T0.4 - Build Dependencies Configuration
+
+**What worked**:
+- Added `coreLibraryDesugaringEnabled true` to compileOptions block to enable java.time on API < 26
+- Added `buildFeatures { buildConfig true }` block to enable BuildConfig generation
+- Room schema export configured via `javaCompileOptions { annotationProcessorOptions { arguments += ["room.schemaLocation": "$projectDir/schemas".toString()] } }`
+- All 11 new dependencies added using correct catalog references: libs.room.runtime, libs.lifecycle.viewmodel, libs.glide, etc.
+- Annotation processors configured correctly with `annotationProcessor` (NOT kapt, which is Kotlin-only)
+- Two annotation processors needed: libs.room.compiler and libs.glide.compiler
+- Core library desugaring added as `coreLibraryDesugaring libs.desugar.jdk.libs`
+- Build succeeded without errors: `./gradlew assembleDebug` completed with exit code 0
+
+**Gotchas**:
+- Room schema directory ($projectDir/schemas) is NOT auto-created until Room entities are actually defined
+- Must use `annotationProcessor` NOT `kapt` since this is a Java project, not Kotlin
+- Catalog references use dots (libs.room.runtime) not hyphens (libs.room-runtime) even though TOML keys use hyphens
+- buildFeatures block is separate from compileOptions — they're sibling blocks within android {}
+- coreLibraryDesugaring is a top-level dependency configuration, not under implementation/annotationProcessor
+
+**For future tasks**:
+- When Room entities are created, the schemas/ directory will auto-populate with versioned database schemas
+- Desugaring enables modern Java APIs (java.time, java.util.streams) on older Android versions (API 24-25)
+- ConstraintLayout is now available for building UI layouts
+- BCrypt from at.favre.lib is ready for password hashing
+- Glide for image loading and caching
+- Security-crypto for encrypted SharedPreferences
+- All libraries now in classpath and ready for use in Phase 1+ development
+
+
+## [2026-03-22 10:00] Task: T0.5 - Material Design 3 Theme Upgrade
+
+**What worked**:
+- Upgraded parent themes to `Theme.Material3.DayNight.NoActionBar` in both `values/themes.xml` and `values-night/themes.xml`.
+- Created a custom MD3 palette for a professional brown/amber barber shop aesthetic.
+- Fully mapped MD3 semantic color tokens (`colorPrimary`, `colorOnPrimary`, `colorSurface`, etc.) across light and dark variants.
+
+**Gotchas**:
+- Old Material 2 attributes (`colorPrimaryVariant`, `colorSecondaryVariant`) had to be explicitly removed and replaced with standard MD3 roles.
+- `android:statusBarColor` now references `?attr/colorPrimary` instead of deprecated variant attributes.
+- Ensure to use the correct `JAVA_HOME` path for the build: `/Applications/Android Studio.app/Contents/jbr/Contents/Home`.
+
+**For future tasks**:
+- UI tasks should utilize `?attr/colorX` properties referencing these new MD3 tokens (e.g. `?attr/colorSurface`, `?attr/colorPrimary`) rather than hardcoded `@color/...` references to maintain DayNight compatibility.
+
+## [2026-03-22 16:48] Task: T0.7 - Arabic Localization
+
+**What worked**:
+- Created values-ar directory using mkdir -p app/src/main/res/values-ar
+- Android automatically recognizes locale-specific directories by naming convention (values-ar for Arabic)
+- Arabic transliteration: "trimly" → "تريملي" (Trimli in Arabic script)
+- XML structure identical to values/strings.xml, just with Arabic string values
+- UTF-8 encoding preserved correctly during file write
+
+**Gotchas**:
+- Must create values-ar/ directory BEFORE creating strings.xml within it
+- Arabic text is Unicode — xmllint shows hex entities (&#x62A;&#x631;&#x64A;&#x645;&#x644;&#x64A;) but displays correctly as تريملي
+- App name localization is the only string currently available (Phase 1+ will add navigation labels, buttons, form fields, error messages)
+
+**For future tasks**:
+- When Phase 1 UI tasks add new strings to values/strings.xml, ALSO add Arabic equivalents to values-ar/strings.xml
+- Use transliteration for brand names (trimly → تريملي)
+- Use proper Arabic terminology for UI elements (home → الرئيسية, bookings → الحجوزات, profile → الملف الشخصي)
+- RTL layout support already enabled in AndroidManifest.xml (T0.6) — no additional layout direction needed in strings
+- Android locale switching is automatic: when device language is Arabic, values-ar/strings.xml is used instead of values/strings.xml
+
+## [2026-03-22 16:52] Task: T1.1 - AppExecutors Utility Class
+
+**What worked**:
+- Singleton pattern with double-checked locking prevents race conditions during first-time initialization
+- Private constructor prevents accidental instantiation from outside the class
+- Static LOCK object ensures synchronized block is safe and thread-safe
+- newSingleThreadExecutor() ensures Room database writes serialize properly (no concurrent writes)
+- MainThreadExecutor inner class wraps Handler(Looper.getMainLooper()) for safe UI thread posting
+
+**Gotchas**:
+- Single-threaded executor is CRITICAL for Room — SQLite can't handle concurrent writes
+- MainThreadExecutor must implement Executor interface to be usable by Room callbacks
+- Handler initialization must happen in MainThreadExecutor instance (not static), called at init time
+- Class is infrastructure — used throughout entire app by all database operations
+
+**For future tasks**:
+- Room repositories will call AppExecutors.getInstance().diskIO().execute(() -> {...}) for DB writes
+- UI callbacks will use AppExecutors.getInstance().mainThread().execute(() -> {...}) to post results to main thread
+- This single instance prevents thread pool proliferation and memory waste
+- No additional changes needed to Gradle — all imports (Handler, Executor, Executors) are from Android framework and Java stdlib
+
+## [2026-03-22 16:55] Task: T1.2 - Resource<T> Wrapper Class
+
+**What worked**:
+- Generic class with `<T>` type parameter provides type-safe wrapper for any response type
+- Private constructor with static factory methods (success, error, loading) enforces factory pattern
+- Enum Status with three values (SUCCESS, ERROR, LOADING) matches Android lifecycle conventions
+- All fields (status, data, message) use @Nullable annotation for null-safety (androidx.annotation)
+- Three static factory methods return Resource<T> instances with correctly initialized fields:
+  - success(T data) → SUCCESS, data, null message
+  - error(String message, @Nullable T data) → ERROR, message, optional data
+  - loading(@Nullable T data) → LOADING, data, null message
+- Comprehensive Javadoc documents the public API for future repository and ViewModel usage
+- Package declaration matches codebase: com.trimly.data
+
+**Gotchas**:
+- None encountered. Java syntax is straightforward, generic syntax `<T>` and `Resource<T>` works as expected
+- No external dependencies required — uses only androidx.annotation.Nullable from existing libs
+
+**For future tasks**:
+- T1.3 (Converters class): Will import and use Resource<T> if needed for Room type conversions
+- T1.5+ (Entity classes): Repositories will return LiveData<Resource<T>> wrapping entity objects
+- UI ViewModels will observe LiveData<Resource<T>> and react to status changes (LOADING → show spinner, SUCCESS → show data, ERROR → show error message)
+- Example usage pattern: result.setValue(Resource.loading(null)); then later result.setValue(Resource.success(entity)); or result.setValue(Resource.error("msg", null));
+- This single wrapper class enables consistent state management across entire app data layer
