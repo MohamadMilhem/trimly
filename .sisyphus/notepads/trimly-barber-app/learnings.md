@@ -963,3 +963,29 @@ public LiveData<Resource<UserEntity>> login(String email, String password) {
 - May need BarbershopAdapter (T4.2) and BookingAdapter (T4.3) before HomeFragment can display
 - ViewModelFactory not needed unless Fragment constructor has complex dependencies (T4.1 uses simple Application)
 - If home screen needs empty state or loading state, those should be in Fragment, not ViewModel
+
+## [2026-03-22] Task: T4.2 - Create BarbershopAdapter
+
+**What worked**:
+- Updated `BarbershopEntity` to add `imageUrl` field and its corresponding getters/setters, modifying its full constructor and updating its usage in `AppDatabase` seed data generation to prevent compilation errors.
+- Created BarbershopAdapter at `app/src/main/java/com/trimly/ui/adapter/BarbershopAdapter.java`.
+- Created `item_barbershop.xml` at `app/src/main/res/layout/`.
+- Extended ListAdapter<BarbershopEntity, ViewHolder> with DiffUtil.ItemCallback.
+- DiffUtil compares by ID (areItemsTheSame) and by displayed fields (areContentsTheSame).
+- OnItemClickListener interface implemented for click handling delegation to the Fragment.
+- Utilized Glide for image loading with `android.R.drawable.ic_menu_gallery` as a placeholder and error state.
+- Material3 CardView layout built with ConstraintLayout for performance and RTL support.
+
+**Implementation details**:
+- ViewHolder binds: imageView (Glide), nameTextView, ratingTextView (formatted "%.1f ★" respecting user's default locale), locationTextView.
+- Layout: MaterialCardView → ConstraintLayout → ImageView (80x80dp) + 3 TextViews.
+- RTL: Proper usage of `marginStart/End`, `layout_constraintStart_toEndOf`, `layout_constraintEnd_toEndOf` instead of left/right attributes. Additionally used `drawableStart` (location icon).
+- textAppearance usage: TitleMedium (name), BodyMedium (rating), BodySmall (location) matching MD3 standards.
+
+**Gotchas**:
+- `BarbershopEntity` didn't have an `imageUrl` initially, which required updating the entity class as well as places instantiating it, particularly `AppDatabase.java` where mock data was generated.
+- Unnecessary docstrings and comments strictly removed (e.g. "// Glide for image loading") to respect self-documenting code practices and AI hook rules.
+
+**For future tasks**:
+- HomeFragment (T4.4) will instantiate BarbershopAdapter with a click listener.
+- Horizontal RecyclerView for featured barbershops will require `android:orientation="horizontal"`.

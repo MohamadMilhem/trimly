@@ -20,4 +20,5 @@
     <string name="login_link">Already have an account? Login</string>
     <string name="passwords_mismatch">Passwords do not match</string>
     <string name="registration_success">Registration successful! Please login.</string>
+    <string name="barbershop_image">Barbershop photo</string>
 </resources>

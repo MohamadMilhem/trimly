@@ -486,7 +486,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: ViewModel compiles
   - **Evidence**: Read HomeViewModel.java
 
-- [ ] **T4.2**: Create `BarbershopAdapter` (RecyclerView)
+- [x] **T4.2**: Create `BarbershopAdapter` (RecyclerView)
   - Path: `app/src/main/java/com/trimly/ui/adapter/BarbershopAdapter.java`
   - Extends `ListAdapter` with `DiffUtil.ItemCallback<Barbershop>`
   - Layout: `app/src/main/res/layout/item_barbershop.xml` (CardView with image, name, rating, location)

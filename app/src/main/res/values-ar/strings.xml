@@ -20,4 +20,5 @@
     <string name="login_link">لديك حساب؟ سجل دخول</string>
     <string name="passwords_mismatch">كلمات المرور غير متطابقة</string>
     <string name="registration_success">تم التسجيل بنجاح! يرجى تسجيل الدخول.</string>
+    <string name="barbershop_image">صورة الصالون</string>
 </resources>

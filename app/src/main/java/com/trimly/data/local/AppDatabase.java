@@ -198,19 +198,19 @@ public abstract class AppDatabase extends RoomDatabase {
                 // 3. Insert Barbershops (5 shops)
                 BarbershopEntity shop1 = new BarbershopEntity(0, ownerId, "صالون الأناقة",
                     "صالون عصري متخصص في قصات الشعر الكلاسيكية والحديثة",
-                    "رام الله - البيرة، شارع ركب", 31.9, 35.2, 4.5f, now);
+                    "رام الله - البيرة، شارع ركب", 31.9, 35.2, 4.5f, "https://example.com/shop1.jpg", now);
                 BarbershopEntity shop2 = new BarbershopEntity(0, ownerId, "حلاق الملوك",
                     "خدمات حلاقة فاخرة للرجال مع أفضل الحلاقين المحترفين",
-                    "نابلس - المدينة القديمة", 32.2, 35.3, 4.7f, now);
+                    "نابلس - المدينة القديمة", 32.2, 35.3, 4.7f, "https://example.com/shop2.jpg", now);
                 BarbershopEntity shop3 = new BarbershopEntity(0, ownerId, "الماسة للحلاقة",
                     "صالون متكامل يقدم خدمات الحلاقة والعناية بالشعر واللحية",
-                    "الخليل - باب الزاوية", 31.5, 35.1, 4.3f, now);
+                    "الخليل - باب الزاوية", 31.5, 35.1, 4.3f, "https://example.com/shop3.jpg", now);
                 BarbershopEntity shop4 = new BarbershopEntity(0, ownerId, "قمة الجمال",
                     "صالون راقي مع أحدث التقنيات في قص وتصفيف الشعر",
-                    "بيت لحم - شارع المهد", 31.7, 35.2, 4.6f, now);
+                    "بيت لحم - شارع المهد", 31.7, 35.2, 4.6f, "https://example.com/shop4.jpg", now);
                 BarbershopEntity shop5 = new BarbershopEntity(0, ownerId, "النخبة للرجال",
                     "صالون حلاقة رجالي مع خدمات العناية الشخصية والحمام المغربي",
-                    "جنين - وسط البلد", 32.5, 35.3, 4.4f, now);
+                    "جنين - وسط البلد", 32.5, 35.3, 4.4f, "https://example.com/shop5.jpg", now);
                 
                 long shop1Id = database.barbershopDao().insert(shop1);
                 long shop2Id = database.barbershopDao().insert(shop2);

@@ -43,6 +43,9 @@ public class BarbershopEntity {
     @ColumnInfo(name = "rating")
     private float rating;
     
+    @ColumnInfo(name = "imageUrl")
+    private String imageUrl;
+    
     @ColumnInfo(name = "createdAt")
     private long createdAt;
     
@@ -52,7 +55,7 @@ public class BarbershopEntity {
     // Full constructor
     public BarbershopEntity(long id, long ownerId, String name, String description, 
                            String location, Double latitude, Double longitude, 
-                           float rating, long createdAt) {
+                           float rating, String imageUrl, long createdAt) {
         this.id = id;
         this.ownerId = ownerId;
         this.name = name;
@@ -61,6 +64,7 @@ public class BarbershopEntity {
         this.latitude = latitude;
         this.longitude = longitude;
         this.rating = rating;
+        this.imageUrl = imageUrl;
         this.createdAt = createdAt;
     }
     
@@ -127,6 +131,14 @@ public class BarbershopEntity {
     
     public void setRating(float rating) {
         this.rating = rating;
+    }
+    
+    public String getImageUrl() {
+        return imageUrl;
+    }
+    
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
     
     public long getCreatedAt() {
