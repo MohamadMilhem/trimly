@@ -511,7 +511,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: HomeFragment displays data, scrolling works
   - **Evidence**: Launch app, verify Home tab shows barbershops and bookings
 
-- [ ] **T4.5**: Commit Phase 4 changes
+- [x] **T4.5**: Commit Phase 4 changes
   - `git add .`
   - `git commit -m "Phase 4: Home tab with featured barbershops and upcoming bookings"`
   - **Evidence**: `git log --oneline` shows commit
@@ -520,7 +520,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
 
 ### Phase 5: Search Tab Implementation
 
-- [ ] **T5.1**: Create `SearchViewModel`
+- [x] **T5.1**: Create `SearchViewModel`
   - Path: `app/src/main/java/com/trimly/viewmodel/SearchViewModel.java`
   - Expose `LiveData<List<Barbershop>> searchResults`
   - Methods: `search(String query)`, `filterByRating(float minRating)`, `resetFilters()`
