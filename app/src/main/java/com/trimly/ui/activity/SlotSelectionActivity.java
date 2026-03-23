@@ -11,6 +11,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.ViewModelProvider;
@@ -69,6 +70,7 @@ public class SlotSelectionActivity extends AppCompatActivity {
 
         initViews();
         setupViewModel();
+        setupBackPressHandler();
         
         selectedDate = Calendar.getInstance();
         selectedDate.set(Calendar.HOUR_OF_DAY, 0);
@@ -195,6 +197,23 @@ public class SlotSelectionActivity extends AppCompatActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void setupBackPressHandler() {
+        getOnBackPressedDispatcher().addCallback(this, () -> {
+            // If user has selected a slot, confirm before canceling booking
+            if (selectedSlot != null) {
+                new AlertDialog.Builder(this)
+                    .setTitle(R.string.discard_booking)
+                    .setMessage(R.string.confirm_discard_booking)
+                    .setPositiveButton(R.string.discard, (dialog, which) -> finish())
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
+            } else {
+                // No slot selected yet, allow back without confirmation
+                finish();
+            }
+        });
     }
 
     private void onConfirmBookingClick() {

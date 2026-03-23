@@ -124,4 +124,10 @@
     <string name="no_reviews_yet">لا توجد تقييمات بعد</string>
     <string name="review_date_format">MMM dd, yyyy</string>
 
+    <string name="discard_booking">هل تريد إلغاء الحجز؟</string>
+    <string name="confirm_discard_booking">هل أنت متأكد من رغبتك في إلغاء هذا الحجز؟</string>
+    <string name="discard_changes">هل تريد رفض التغييرات؟</string>
+    <string name="confirm_discard_changes">هل أنت متأكد من رغبتك في رفض التغييرات؟</string>
+    <string name="discard">إلغاء</string>
+
 </resources>

@@ -124,4 +124,10 @@
     <string name="no_reviews_yet">No reviews yet</string>
     <string name="review_date_format">MMM dd, yyyy</string>
 
+    <string name="discard_booking">Discard Booking?</string>
+    <string name="confirm_discard_booking">Are you sure you want to discard this booking?</string>
+    <string name="discard_changes">Discard Changes?</string>
+    <string name="confirm_discard_changes">Are you sure you want to discard your changes?</string>
+    <string name="discard">Discard</string>
+
 </resources>

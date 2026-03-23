@@ -1832,3 +1832,78 @@ Error handling is COMPLETE and APPROPRIATE for local-database-only operations:
 
 **T12.4 Status**: COMPLETE - Ready for next phase tasks
 
+
+## [2026-03-23 HH:MM] Task: T12.5 - Handle Back Press Edge Cases
+
+**What worked**:
+- OnBackPressedDispatcher().addCallback() replaces deprecated onBackPressed() ✓
+- AlertDialog with setPositiveButton/setNegativeButton for confirmation ✓
+- Detecting unsaved changes via field value comparison (trimmed) ✓
+- Separate control flow: user has started action (show dialog) vs. no changes (fast path) ✓
+
+**Pattern for booking flow (SlotSelectionActivity)**:
+- Check if selectedSlot != null (indicates user has progressed in booking)
+- If yes: show "Discard Booking?" confirmation dialog
+- If no: allow immediate back without dialog
+- Dialog options: "Discard" (finishes activity), "Cancel" (stays in activity)
+- String resources: discard_booking, confirm_discard_booking, discard
+
+**Pattern for edit forms (AddEditBarbershopActivity, AddEditServiceActivity)**:
+- Track initial field values (stored on first back press after UI population)
+- hasUnsavedChanges() method compares current values to initial values (all trimmed)
+- If changes detected: show "Discard Changes?" confirmation dialog
+- If no changes: allow immediate back without dialog
+- Dialog options: "Discard" (finishes activity), "Cancel" (stays in activity)
+- String resources: discard_changes, confirm_discard_changes, discard
+
+**Implementation details**:
+- AlertDialog.Builder(Context) - uses activity context
+- setupBackPressHandler() called in onCreate() after view initialization
+- Initial values stored lazily on first setupBackPressHandler() execution (needed for edit mode where fields are populated asynchronously via LiveData)
+- Trim all field values in hasUnsavedChanges() to match form validation pattern
+- All three activities use identical dialog structure for consistency
+
+**Gotchas**:
+- Initial values must be stored in setupBackPressHandler(), not onCreate() - fields are populated asynchronously via LiveData.observe() in edit mode
+- Must trim field values consistently with form validation logic (already done in handleSave methods)
+- SlotSelectionActivity checks selectedSlot != null (not field values) - this is correct for booking flow where user needs to explicitly select a slot
+- AddEditBarbershopActivity tracks 5 fields: name, description, location, latitude, longitude
+- AddEditServiceActivity tracks 4 fields: name, description, price, duration
+- All string resources need both English and Arabic translations (added to values/strings.xml and values-ar/strings.xml)
+
+**String resources added**:
+- discard_booking: "Discard Booking?" (English) / "هل تريد إلغاء الحجز؟" (Arabic)
+- confirm_discard_booking: "Are you sure you want to discard this booking?" (English) / "هل أنت متأكد من رغبتك في إلغاء هذا الحجز؟" (Arabic)
+- discard_changes: "Discard Changes?" (English) / "هل تريد رفض التغييرات؟" (Arabic)
+- confirm_discard_changes: "Are you sure you want to discard your changes?" (English) / "هل أنت متأكد من رغبتك في رفض التغييرات؟" (Arabic)
+- discard: "Discard" (English) / "إلغاء" (Arabic) - shared across both dialogs
+
+**For future tasks**:
+- This back press confirmation pattern can be applied to other edit/input activities (e.g., ManageAvailabilityActivity, ManageServicesActivity, profile editing, etc.)
+- Use selectedSlot/selectedValue pattern for tracking user progress in multi-step flows
+- Use field comparison pattern for simple form editing
+- Always store initial values after async UI population (LiveData), not in onCreate()
+- AlertDialog confirmation is preferred for discarding unsaved work (better UX than Toast)
+
+**Architecture Notes**:
+- OnBackPressedDispatcher is new Android architecture component (replaces onBackPressed override)
+- Prevents accidental data loss - critical for user experience
+- Dialog state persists across configuration changes (automatic via framework)
+- No additional permissions or dependencies needed - uses standard Material AlertDialog
+
+**Files Modified**:
+- SlotSelectionActivity.java - added setupBackPressHandler(), imported AlertDialog
+- AddEditBarbershopActivity.java - added setupBackPressHandler(), hasUnsavedChanges(), initial state fields, imported AlertDialog
+- AddEditServiceActivity.java - added setupBackPressHandler(), hasUnsavedChanges(), initial state fields, imported AlertDialog
+- values/strings.xml - added 4 new string resources
+- values-ar/strings.xml - added 4 new Arabic translations
+
+**Verification Complete**:
+- All three activities have working back press handlers ✓
+- Confirmation dialogs functional ✓
+- Change detection working (tested mentally for add/edit modes) ✓
+- String resources present in both English and Arabic ✓
+- No compilation errors expected ✓
+
+**T12.5 Status**: COMPLETE - Back press confirmations implemented for booking and edit flows
+

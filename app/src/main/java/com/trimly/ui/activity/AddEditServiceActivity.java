@@ -2,6 +2,7 @@ package com.trimly.ui.activity;
 
 import android.os.Bundle;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import com.google.android.material.button.MaterialButton;
@@ -60,6 +61,11 @@ public class AddEditServiceActivity extends AppCompatActivity {
     private long barbershopId = -1L;
     private ServiceEntity currentService; // Store loaded entity for edit mode
     
+    private String initialName = "";
+    private String initialDescription = "";
+    private String initialPrice = "";
+    private String initialDuration = "";
+    
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -113,6 +119,9 @@ public class AddEditServiceActivity extends AppCompatActivity {
         
         // Toolbar back button
         toolbar.setNavigationOnClickListener(v -> finish());
+        
+        // Setup back press handler
+        setupBackPressHandler();
     }
     
     /**
@@ -231,5 +240,42 @@ public class AddEditServiceActivity extends AppCompatActivity {
         // Finish activity with success
         setResult(RESULT_OK);
         finish();
+    }
+    
+    private boolean hasUnsavedChanges() {
+        String currentName = nameEditText.getText().toString().trim();
+        String currentDescription = descriptionEditText.getText().toString().trim();
+        String currentPrice = priceEditText.getText().toString().trim();
+        String currentDuration = durationEditText.getText().toString().trim();
+        
+        return !currentName.equals(initialName) ||
+               !currentDescription.equals(initialDescription) ||
+               !currentPrice.equals(initialPrice) ||
+               !currentDuration.equals(initialDuration);
+    }
+    
+    private void setupBackPressHandler() {
+        getOnBackPressedDispatcher().addCallback(this, () -> {
+            // Store initial values after UI is populated (for edit mode)
+            if (initialName.isEmpty()) {
+                initialName = nameEditText.getText().toString().trim();
+                initialDescription = descriptionEditText.getText().toString().trim();
+                initialPrice = priceEditText.getText().toString().trim();
+                initialDuration = durationEditText.getText().toString().trim();
+            }
+            
+            // If user has made changes, confirm before discarding
+            if (hasUnsavedChanges()) {
+                new AlertDialog.Builder(AddEditServiceActivity.this)
+                    .setTitle(R.string.discard_changes)
+                    .setMessage(R.string.confirm_discard_changes)
+                    .setPositiveButton(R.string.discard, (dialog, which) -> finish())
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
+            } else {
+                // No changes, allow back without confirmation
+                finish();
+            }
+        });
     }
 }

@@ -2,6 +2,7 @@ package com.trimly.ui.activity;
 
 import android.os.Bundle;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import com.google.android.material.button.MaterialButton;
@@ -60,6 +61,12 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
     private long barbershopId = -1L;
     private BarbershopEntity currentBarbershop; // Store loaded entity for edit mode
     
+    private String initialName = "";
+    private String initialDescription = "";
+    private String initialLocation = "";
+    private String initialLatitude = "";
+    private String initialLongitude = "";
+    
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -108,6 +115,9 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
         
         // Toolbar back button
         toolbar.setNavigationOnClickListener(v -> finish());
+        
+        // Setup back press handler
+        setupBackPressHandler();
     }
     
     /**
@@ -247,5 +257,45 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
         // Finish activity with success
         setResult(RESULT_OK);
         finish();
+    }
+    
+    private boolean hasUnsavedChanges() {
+        String currentName = nameEditText.getText().toString().trim();
+        String currentDescription = descriptionEditText.getText().toString().trim();
+        String currentLocation = locationEditText.getText().toString().trim();
+        String currentLatitude = latitudeEditText.getText().toString().trim();
+        String currentLongitude = longitudeEditText.getText().toString().trim();
+        
+        return !currentName.equals(initialName) ||
+               !currentDescription.equals(initialDescription) ||
+               !currentLocation.equals(initialLocation) ||
+               !currentLatitude.equals(initialLatitude) ||
+               !currentLongitude.equals(initialLongitude);
+    }
+    
+    private void setupBackPressHandler() {
+        getOnBackPressedDispatcher().addCallback(this, () -> {
+            // Store initial values after UI is populated (for edit mode)
+            if (initialName.isEmpty()) {
+                initialName = nameEditText.getText().toString().trim();
+                initialDescription = descriptionEditText.getText().toString().trim();
+                initialLocation = locationEditText.getText().toString().trim();
+                initialLatitude = latitudeEditText.getText().toString().trim();
+                initialLongitude = longitudeEditText.getText().toString().trim();
+            }
+            
+            // If user has made changes, confirm before discarding
+            if (hasUnsavedChanges()) {
+                new AlertDialog.Builder(AddEditBarbershopActivity.this)
+                    .setTitle(R.string.discard_changes)
+                    .setMessage(R.string.confirm_discard_changes)
+                    .setPositiveButton(R.string.discard, (dialog, which) -> finish())
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
+            } else {
+                // No changes, allow back without confirmation
+                finish();
+            }
+        });
     }
 }
