@@ -91,7 +91,7 @@ public class AvailabilitySlotAdapter extends ListAdapter<AvailabilitySlotEntity,
             statusTextView.setText(status);
             
             // Set status color
-            int colorAttr = slot.isBooked() ? R.attr.colorError : R.attr.colorPrimary;
+            int colorAttr = slot.isBooked() ? com.google.android.material.R.attr.colorError : com.google.android.material.R.attr.colorPrimary;
             TypedValue typedValue = new TypedValue();
             itemView.getContext().getTheme().resolveAttribute(colorAttr, typedValue, true);
             statusTextView.setTextColor(typedValue.data);
