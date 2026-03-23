@@ -6,6 +6,7 @@ import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -33,6 +34,7 @@ public class SearchFragment extends Fragment {
 
     private RecyclerView recyclerView;
     private TextView emptyTextView;
+    private ProgressBar progressBar;
 
     @Nullable
     @Override
@@ -56,6 +58,7 @@ public class SearchFragment extends Fragment {
         Chip chip45Plus = view.findViewById(R.id.chip_45_plus);
         recyclerView = view.findViewById(R.id.recycler_view_search_results);
         emptyTextView = view.findViewById(R.id.text_view_empty_state);
+        progressBar = view.findViewById(R.id.progress_bar_search);
 
         // Setup RecyclerView
         adapter = new BarbershopAdapter(barbershop -> {
@@ -68,6 +71,7 @@ public class SearchFragment extends Fragment {
 
         // Observe ViewModel
         viewModel.getSearchResults().observe(getViewLifecycleOwner(), results -> {
+            progressBar.setVisibility(View.GONE);
             if (results == null || results.isEmpty()) {
                 recyclerView.setVisibility(View.GONE);
                 emptyTextView.setVisibility(View.VISIBLE);
@@ -85,6 +89,7 @@ public class SearchFragment extends Fragment {
                 if (searchRunnable != null) {
                     searchHandler.removeCallbacks(searchRunnable);
                 }
+                progressBar.setVisibility(View.VISIBLE);
                 searchRunnable = () -> viewModel.search(newText);
                 searchHandler.postDelayed(searchRunnable, 300);
                 return true;
@@ -95,6 +100,7 @@ public class SearchFragment extends Fragment {
                 if (searchRunnable != null) {
                     searchHandler.removeCallbacks(searchRunnable);
                 }
+                progressBar.setVisibility(View.VISIBLE);
                 viewModel.search(query);
                 return true;
             }

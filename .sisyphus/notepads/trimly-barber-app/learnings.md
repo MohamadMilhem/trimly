@@ -956,3 +956,86 @@ When toggle happens in BarbershopDetailActivity.favoriteButton:
 - Use FrameLayout wrapper if parent is scrollable container (NestedScrollView/ScrollView)
 - Use ConstraintLayout constraints if parent is ConstraintLayout
 
+
+## Phase 12 Task T12.1-B: Loading Indicator for SearchFragment
+
+**Objective**: Add ProgressBar to SearchFragment to show loading state during search operation.
+
+**Context**:
+- SearchFragment has SearchView + filter chips + RecyclerView for search results
+- Search triggered by user: typing in SearchView (onQueryTextChange with 300ms debounce) or pressing submit (onQueryTextSubmit)
+- Data source: SearchViewModel.getSearchResults() returns raw LiveData (no Resource wrapper)
+- No loading indicator existed - users saw blank screen while search query executed
+- Manual visibility management required (no Resource.LOADING status)
+
+**Implementation Pattern**:
+
+1. **Layout Structure (fragment_search.xml)**:
+   - FrameLayout already exists (lines 45-47) containing RecyclerView + empty state TextView
+   - Added ProgressBar as third child (lines 64-69) with layout_gravity="center"
+   - Visibility default: gone (invisible until search triggered)
+   - No layout restructuring - ProgressBar overlays both RecyclerView and empty state
+
+2. **Java Implementation (SearchFragment.java)**:
+   - Added ProgressBar field declaration + findViewById initialization (lines 9, 37, 61)
+   - Show: progressBar.setVisibility(View.VISIBLE) BEFORE search executes (2 locations):
+     - onQueryTextChange (line 92) - before postDelayed searchRunnable
+     - onQueryTextSubmit (line 103) - before viewModel.search(query)
+   - Hide: progressBar.setVisibility(View.GONE) in observer (line 74 - first statement)
+
+**Key Insights**:
+
+**User-Triggered vs Auto-Triggered Loading**:
+- **HomeFragment (T12.1-A)**: Shows ProgressBar in onViewCreated() → data fetch AUTOMATIC (runs on fragment load)
+- **SearchFragment (T12.1-B)**: Shows ProgressBar before search() call → data fetch USER-TRIGGERED (runs on search action)
+- Both use same hide pattern: progressBar.setVisibility(View.GONE) as first line in observer
+
+**Debounced Search Pattern**:
+- SearchView.onQueryTextChange triggers 300ms after user stops typing (searchHandler.postDelayed)
+- ProgressBar must show BEFORE runnable executes, not after runnable created
+- Line 92 placement: progressBar.setVisibility(View.VISIBLE) before searchRunnable definition
+- This ensures user sees loading indicator immediately as typing pauses
+
+**Submit vs Change Behavior**:
+- onQueryTextChange: debounced (300ms) search on every keystroke
+- onQueryTextSubmit: immediate search when user presses Enter key
+- Both need ProgressBar show logic (user expects loading feedback in both cases)
+
+**Observer Single-Source Pattern**:
+- SearchFragment has ONE observer (getSearchResults)
+- HomeFragment has THREE observers (featured + favorites + bookings)
+- Single observer pattern simpler: show on search action, hide when results arrive
+- Order doesn't matter (ProgressBar still hides when any data returns)
+
+**Layout Overlay Strategy**:
+- FrameLayout children render in order: RecyclerView (hidden when empty), empty TextView, ProgressBar
+- ProgressBar float at top of z-order (last child rendered on top)
+- layout_gravity="center" works for FrameLayout (unlike LinearLayout which needs gravity attribute)
+- ProgressBar overlay doesn't interfere with scrolling (FrameLayout doesn't scroll, parent LinearLayout does)
+
+**Files Modified**: 2
+- fragment_search.xml: Added ProgressBar as third child in FrameLayout (id="progress_bar_search")
+- SearchFragment.java: Added progressBar field, initialization, show before search() calls (2 locations), hide in observer
+
+**Pattern Differences from HomeFragment**:
+- **Visibility Trigger**: HomeFragment shows in onViewCreated (data auto-fetches), SearchFragment shows before search() (user action)
+- **Observer Count**: HomeFragment hides in 3 observers (hide when ANY arrives), SearchFragment hides in 1 observer
+- **Timing**: HomeFragment ProgressBar shows once per fragment load, SearchFragment shows multiple times per session (once per search)
+- **Debounce Awareness**: SearchFragment must show ProgressBar BEFORE debounce completes (before searchRunnable executes)
+
+**For Future User-Triggered Loading Indicators**:
+- Show ProgressBar IMMEDIATELY when user action detected (before async operation queued)
+- If debouncing: show before debounced callback, not after
+- Hide in observer as first statement (consistent with auto-triggered pattern)
+- Works for: search, filter operations, manual refresh buttons, any user-initiated async work
+
+**Shared Pattern Across HomeFragment + SearchFragment**:
+Both fragments now follow identical hide pattern:
+```java
+viewModel.getLiveData().observe(owner, data -> {
+    progressBar.setVisibility(View.GONE);  // First statement
+    // ... rest of observer logic
+});
+```
+Only difference: when ProgressBar becomes VISIBLE (onViewCreated vs action trigger)
+
