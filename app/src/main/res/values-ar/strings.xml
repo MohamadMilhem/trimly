@@ -83,4 +83,16 @@
      <string name="error_invalid_latitude">خط عرض غير صحيح</string>
      <string name="error_invalid_longitude">خط طول غير صحيح</string>
      <string name="save">حفظ</string>
+     <string name="manage_services">إدارة الخدمات</string>
+     <string name="no_services_yet">لا توجد خدمات بعد. اضغط + لإضافة خدمتك الأولى.</string>
+     <string name="add_service">إضافة خدمة</string>
+     <string name="add_service_title">إضافة خدمة</string>
+     <string name="edit_service_title">تعديل خدمة</string>
+     <string name="price">السعر</string>
+     <string name="duration_minutes">المدة (بالدقائق)</string>
+     <string name="error_invalid_price">الرجاء إدخال سعر صحيح</string>
+     <string name="error_invalid_duration">الرجاء إدخال مدة صحيحة</string>
+     <string name="error_barbershop_required">الصالون مطلوب</string>
+     <string name="delete">حذف</string>
+
  </resources>

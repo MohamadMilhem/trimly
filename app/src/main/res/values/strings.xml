@@ -83,4 +83,16 @@
      <string name="error_invalid_latitude">Invalid latitude</string>
      <string name="error_invalid_longitude">Invalid longitude</string>
      <string name="save">Save</string>
+     <string name="manage_services">Manage Services</string>
+     <string name="no_services_yet">No services yet. Tap + to add your first service.</string>
+     <string name="add_service">Add service</string>
+     <string name="add_service_title">Add Service</string>
+     <string name="edit_service_title">Edit Service</string>
+     <string name="price">Price</string>
+     <string name="duration_minutes">Duration (minutes)</string>
+     <string name="error_invalid_price">Please enter a valid price</string>
+     <string name="error_invalid_duration">Please enter a valid duration</string>
+     <string name="error_barbershop_required">Barbershop is required</string>
+     <string name="delete">Delete</string>
+
  </resources>
