@@ -671,7 +671,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
 ### Phase 9: Barbershop Management (Barber Owner Role)
 
 
-- [ ] **T9.1**: Create `ManageBarbershopActivity` (owner-only)
+- [x] **T9.1**: Create `ManageBarbershopActivity` (owner-only)
   - Path: `app/src/main/java/com/trimly/ui/activity/ManageBarbershopActivity.java`
   - Check SessionManager.getRole() == BARBER_OWNER, else show error and finish
   - Show list of owner's barbershops (RecyclerView)
@@ -679,7 +679,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Activity compiles, role check works
   - **Evidence**: Login as BARBER_OWNER → access activity
 
-- [ ] **T9.2**: Create `AddEditBarbershopActivity`
+- [x] **T9.2**: Create `AddEditBarbershopActivity`
   - Path: `app/src/main/java/com/trimly/ui/activity/AddEditBarbershopActivity.java`
   - TextInputLayouts for name, description, location, lat/lng
   - "Save" button
@@ -687,7 +687,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Activity compiles, save works
   - **Evidence**: Add barbershop → appears in list
 
-- [ ] **T9.3**: Create `ManageServicesActivity`
+- [x] **T9.3**: Create `ManageServicesActivity`
   - Shows services for selected barbershop
   - FAB to add service
   - Click service to edit
@@ -695,7 +695,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Services CRUD works
   - **Evidence**: Add/edit/delete services
 
-- [ ] **T9.4**: Create `ManageAvailabilityActivity`
+- [x] **T9.4**: Create `ManageAvailabilityActivity`
   - DatePicker + time range pickers (start/end time)
   - "Add Slot" button
   - RecyclerView showing existing slots for selected date
@@ -703,7 +703,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Availability CRUD works
   - **Evidence**: Add slots → appear in booking flow
 
-- [ ] **T9.5**: Add navigation to ManageBarbershopActivity from ProfileFragment
+- [x] **T9.5**: Add navigation to ManageBarbershopActivity from ProfileFragment
   - Show "Manage My Barbershops" button in Profile ONLY if role == BARBER_OWNER
   - **Definition of Done**: Button visible for owners only
   - **Evidence**: Login as owner → button shows; login as customer → button hidden
