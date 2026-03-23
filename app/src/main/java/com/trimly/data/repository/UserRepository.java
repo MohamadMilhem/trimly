@@ -106,80 +106,125 @@ public class UserRepository {
         return result;
     }
     
-    /**
-     * Registers a new user with email, password, and role.
-     * 
-     * <p>Execution flow:</p>
-     * <ol>
-     *   <li>Validate email format with {@link InputValidator#isValidEmail(String)} on main thread</li>
-     *   <li>Validate password format with {@link InputValidator#isValidPassword(String)} on main thread</li>
-     *   <li>Check for duplicate email on background thread (diskIO)</li>
-     *   <li>Hash password with BCrypt (cost factor 12) on background thread</li>
-     *   <li>Insert User + empty Profile atomically in Room transaction</li>
-     *   <li>Return success with generated userId</li>
-     * </ol>
-     * 
-     * <p>Input validation rules:</p>
-     * <ul>
-     *   <li>Email: Standard email regex, rejects Arabic characters</li>
-     *   <li>Password: Min 8 chars, Latin letters/numbers/symbols only</li>
-     * </ul>
-     * 
-     * <p>Profile creation:</p>
-     * <ul>
-     *   <li>ProfileEntity initialized with userId foreign key</li>
-     *   <li>displayName = empty string ""</li>
-     *   <li>phone = null</li>
-     *   <li>profileImageUri = null</li>
-     * </ul>
-     * 
-     * <p>Transaction ensures atomic operation: if Profile insert fails, User insert
-     * is rolled back automatically by Room.</p>
-     * 
-     * @param email User's email (must be valid format and unique)
-     * @param password Plain text password (must meet validation rules)
-     * @param role User role - "CUSTOMER" or "BARBER_OWNER"
-     * @return LiveData wrapping Resource with generated userId on success, or error message
-     */
-    public LiveData<Resource<Long>> register(String email, String password, String role) {
-        MutableLiveData<Resource<Long>> result = new MutableLiveData<>();
-        result.setValue(Resource.loading(null));
-        
-        // Validate inputs on main thread (fast, no blocking)
-        if (!InputValidator.isValidEmail(email)) {
-            result.setValue(Resource.error("Invalid email format", null));
-            return result;
-        }
-        if (!InputValidator.isValidPassword(password)) {
-            result.setValue(Resource.error("Invalid password format", null));
-            return result;
-        }
-        
-        executors.diskIO().execute(() -> {
-            // Check duplicate email
-            UserEntity existingUser = userDao.getUserByEmail(email);
-            if (existingUser != null) {
-                result.postValue(Resource.error("Email is already registered", null));
-                return;
-            }
-            
-            // Hash password (blocking operation ~100-200ms)
-            String hashedPassword = PasswordUtil.hashPassword(password);
-            long timestamp = System.currentTimeMillis();
-            
-            // Atomic insert User + Profile in transaction
-            final long[] userId = new long[1];
-            db.runInTransaction(() -> {
-                UserEntity newUser = new UserEntity(0, email, hashedPassword, role, timestamp);
-                userId[0] = userDao.insert(newUser);
-                
-                ProfileEntity newProfile = new ProfileEntity(0, userId[0], "", null, null);
-                profileDao.insert(newProfile);
-            });
-            
-            result.postValue(Resource.success(userId[0]));
-        });
-        
-        return result;
-    }
+     /**
+      * Registers a new user with email, password, and role.
+      * 
+      * <p>Execution flow:</p>
+      * <ol>
+      *   <li>Validate email format with {@link InputValidator#isValidEmail(String)} on main thread</li>
+      *   <li>Validate password format with {@link InputValidator#isValidPassword(String)} on main thread</li>
+      *   <li>Check for duplicate email on background thread (diskIO)</li>
+      *   <li>Hash password with BCrypt (cost factor 12) on background thread</li>
+      *   <li>Insert User + empty Profile atomically in Room transaction</li>
+      *   <li>Return success with generated userId</li>
+      * </ol>
+      * 
+      * <p>Input validation rules:</p>
+      * <ul>
+      *   <li>Email: Standard email regex, rejects Arabic characters</li>
+      *   <li>Password: Min 8 chars, Latin letters/numbers/symbols only</li>
+      * </ul>
+      * 
+      * <p>Profile creation:</p>
+      * <ul>
+      *   <li>ProfileEntity initialized with userId foreign key</li>
+      *   <li>displayName = empty string ""</li>
+      *   <li>phone = null</li>
+      *   <li>profileImageUri = null</li>
+      * </ul>
+      * 
+      * <p>Transaction ensures atomic operation: if Profile insert fails, User insert
+      * is rolled back automatically by Room.</p>
+      * 
+      * @param email User's email (must be valid format and unique)
+      * @param password Plain text password (must meet validation rules)
+      * @param role User role - "CUSTOMER" or "BARBER_OWNER"
+      * @return LiveData wrapping Resource with generated userId on success, or error message
+      */
+     public LiveData<Resource<Long>> register(String email, String password, String role) {
+         MutableLiveData<Resource<Long>> result = new MutableLiveData<>();
+         result.setValue(Resource.loading(null));
+         
+         // Validate inputs on main thread (fast, no blocking)
+         if (!InputValidator.isValidEmail(email)) {
+             result.setValue(Resource.error("Invalid email format", null));
+             return result;
+         }
+         if (!InputValidator.isValidPassword(password)) {
+             result.setValue(Resource.error("Invalid password format", null));
+             return result;
+         }
+         
+         executors.diskIO().execute(() -> {
+             // Check duplicate email
+             UserEntity existingUser = userDao.getUserByEmail(email);
+             if (existingUser != null) {
+                 result.postValue(Resource.error("Email is already registered", null));
+                 return;
+             }
+             
+             // Hash password (blocking operation ~100-200ms)
+             String hashedPassword = PasswordUtil.hashPassword(password);
+             long timestamp = System.currentTimeMillis();
+             
+             // Atomic insert User + Profile in transaction
+             final long[] userId = new long[1];
+             db.runInTransaction(() -> {
+                 UserEntity newUser = new UserEntity(0, email, hashedPassword, role, timestamp);
+                 userId[0] = userDao.insert(newUser);
+                 
+                 ProfileEntity newProfile = new ProfileEntity(0, userId[0], "", null, null);
+                 profileDao.insert(newProfile);
+             });
+             
+             result.postValue(Resource.success(userId[0]));
+         });
+         
+         return result;
+     }
+     
+     /**
+      * Retrieves user profile by userId.
+      * 
+      * <p>Returns a LiveData stream of the ProfileEntity for the specified user.
+      * Room automatically executes the query on background thread and notifies observers
+      * when the profile data changes.</p>
+      * 
+      * @param userId The user ID to fetch profile for
+      * @return LiveData of ProfileEntity, or null if not found
+      */
+     public LiveData<ProfileEntity> getProfileByUserId(long userId) {
+         return profileDao.getByUserId(userId);
+     }
+     
+     /**
+      * Updates an existing user profile.
+      * 
+      * <p>Execution flow:</p>
+      * <ol>
+      *   <li>Set loading state on main thread</li>
+      *   <li>Call profileDao.update(profile) on background thread (diskIO)</li>
+      *   <li>Return success or error via Resource wrapper</li>
+      * </ol>
+      * 
+      * <p>Room update operations are blocking and must run on diskIO() background thread.</p>
+      * 
+      * @param profile The ProfileEntity with updated fields
+      * @return LiveData wrapping Resource<Void> for operation status tracking
+      */
+     public LiveData<Resource<Void>> updateProfile(ProfileEntity profile) {
+         MutableLiveData<Resource<Void>> result = new MutableLiveData<>();
+         result.setValue(Resource.loading(null));
+         
+         executors.diskIO().execute(() -> {
+             try {
+                 profileDao.update(profile);
+                 result.postValue(Resource.success(null));
+             } catch (Exception e) {
+                 result.postValue(Resource.error("Failed to update profile: " + e.getMessage(), null));
+             }
+         });
+         
+         return result;
+     }
 }

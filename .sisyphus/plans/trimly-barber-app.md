@@ -630,7 +630,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
 
 ### Phase 8: Profile Tab
 
-- [ ] **T8.1**: Create `ProfileViewModel`
+- [x] **T8.1**: Create `ProfileViewModel`
   - Path: `app/src/main/java/com/trimly/viewmodel/ProfileViewModel.java`
   - Expose `LiveData<Profile> userProfile`
   - Method: `updateProfile(Profile)`
