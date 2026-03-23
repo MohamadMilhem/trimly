@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.trimly.R;
 import com.trimly.data.local.entity.ProfileEntity;
 import com.trimly.ui.activity.AuthActivity;
@@ -28,6 +29,8 @@ public class ProfileFragment extends Fragment {
     private TextView emailText;
     private TextInputEditText displayNameInput;
     private TextInputEditText phoneInput;
+    private TextInputLayout displayNameLayout;
+    private TextInputLayout phoneLayout;
     private MaterialButton manageBarbershopsButton;
     private ProgressBar progressBar;
     private ProfileEntity currentProfile;
@@ -47,6 +50,8 @@ public class ProfileFragment extends Fragment {
         emailText = view.findViewById(R.id.email_text);
         displayNameInput = view.findViewById(R.id.display_name_input);
         phoneInput = view.findViewById(R.id.phone_input);
+        displayNameLayout = view.findViewById(R.id.display_name_layout);
+        phoneLayout = view.findViewById(R.id.phone_layout);
         MaterialButton saveButton = view.findViewById(R.id.save_button);
         MaterialButton logoutButton = view.findViewById(R.id.logout_button);
         manageBarbershopsButton = view.findViewById(R.id.manage_barbershops_button);
@@ -100,15 +105,19 @@ public class ProfileFragment extends Fragment {
         String displayName = displayNameInput.getText().toString().trim();
         String phone = phoneInput.getText().toString().trim();
         
+        // Clear previous errors
+        displayNameLayout.setError(null);
+        phoneLayout.setError(null);
+        
         // Validation: display name is required
         if (displayName.isEmpty()) {
-            Toast.makeText(requireContext(), R.string.error_display_name_required, Toast.LENGTH_SHORT).show();
+            displayNameLayout.setError(getString(R.string.error_display_name_required));
             return;
         }
         
         // Validation: phone is optional, but if provided must be valid
         if (!phone.isEmpty() && !isValidPhone(phone)) {
-            Toast.makeText(requireContext(), R.string.error_invalid_phone, Toast.LENGTH_SHORT).show();
+            phoneLayout.setError(getString(R.string.error_invalid_phone));
             return;
         }
         
