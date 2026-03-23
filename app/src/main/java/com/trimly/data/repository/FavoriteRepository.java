@@ -120,4 +120,18 @@ public class FavoriteRepository {
     public LiveData<Boolean> isFavorite(long userId, long barbershopId) {
         return favoriteDao.isFavorite(userId, barbershopId);
     }
+    
+    /**
+     * Checks if a barbershop is favorited (synchronous for background thread use).
+     * 
+     * <p>IMPORTANT: This method blocks and must be called from background thread only.
+     * For LiveData-based checking with reactive updates, use {@link #isFavorite(long, long)}</p>
+     * 
+     * @param userId The user ID to check
+     * @param barbershopId The barbershop ID to check
+     * @return Boolean true if favorited, false otherwise (never null)
+     */
+    public Boolean isFavoriteDirect(long userId, long barbershopId) {
+        return favoriteDao.isFavoriteDirect(userId, barbershopId);
+    }
 }
