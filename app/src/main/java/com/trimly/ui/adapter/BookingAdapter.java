@@ -79,7 +79,7 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
         holder.bind(getItem(position));
     }
     
-    static class ViewHolder extends RecyclerView.ViewHolder {
+    class ViewHolder extends RecyclerView.ViewHolder {
         private final TextView serviceTextView;
         private final TextView barbershopTextView;
         private final TextView dateTimeTextView;
