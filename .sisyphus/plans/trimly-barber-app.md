@@ -661,7 +661,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Logout works, returns to login screen
   - **Evidence**: Tap Logout → redirected to login
 
-- [ ] **T8.5**: Commit Phase 8 changes
+- [x] **T8.5**: Commit Phase 8 changes
   - `git add .`
   - `git commit -m "Phase 8: Profile tab — view/edit profile, logout"`
   - **Evidence**: `git log --oneline` shows commit
