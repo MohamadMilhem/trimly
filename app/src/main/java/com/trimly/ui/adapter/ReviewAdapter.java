@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.trimly.R;
-import com.trimly.data.model.ReviewEntity;
+import com.trimly.data.local.entity.ReviewEntity;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
