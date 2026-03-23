@@ -779,7 +779,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Favorites displayed in Home
   - **Evidence**: Add favorite → appears in Home tab
 
-- [ ] **T11.4**: Commit Phase 11 changes
+- [x] **T11.4**: Commit Phase 11 changes
   - `git add .`
   - `git commit -m "Phase 11: Favorites system"`
   - **Evidence**: `git log --oneline` shows commit

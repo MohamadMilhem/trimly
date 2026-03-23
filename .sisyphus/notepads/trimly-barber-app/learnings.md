@@ -801,3 +801,158 @@ If other activities need favorite toggle:
 5. Observe getToggleFavoriteResult() for loading state
 6. setOnClickListener calls toggleFavorite()
 
+
+---
+
+## [2026-03-23 15:00] Task: T11.3 - HomeFragment Favorites Section
+
+**What worked**:
+- Added Favorites RecyclerView section to fragment_home.xml between featured barbershops and bookings
+  - Section structure mirrors featured barbershops pattern: title + recycler + empty text
+  - RecyclerView id: `favorites_recycler` with horizontal LinearLayoutManager
+  - Empty text id: `empty_favorites` with @string/no_favorite_barbershops
+  - Title uses @string/favorite_barbershops for localization
+- FavoriteViewModel imported and initialized in HomeFragment.onViewCreated()
+  - Initialized same way as HomeViewModel: `new ViewModelProvider(this).get(FavoriteViewModel.class)`
+  - No factory needed (FavoriteViewModel extends AndroidViewModel with Application context)
+- Created separate favoritesAdapter instance as BarbershopAdapter
+  - Reuses BarbershopAdapter pattern from featured barbershops section
+  - Same click listener: navigates to BarbershopDetailActivity with barbershop ID
+  - Allows both sections to display barbershops independently
+- getFavoriteBarbershops() observer follows existing visibility pattern
+  - Observes on getViewLifecycleOwner() for proper lifecycle handling
+  - submitList() updates adapter with favorite barbershops
+  - Visibility toggling: empty text VISIBLE when null/empty, GONE otherwise
+  - RecyclerView visibility opposite to empty text
+  - Real-time updates: favorites list changes immediately when user toggles favorites elsewhere
+
+**Gotchas**:
+- Must use separate favoritesAdapter instance, not reuse barbershopAdapter (each adapter has own state)
+- FavoriteViewModel doesn't need ViewModelFactory - it extends AndroidViewModel with built-in Application context
+- Empty state visibility must be controlled: both empty text and recycler visibility
+- getViewLifecycleOwner() is critical for proper lifecycle cleanup in Fragment context
+- Favorites list comes from different source (FavoriteViewModel) than featured barbershops (HomeViewModel)
+
+**Implementation details**:
+- Layout IDs for findViewById: barbershops_recycler, favoritesRecyclerView, bookings_recycler
+- Empty text views: empty_barbershops, empty_favorites, empty_bookings
+- Adapters: barbershopAdapter, favoritesAdapter, bookingAdapter
+- Both barbershop adapters use LinearLayoutManager.HORIZONTAL for side-by-side scrolling
+- Observer pattern for favorites: `favorites == null || favorites.isEmpty()` for visibility decision
+- Intent navigation identical for both sections: creates Intent with BarbershopDetailActivity.EXTRA_BARBERSHOP_ID
+
+**For future tasks**:
+- Favorites section now live in home screen with real-time updates
+- Users can see favorited barbershops and click to view details
+- No additional work needed - T11.3 complete and ready
+- T11.2 (heart icon toggle) and T11.3 (favorites display) work together seamlessly
+
+**Architecture Insights**:
+- Fragment manages multiple ViewModels: HomeViewModel (featured + bookings) and FavoriteViewModel (favorites)
+- Dual-ViewModel pattern: screen-level ViewModel (HomeViewModel) + feature-specific ViewModel (FavoriteViewModel)
+- Multiple adapters in one Fragment: each section has dedicated adapter with its own state management
+- Observer pattern allows independent data sources to update UI simultaneously without blocking
+- Horizontal RecyclerView pattern: featured barbershops + favorites both scroll horizontally for compact display
+- Empty state pattern consistent across all sections (empty text + visibility toggling)
+
+**Files Modified**: 2
+- fragment_home.xml: Added favorites section with recycler view and empty state
+- HomeFragment.java: Initialized FavoriteViewModel, added favoritesAdapter, added observer for getFavoriteBarbershops()
+
+**Commits**:
+- ed874d8: T11.3 Add Favorites section to HomeFragment with FavoriteViewModel integration
+
+**Pattern for Similar List Displays**:
+If adding another data source to HomeFragment:
+1. Add section to XML: title + recycler + empty text
+2. Add field for ViewModel (if new source)
+3. Add field for adapter (if using existing adapter pattern)
+4. Initialize ViewModel in onViewCreated()
+5. Initialize adapter with click listener
+6. Set adapter to RecyclerView with appropriate LayoutManager
+7. Observe LiveData and update adapter + visibility
+
+**Real-time Sync Pattern**:
+When toggle happens in BarbershopDetailActivity.favoriteButton:
+1. User clicks heart button in detail view
+2. FavoriteViewModel.toggleFavorite(id) executes in background
+3. FavoriteDao updates database (insert/delete favorite)
+4. All observers of getFavoriteBarbershops() are notified (Room automatically)
+5. HomeFragment observer receives updated list
+6. favoritesAdapter updates with new list
+7. UI reflects change immediately in home screen favorites section
+
+
+## Phase 12 Task T12.1-A: Loading Indicator for HomeFragment
+
+**Objective**: Add ProgressBar to HomeFragment to show loading state during initial data fetch.
+
+**Context**:
+- HomeFragment has 3 RecyclerView sections (featured barbershops, favorites, bookings)
+- Data sources: HomeViewModel.getFeaturedBarbershops() + getUpcomingBookings(), FavoriteViewModel.getFavoriteBarbershops()
+- No loading indicator existed - users saw blank screen during database fetch
+- All ViewModels return raw LiveData (no Resource wrapper) - manual visibility management required
+
+**Implementation Pattern**:
+
+1. **Layout Structure (fragment_home.xml)**:
+   - Wrapped existing LinearLayout in FrameLayout (allows overlay)
+   - FrameLayout supports both LinearLayout content + ProgressBar overlay
+   - ProgressBar placed as sibling after LinearLayout with layout_gravity="center"
+   - Visibility default: gone (invisible until loading starts)
+
+2. **Java Implementation (HomeFragment.java)**:
+   - Added ProgressBar field declaration + findViewById initialization
+   - Show: progressBar.setVisibility(View.VISIBLE) in onViewCreated() (before data fetch starts)
+   - Hide: progressBar.setVisibility(View.GONE) in EACH LiveData observer (3 locations)
+     - getFeaturedBarbershops() observer (line 89)
+     - getFavoriteBarbershops() observer (line 98)
+     - getUpcomingBookings() observer (line 107)
+   - Hide logic runs AS FIRST STATEMENT in each observer lambda (immediate feedback)
+
+**Key Insights**:
+
+- **Manual Visibility Management**: Without Resource wrapper, must manually show/hide ProgressBar
+- **Multiple Data Sources**: ProgressBar hides when ANY of 3 sources finishes loading
+  - User sees progress until first data arrives (either featured OR favorites OR bookings)
+  - Better UX than waiting for all 3 sources simultaneously
+- **FrameLayout Parent**: NestedScrollView accepts single child, so FrameLayout wrapper allows:
+  - LinearLayout content to scroll normally
+  - ProgressBar to overlay content at centered position
+  - No layout restructuring of existing sections
+- **View.GONE vs View.INVISIBLE**: Used GONE (removes from layout space) not INVISIBLE
+  - Prevents empty space where ProgressBar would be when hidden
+  - Standard Android practice for temporary overlay elements
+
+**Layout XML Pattern** (NestedScrollView + overlay):
+```xml
+<NestedScrollView>
+    <FrameLayout>
+        <LinearLayout> <!-- scrollable content --> </LinearLayout>
+        <ProgressBar> <!-- overlay, centered --> </ProgressBar>
+    </FrameLayout>
+</NestedScrollView>
+```
+
+**ProgressBar Lifecycle**:
+1. Fragment created: ProgressBar visibility=gone (XML)
+2. onViewCreated() executes: progressBar.setVisibility(View.VISIBLE)
+3. Data fetches begin from database
+4. First LiveData observer fires: progressBar.setVisibility(View.GONE)
+5. ProgressBar disappears, data displays in recyclers
+
+**Files Modified**: 2
+- fragment_home.xml: Wrapped LinearLayout in FrameLayout, added ProgressBar (id="progress_bar_home")
+- HomeFragment.java: Added progressBar field, initialization, show/hide logic in 3 observers
+
+**Inherited Patterns**:
+- Field declaration + findViewById pattern from LoginFragment.java
+- Layout overlay pattern from fragment_login.xml (ConstraintLayout version)
+- Observer hide-on-data pattern consistent with Phase 11 favorites implementation
+
+**For Future Loading Indicators**:
+- Same pattern works for any screen with multiple async data sources
+- Key: show ProgressBar BEFORE observers set up, hide in EACH observer (not after all observers complete)
+- Use FrameLayout wrapper if parent is scrollable container (NestedScrollView/ScrollView)
+- Use ConstraintLayout constraints if parent is ConstraintLayout
+

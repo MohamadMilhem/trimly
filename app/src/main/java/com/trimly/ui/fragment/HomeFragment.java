@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
@@ -28,6 +29,7 @@ public class HomeFragment extends Fragment {
     private BarbershopAdapter barbershopAdapter;
     private BarbershopAdapter favoritesAdapter;
     private BookingAdapter bookingAdapter;
+    private ProgressBar progressBar;
     private TextView emptyBarbershopsText;
     private TextView emptyFavoritesText;
     private TextView emptyBookingsText;
@@ -51,6 +53,7 @@ public class HomeFragment extends Fragment {
         RecyclerView barbershopRecyclerView = view.findViewById(R.id.barbershops_recycler);
         RecyclerView favoritesRecyclerView = view.findViewById(R.id.favorites_recycler);
         RecyclerView bookingsRecyclerView = view.findViewById(R.id.bookings_recycler);
+        progressBar = view.findViewById(R.id.progress_bar_home);
         emptyBarbershopsText = view.findViewById(R.id.empty_barbershops);
         emptyFavoritesText = view.findViewById(R.id.empty_favorites);
         emptyBookingsText = view.findViewById(R.id.empty_bookings);
@@ -78,8 +81,12 @@ public class HomeFragment extends Fragment {
         bookingsRecyclerView.setAdapter(bookingAdapter);
         bookingsRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         
+        // Show ProgressBar on start
+        progressBar.setVisibility(View.VISIBLE);
+        
         // Observe LiveData
         viewModel.getFeaturedBarbershops().observe(getViewLifecycleOwner(), barbershops -> {
+            progressBar.setVisibility(View.GONE);
             barbershopAdapter.submitList(barbershops);
             emptyBarbershopsText.setVisibility(
                 barbershops == null || barbershops.isEmpty() ? View.VISIBLE : View.GONE);
@@ -88,6 +95,7 @@ public class HomeFragment extends Fragment {
         });
 
         favoriteViewModel.getFavoriteBarbershops().observe(getViewLifecycleOwner(), favorites -> {
+            progressBar.setVisibility(View.GONE);
             favoritesAdapter.submitList(favorites);
             emptyFavoritesText.setVisibility(
                 favorites == null || favorites.isEmpty() ? View.VISIBLE : View.GONE);
@@ -96,6 +104,7 @@ public class HomeFragment extends Fragment {
         });
         
         viewModel.getUpcomingBookings().observe(getViewLifecycleOwner(), bookings -> {
+            progressBar.setVisibility(View.GONE);
             bookingAdapter.submitList(bookings);
             emptyBookingsText.setVisibility(
                 bookings == null || bookings.isEmpty() ? View.VISIBLE : View.GONE);
