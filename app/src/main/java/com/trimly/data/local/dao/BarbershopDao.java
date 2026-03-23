@@ -41,4 +41,10 @@ public interface BarbershopDao {
 
     @Query("SELECT * FROM barbershops WHERE rating >= :minRating")
     LiveData<List<BarbershopEntity>> filterByRating(float minRating);
+
+    @Query("SELECT b.* FROM barbershops b " +
+           "INNER JOIN favorites f ON b.id = f.barbershopId " +
+           "WHERE f.userId = :userId " +
+           "ORDER BY f.createdAt DESC")
+    LiveData<List<BarbershopEntity>> getFavoriteBarbershops(long userId);
 }

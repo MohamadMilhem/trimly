@@ -163,4 +163,18 @@ public class BarbershopRepository {
     public LiveData<List<BarbershopEntity>> getByOwnerId(long ownerId) {
         return barbershopDao.getByOwnerId(ownerId);
     }
+
+    /**
+     * Returns all barbershops favorited by a specific user as LiveData.
+     * 
+     * <p>Query executes asynchronously on Room's background thread pool. Results are
+     * ordered by favorite creation date (most recent first). Uses SQL JOIN between
+     * favorites and barbershops tables.</p>
+     * 
+     * @param userId The ID of the user whose favorites to retrieve
+     * @return LiveData of barbershops favorited by the specified user
+     */
+    public LiveData<List<BarbershopEntity>> getFavoriteBarbershops(long userId) {
+        return barbershopDao.getFavoriteBarbershops(userId);
+    }
 }
