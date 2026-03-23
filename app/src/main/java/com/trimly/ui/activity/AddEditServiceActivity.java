@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.trimly.R;
 import com.trimly.data.local.entity.ServiceEntity;
 import com.trimly.data.repository.ServiceRepository;
@@ -48,6 +49,10 @@ public class AddEditServiceActivity extends AppCompatActivity {
     private TextInputEditText descriptionEditText;
     private TextInputEditText priceEditText;
     private TextInputEditText durationEditText;
+    private TextInputLayout nameInputLayout;
+    private TextInputLayout descriptionInputLayout;
+    private TextInputLayout priceInputLayout;
+    private TextInputLayout durationInputLayout;
     private MaterialButton saveButton;
     
     private ServiceRepository repository;
@@ -92,6 +97,10 @@ public class AddEditServiceActivity extends AppCompatActivity {
         descriptionEditText = findViewById(R.id.descriptionEditText);
         priceEditText = findViewById(R.id.priceEditText);
         durationEditText = findViewById(R.id.durationEditText);
+        nameInputLayout = findViewById(R.id.nameInputLayout);
+        descriptionInputLayout = findViewById(R.id.descriptionInputLayout);
+        priceInputLayout = findViewById(R.id.priceInputLayout);
+        durationInputLayout = findViewById(R.id.durationInputLayout);
         saveButton = findViewById(R.id.saveButton);
         
         // Load service if editing
@@ -150,9 +159,15 @@ public class AddEditServiceActivity extends AppCompatActivity {
         String priceStr = priceEditText.getText().toString().trim();
         String durationStr = durationEditText.getText().toString().trim();
         
+        // Clear previous errors
+        nameInputLayout.setError(null);
+        descriptionInputLayout.setError(null);
+        priceInputLayout.setError(null);
+        durationInputLayout.setError(null);
+        
         // Validate required fields
         if (name.isEmpty()) {
-            Toast.makeText(this, R.string.error_name_required, Toast.LENGTH_SHORT).show();
+            nameInputLayout.setError(getString(R.string.error_name_required));
             return;
         }
         
@@ -161,7 +176,7 @@ public class AddEditServiceActivity extends AppCompatActivity {
         try {
             price = Double.parseDouble(priceStr);
         } catch (NumberFormatException e) {
-            Toast.makeText(this, R.string.error_invalid_price, Toast.LENGTH_SHORT).show();
+            priceInputLayout.setError(getString(R.string.error_invalid_price));
             return;
         }
         
@@ -170,7 +185,7 @@ public class AddEditServiceActivity extends AppCompatActivity {
         try {
             duration = Integer.parseInt(durationStr);
         } catch (NumberFormatException e) {
-            Toast.makeText(this, R.string.error_invalid_duration, Toast.LENGTH_SHORT).show();
+            durationInputLayout.setError(getString(R.string.error_invalid_duration));
             return;
         }
         
