@@ -222,6 +222,8 @@ public class SlotSelectionActivity extends AppCompatActivity {
             return;
         }
 
+        confirmButton.setEnabled(false);
+
         long userId = SessionManager.getInstance(this).getUserId();
         BookingEntity booking = new BookingEntity(
                 0,

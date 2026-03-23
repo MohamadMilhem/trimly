@@ -205,7 +205,7 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
             }
         }
         
-        // Construct and save entity
+        saveButton.setEnabled(false);
         saveBarbershop(name, description, location, latitude, longitude);
     }
     

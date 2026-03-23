@@ -198,7 +198,7 @@ public class AddEditServiceActivity extends AppCompatActivity {
             return;
         }
         
-        // Construct and save entity
+        saveButton.setEnabled(false);
         saveService(name, description, price, duration);
     }
     

@@ -80,6 +80,8 @@ public class ReviewDialogFragment extends DialogFragment {
             return;
         }
 
+        submitButton.setEnabled(false);
+
         String comment = "";
         if (commentInput.getText() != null) {
             comment = commentInput.getText().toString().trim();
