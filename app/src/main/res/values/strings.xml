@@ -110,4 +110,13 @@
     
     <string name="leave_review">Leave Review</string>
 
- </resources>
+    <string name="review_dialog_title">Rate Your Experience</string>
+    <string name="rating_label">Rating</string>
+    <string name="comment_hint">Share your experience (optional)</string>
+    <string name="submit_review">Submit Review</string>
+    <string name="submitting">Submitting...</string>
+    <string name="review_submitted">Review submitted successfully</string>
+    <string name="review_submit_failed">Failed to submit review</string>
+    <string name="error_select_rating">Please select a rating</string>
+
+</resources>

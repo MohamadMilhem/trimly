@@ -110,4 +110,13 @@
 
     <string name="leave_review">اترك تقييماً</string>
 
- </resources>
+    <string name="review_dialog_title">قيّم تجربتك</string>
+    <string name="rating_label">التقييم</string>
+    <string name="comment_hint">شارك تجربتك (اختياري)</string>
+    <string name="submit_review">إرسال التقييم</string>
+    <string name="submitting">جاري الإرسال...</string>
+    <string name="review_submitted">تم إرسال التقييم بنجاح</string>
+    <string name="review_submit_failed">فشل إرسال التقييم</string>
+    <string name="error_select_rating">يرجى تحديد تقييم</string>
+
+</resources>
