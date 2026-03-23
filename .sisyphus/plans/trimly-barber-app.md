@@ -649,7 +649,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Profile tab shows user info, editable
   - **Evidence**: Navigate to Profile, verify fields populated
 
-- [ ] **T8.3**: Implement "Edit Profile" functionality
+- [x] **T8.3**: Implement "Edit Profile" functionality
   - On "Save Changes" click: validate inputs, call ProfileViewModel.updateProfile()
   - Show Toast on success/error
   - **Definition of Done**: Profile updates persist

@@ -5,12 +5,16 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.trimly.R;
+import com.trimly.data.local.entity.ProfileEntity;
+import com.trimly.util.InputValidator;
 import com.trimly.util.SessionManager;
 import com.trimly.viewmodel.ProfileViewModel;
 
@@ -20,6 +24,7 @@ public class ProfileFragment extends Fragment {
     private TextView emailText;
     private TextInputEditText displayNameInput;
     private TextInputEditText phoneInput;
+    private ProfileEntity currentProfile;
     
     @Nullable
     @Override
@@ -36,6 +41,7 @@ public class ProfileFragment extends Fragment {
         emailText = view.findViewById(R.id.email_text);
         displayNameInput = view.findViewById(R.id.display_name_input);
         phoneInput = view.findViewById(R.id.phone_input);
+        MaterialButton saveButton = view.findViewById(R.id.save_button);
         
         profileViewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
         
@@ -50,9 +56,62 @@ public class ProfileFragment extends Fragment {
 
             profileViewModel.getUserProfile(userId).observe(getViewLifecycleOwner(), profile -> {
                 if (profile == null) return;
+                currentProfile = profile;
                 displayNameInput.setText(profile.getDisplayName());
-                phoneInput.setText(profile.getPhoneNumber());
+                phoneInput.setText(profile.getPhone());
             });
         }
+        
+        // Save button click handler
+        saveButton.setOnClickListener(v -> handleSaveProfile(saveButton, userId));
+    }
+    
+    private void handleSaveProfile(MaterialButton saveButton, long userId) {
+        String displayName = displayNameInput.getText().toString().trim();
+        String phone = phoneInput.getText().toString().trim();
+        
+        // Validation: display name is required
+        if (displayName.isEmpty()) {
+            Toast.makeText(requireContext(), R.string.error_display_name_required, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Validation: phone is optional, but if provided must be valid
+        if (!phone.isEmpty() && !isValidPhone(phone)) {
+            Toast.makeText(requireContext(), R.string.error_invalid_phone, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Construct updated profile (preserve id and profileImageUri)
+        ProfileEntity updatedProfile = new ProfileEntity(
+            currentProfile.getId(),
+            userId,
+            displayName,
+            phone.isEmpty() ? null : phone,
+            currentProfile.getProfileImageUri()
+        );
+        
+        // Call ViewModel and observe Resource
+        profileViewModel.updateProfile(updatedProfile).observe(getViewLifecycleOwner(), resource -> {
+            if (resource == null) return;
+            switch (resource.getStatus()) {
+                case LOADING:
+                    saveButton.setEnabled(false);
+                    break;
+                case SUCCESS:
+                    saveButton.setEnabled(true);
+                    Toast.makeText(requireContext(), R.string.profile_updated_success, Toast.LENGTH_SHORT).show();
+                    break;
+                case ERROR:
+                    saveButton.setEnabled(true);
+                    Toast.makeText(requireContext(), resource.getMessage(), Toast.LENGTH_SHORT).show();
+                    break;
+            }
+        });
+    }
+    
+    private boolean isValidPhone(String phone) {
+        // Phone validation: allow digits, plus sign, hyphens, and spaces
+        return phone.matches("^[+0-9\\-\\s()]+$") && phone.length() >= 7;
     }
 }
