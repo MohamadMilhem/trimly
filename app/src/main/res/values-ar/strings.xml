@@ -95,4 +95,17 @@
      <string name="error_barbershop_required">الصالون مطلوب</string>
      <string name="delete">حذف</string>
 
+    <!-- Manage Availability Strings -->
+    <string name="manage_availability">إدارة التوفر</string>
+    <string name="no_slots_for_date">لا توجد فترات لهذا التاريخ. اضغط + لإضافة التوفر.</string>
+    <string name="select_start_time">اختر وقت البدء</string>
+    <string name="select_end_time">اختر وقت الانتهاء</string>
+    <string name="add_slot">إضافة فترة</string>
+    <string name="delete_slot_confirm_title">حذف الفترة؟</string>
+    <string name="delete_slot_confirm_message">هل أنت متأكد من حذف هذه الفترة الزمنية؟</string>
+    <string name="cancel">إلغاء</string>
+    <string name="error_invalid_time_range">يجب أن يكون وقت الانتهاء بعد وقت البدء</string>
+    <string name="slot_added_success">تمت إضافة الفترة بنجاح</string>
+    <string name="error_adding_slot">خطأ في إضافة الفترة</string>
+
  </resources>

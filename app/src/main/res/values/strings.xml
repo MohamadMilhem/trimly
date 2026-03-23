@@ -95,4 +95,17 @@
      <string name="error_barbershop_required">Barbershop is required</string>
      <string name="delete">Delete</string>
 
+    <!-- Manage Availability Strings -->
+    <string name="manage_availability">Manage Availability</string>
+    <string name="no_slots_for_date">No slots for this date. Tap + to add availability.</string>
+    <string name="select_start_time">Select Start Time</string>
+    <string name="select_end_time">Select End Time</string>
+    <string name="add_slot">Add Slot</string>
+    <string name="delete_slot_confirm_title">Delete Slot?</string>
+    <string name="delete_slot_confirm_message">Are you sure you want to delete this time slot?</string>
+    <string name="cancel">Cancel</string>
+    <string name="error_invalid_time_range">End time must be after start time</string>
+    <string name="slot_added_success">Slot added successfully</string>
+    <string name="error_adding_slot">Error adding slot</string>
+
  </resources>
