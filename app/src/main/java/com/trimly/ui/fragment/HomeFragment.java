@@ -77,7 +77,7 @@ public class HomeFragment extends Fragment {
         favoritesRecyclerView.setLayoutManager(
             new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         
-        bookingAdapter = new BookingAdapter();
+        bookingAdapter = new BookingAdapter(null);
         bookingsRecyclerView.setAdapter(bookingAdapter);
         bookingsRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         

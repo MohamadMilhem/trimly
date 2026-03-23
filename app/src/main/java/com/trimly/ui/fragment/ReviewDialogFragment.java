@@ -87,7 +87,7 @@ public class ReviewDialogFragment extends DialogFragment {
             comment = commentInput.getText().toString().trim();
         }
 
-        SessionManager sessionManager = new SessionManager(requireContext());
+        SessionManager sessionManager = SessionManager.getInstance(requireContext());
         long userId = sessionManager.getUserId();
 
         ReviewEntity reviewEntity = new ReviewEntity(
@@ -107,7 +107,7 @@ public class ReviewDialogFragment extends DialogFragment {
         reviewViewModel.getSubmitReviewResult().observe(this, resource -> {
             if (resource == null) return;
 
-            switch (resource.status) {
+            switch (resource.getStatus()) {
                 case LOADING:
                     submitButton.setEnabled(false);
                     submitButton.setText(R.string.submitting);
@@ -119,7 +119,7 @@ public class ReviewDialogFragment extends DialogFragment {
                     dismiss();
                     break;
                 case ERROR:
-                    Toast.makeText(requireContext(), resource.message != null ? resource.message : getString(R.string.review_submit_failed), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), resource.getMessage() != null ? resource.getMessage() : getString(R.string.review_submit_failed), Toast.LENGTH_SHORT).show();
                     submitButton.setEnabled(true);
                     submitButton.setText(R.string.submit_review);
                     break;

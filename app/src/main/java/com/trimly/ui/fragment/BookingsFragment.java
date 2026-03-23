@@ -87,7 +87,7 @@ public class BookingsFragment extends Fragment {
         bookingViewModel = new ViewModelProvider(this, factory).get(BookingViewModel.class);
         reviewViewModel = new ViewModelProvider(this).get(ReviewViewModel.class);
         
-        SessionManager sessionManager = new SessionManager(requireContext());
+        SessionManager sessionManager = SessionManager.getInstance(requireContext());
         long userId = sessionManager.getUserId();
         
         progressBar.setVisibility(View.VISIBLE);
@@ -105,12 +105,12 @@ public class BookingsFragment extends Fragment {
             bookingViewModel.getBookingResult().observe(getViewLifecycleOwner(), resource -> {
                 if (resource == null) return;
                 
-                switch (resource.status) {
+                switch (resource.getStatus()) {
                     case SUCCESS:
                         Toast.makeText(requireContext(), R.string.booking_cancelled, Toast.LENGTH_SHORT).show();
                         break;
                     case ERROR:
-                        Toast.makeText(requireContext(), resource.message, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(requireContext(), resource.getMessage(), Toast.LENGTH_SHORT).show();
                         break;
                     case LOADING:
                         break;

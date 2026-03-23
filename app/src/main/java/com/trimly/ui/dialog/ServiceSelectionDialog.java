@@ -65,7 +65,7 @@ public class ServiceSelectionDialog extends BottomSheetDialogFragment {
                 listener.onServiceSelected(service);
             }
             dismiss();
-        });
+        }, null);
 
         recyclerView.setAdapter(serviceAdapter);
 

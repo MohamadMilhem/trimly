@@ -124,7 +124,7 @@ public class BarbershopDetailActivity extends AppCompatActivity {
                 startActivity(intent);
             });
             dialog.show(getSupportFragmentManager(), "service_selection");
-        });
+        }, null);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(serviceAdapter);
     }
@@ -188,12 +188,12 @@ public class BarbershopDetailActivity extends AppCompatActivity {
 
         favoriteViewModel.getToggleFavoriteResult().observe(this, resource -> {
             if (resource != null) {
-                if (resource.status == com.trimly.util.Resource.Status.LOADING) {
+                if (resource.getStatus() == com.trimly.util.Resource.Status.LOADING) {
                     favoriteButton.setEnabled(false);
                 } else {
                     favoriteButton.setEnabled(true);
-                    if (resource.status == com.trimly.util.Resource.Status.ERROR && resource.error != null) {
-                        Toast.makeText(this, "Error: " + resource.error, Toast.LENGTH_SHORT).show();
+                    if (resource.getStatus() == com.trimly.util.Resource.Status.ERROR && resource.getMessage() != null) {
+                        Toast.makeText(this, "Error: " + resource.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 }
             }
