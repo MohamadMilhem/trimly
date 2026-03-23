@@ -621,7 +621,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Cancel button works, status updates to CANCELLED
   - **Evidence**: Tap cancel → booking status changes, disappears from Upcoming
 
-- [ ] **T7.3**: Commit Phase 7 changes
+- [x] **T7.3**: Commit Phase 7 changes
   - `git add .`
   - `git commit -m "Phase 7: Bookings tab — view and cancel bookings"`
   - **Evidence**: `git log --oneline` shows commit
