@@ -19,13 +19,17 @@ import com.trimly.ui.adapter.BarbershopAdapter;
 import com.trimly.ui.adapter.BookingAdapter;
 import com.trimly.viewmodel.HomeViewModel;
 import com.trimly.viewmodel.HomeViewModelFactory;
+import com.trimly.viewmodel.FavoriteViewModel;
 
 public class HomeFragment extends Fragment {
     
     private HomeViewModel viewModel;
+    private FavoriteViewModel favoriteViewModel;
     private BarbershopAdapter barbershopAdapter;
+    private BarbershopAdapter favoritesAdapter;
     private BookingAdapter bookingAdapter;
     private TextView emptyBarbershopsText;
+    private TextView emptyFavoritesText;
     private TextView emptyBookingsText;
     
     @Nullable
@@ -40,14 +44,15 @@ public class HomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         
-        // Initialize ViewModel with factory
         HomeViewModelFactory factory = new HomeViewModelFactory(requireActivity().getApplication());
         viewModel = new ViewModelProvider(this, factory).get(HomeViewModel.class);
+        favoriteViewModel = new ViewModelProvider(this).get(FavoriteViewModel.class);
         
-        // Setup RecyclerViews
         RecyclerView barbershopRecyclerView = view.findViewById(R.id.barbershops_recycler);
+        RecyclerView favoritesRecyclerView = view.findViewById(R.id.favorites_recycler);
         RecyclerView bookingsRecyclerView = view.findViewById(R.id.bookings_recycler);
         emptyBarbershopsText = view.findViewById(R.id.empty_barbershops);
+        emptyFavoritesText = view.findViewById(R.id.empty_favorites);
         emptyBookingsText = view.findViewById(R.id.empty_bookings);
         
         // Barbershop RecyclerView (horizontal)
@@ -60,7 +65,15 @@ public class HomeFragment extends Fragment {
         barbershopRecyclerView.setLayoutManager(
             new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         
-        // Booking RecyclerView (vertical)
+        favoritesAdapter = new BarbershopAdapter(barbershop -> {
+            Intent intent = new Intent(requireContext(), BarbershopDetailActivity.class);
+            intent.putExtra(BarbershopDetailActivity.EXTRA_BARBERSHOP_ID, barbershop.getId());
+            startActivity(intent);
+        });
+        favoritesRecyclerView.setAdapter(favoritesAdapter);
+        favoritesRecyclerView.setLayoutManager(
+            new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+        
         bookingAdapter = new BookingAdapter();
         bookingsRecyclerView.setAdapter(bookingAdapter);
         bookingsRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -72,6 +85,14 @@ public class HomeFragment extends Fragment {
                 barbershops == null || barbershops.isEmpty() ? View.VISIBLE : View.GONE);
             barbershopRecyclerView.setVisibility(
                 barbershops == null || barbershops.isEmpty() ? View.GONE : View.VISIBLE);
+        });
+
+        favoriteViewModel.getFavoriteBarbershops().observe(getViewLifecycleOwner(), favorites -> {
+            favoritesAdapter.submitList(favorites);
+            emptyFavoritesText.setVisibility(
+                favorites == null || favorites.isEmpty() ? View.VISIBLE : View.GONE);
+            favoritesRecyclerView.setVisibility(
+                favorites == null || favorites.isEmpty() ? View.GONE : View.VISIBLE);
         });
         
         viewModel.getUpcomingBookings().observe(getViewLifecycleOwner(), bookings -> {

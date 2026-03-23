@@ -729,3 +729,75 @@ barbershops:
 - Repository wrapper layer maintains clean public API regardless of underlying call type
 - ViewModel orchestrates threading: diskIO for blocking operations, mainThread for LiveData updates
 
+
+---
+
+## [2026-03-23 14:45] Task: T11.2 - BarbershopDetailActivity FavoriteViewModel Integration
+
+**What worked**:
+- Layout modification: Converted single barbershop name TextView to horizontal LinearLayout (header_row)
+  - Parent LinearLayout with orientation="horizontal" and gravity="center_vertical"
+  - Name TextView with layout_weight="1" allows flexible width
+  - ImageButton (48dp × 48dp) positioned to right of name with marginStart="8dp"
+  - Updated description constraint from `text_barbershop_name` to `header_row`
+- FavoriteViewModel field added to Activity with ViewModelProvider initialization in onCreate()
+- ImageButton findViewById in initViews() to get reference for dynamic tint changes
+- Heart icon appearance follows FavoriteViewModel state:
+  - Both filled/unfilled use android:drawable/ic_menu_favorites (system drawable)
+  - Tint color changes dynamically: holo_red_dark (favorited) vs darker_gray (not favorited)
+  - Used setImageTintList(ColorStateList.valueOf()) for proper color application
+  - null-safe check: `if (isFavorite != null && isFavorite)` before updating UI
+- Click listener calls favoriteViewModel.toggleFavorite(barbershopId) on button press
+- Loading state management via getToggleFavoriteResult() observer:
+  - Disable button during LOADING to prevent duplicate clicks
+  - Re-enable button on SUCCESS or ERROR
+  - Toast error message on ERROR status with `resource.error` from ViewModel
+
+**Gotchas**:
+- ImageButton import is `android.widget.ImageButton` (not AndroidX)
+- setImageTintList() requires ColorStateList wrapper, not raw color int
+- Must use getResources().getColor(colorId, theme) for API 21+ compatibility
+- Heart icon needs null check because isFavorite() LiveData is LiveData<Boolean> (boxed)
+- Button state must be managed in result observer, not just in isFavorite observer
+- ColorStateList.valueOf() creates constant color state (not material ripple effect)
+
+**Implementation details**:
+- Layout structure: LinearLayout (horizontal) containing TextView + ImageButton
+- TextViews and RecyclerViews remain unchanged, only description constraint updated
+- Import: `import android.widget.ImageButton;` and `import com.trimly.viewmodel.FavoriteViewModel;`
+- Heart icon uses system drawable: `android.R.drawable.ic_menu_favorites` (available in all API levels)
+- Color resources from android package: `android.R.color.holo_red_dark` and `android.R.color.darker_gray`
+- Resource observation uses full qualified path: `com.trimly.util.Resource.Status.LOADING` etc.
+- Toast context: `this` (Activity context) for Toast.makeText()
+
+**For future tasks**:
+- T11.3 (HomeFragment): Can now observe getFavoriteBarbershops() for favorite list display
+- Future activities using favorites: Pattern is reusable (observe isFavorite, toggle on click, show loading state)
+- Heart icon visual pattern established (red filled = favorited, gray outline = not favorited)
+
+**Architecture Insights**:
+- FavoriteViewModel handles all favorite operations (state check + toggle + loading status)
+- Activity as Observer: Observes LiveData<Boolean> and LiveData<Resource> simultaneously
+- UI State Management: Three LiveData streams in one loadData() method
+  - isFavorite(): Heart icon appearance
+  - toggleFavorite(): Triggers operation (void return, no direct feedback)
+  - getToggleFavoriteResult(): Loading/error feedback for button
+- Loading state in result observer prevents UI blocking during async operation
+- Error Toast provides user feedback if toggle fails (network, database issue, etc.)
+
+**Files Modified**: 2
+- activity_barbershop_detail.xml: Added header_row LinearLayout with heart button
+- BarbershopDetailActivity.java: Initialize ViewModel, observe state, manage button interactions
+
+**Commits**:
+- 82c04f1: T11.2 Integrate FavoriteViewModel into BarbershopDetailActivity for heart icon toggle
+
+**Pattern for Similar UI Elements**:
+If other activities need favorite toggle:
+1. Add ImageButton to layout file
+2. Initialize ViewModel in onCreate()
+3. Add findViewById in initViews()
+4. Observe isFavorite() for appearance change
+5. Observe getToggleFavoriteResult() for loading state
+6. setOnClickListener calls toggleFavorite()
+

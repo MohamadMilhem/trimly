@@ -36,6 +36,32 @@
             android:visibility="gone"
             android:layout_marginTop="16dp"
             android:layout_marginBottom="16dp" />
+
+        <!-- Favorites Section -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/favorite_barbershops"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="8dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/favorites_recycler"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+        <TextView
+            android:id="@+id/empty_favorites"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/no_favorite_barbershops"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:visibility="gone"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp" />
         
         <!-- Upcoming Bookings Section -->
         <TextView
