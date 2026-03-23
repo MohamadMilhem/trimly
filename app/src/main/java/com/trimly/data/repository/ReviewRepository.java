@@ -64,21 +64,35 @@ public class ReviewRepository {
         this.executors = AppExecutors.getInstance();
     }
     
-    /**
-     * Returns all reviews for a specific barbershop as LiveData.
-     * 
-     * <p>Query executes asynchronously on Room's background thread pool. LiveData
-     * automatically notifies observers of changes to the data.</p>
-     * 
-     * @param barbershopId The ID of the barbershop to retrieve reviews for
-     * @return LiveData of all reviews for the given barbershop
-     */
-    public LiveData<List<ReviewEntity>> getReviewsByBarbershop(long barbershopId) {
-        return reviewDao.getByBarbershopId(barbershopId);
-    }
-    
-    /**
-     * Inserts a new review on background thread.
+     /**
+      * Returns all reviews for a specific barbershop as LiveData.
+      * 
+      * <p>Query executes asynchronously on Room's background thread pool. LiveData
+      * automatically notifies observers of changes to the data.</p>
+      * 
+      * @param barbershopId The ID of the barbershop to retrieve reviews for
+      * @return LiveData of all reviews for the given barbershop
+      */
+     public LiveData<List<ReviewEntity>> getReviewsByBarbershop(long barbershopId) {
+         return reviewDao.getByBarbershopId(barbershopId);
+     }
+     
+     /**
+      * Returns the review for a specific booking as LiveData.
+      * 
+      * <p>Query executes asynchronously on Room's background thread pool. LiveData
+      * automatically notifies observers of changes to the data. Each booking can have
+      * at most one review per user due to the unique constraint on (userId, bookingId).</p>
+      * 
+      * @param bookingId The ID of the booking to retrieve the review for
+      * @return LiveData of the review for the given booking, or null if no review exists
+      */
+     public LiveData<ReviewEntity> getByBookingId(long bookingId) {
+         return reviewDao.getByBookingId(bookingId);
+     }
+     
+     /**
+      * Inserts a new review on background thread.
      * 
      * <p>This is a blocking operation that must run on diskIO() executor to avoid
      * blocking the main UI thread. The insert operation is asynchronous from the caller's

@@ -298,3 +298,68 @@ grep 'name="manage_services"\|name="price"\|name="delete"' app/src/main/res/valu
 
 **Commit**: 16be310 - "T9.3: Add 11 string resources for ManageServicesActivity and AddEditServiceActivity"
 
+
+## [2026-03-23] Task: T10.1 - Create ReviewViewModel
+
+**What worked**:
+- Followed BookingViewModel pattern exactly for structure and threading
+- Resource wrapper for operation status (LOADING → SUCCESS → ERROR)
+- AppExecutors.diskIO() for all database operations (mandatory)
+- MutableLiveData internal, exposed as immutable LiveData (proper encapsulation)
+- AndroidViewModel provides Application context for Repository initialization
+- postValue() on background thread, setValue() on main thread (proper threading)
+
+**Implementation details**:
+- File: app/src/main/java/com/trimly/viewmodel/ReviewViewModel.java (183 lines)
+- Methods:
+  - getReviews(long barbershopId): LiveData<List<ReviewEntity>>
+  - submitReview(ReviewEntity): void (posts Resource<Void> to submitReviewResult)
+  - deleteReview(long reviewId, long barbershopId): void (posts Resource<Void> to deleteReviewResult)
+  - loadReviews(long barbershopId): void (internal helper)
+- Both submitReview and deleteReview also call updateBarbershopRating() after DB operation
+
+**Gotchas**:
+- ReviewRepository.insert() and delete() already wrap diskIO execution, so ViewModel must wrap them again in another diskIO.execute() for proper Resource wrapper integration
+- deleteReview requires both reviewId AND barbershopId for rating recalculation
+- ReviewEntity() empty constructor used for deletion (only need to set ID)
+
+**For T10.2-T10.6**:
+- ReviewViewModel is ready for factory pattern integration (ReviewViewModelFactory.java)
+- Can be used by ReviewFragment or ReviewActivity (not in this phase)
+- Both operation methods (submit/delete) follow same Resource wrapper pattern for UI consistency
+- Rating updates happen automatically with each review operation
+
+## [2026-03-23] Task: T10.2-Part1 - Add getByBookingId Methods
+
+### Summary
+Added infrastructure methods to support checking if a booking has an existing review:
+- **ReviewRepository.getByBookingId(bookingId)** returns `LiveData<ReviewEntity>` 
+- **ReviewViewModel.getReviewByBookingId(bookingId)** returns `LiveData<ReviewEntity>`
+
+### Implementation Pattern
+Followed existing architecture exactly:
+- ReviewRepository method is direct DAO passthrough (line 90-92 in ReviewRepository.java)
+- ReviewViewModel method calls repository method directly (line 36-38 in ReviewViewModel.java)
+- Both return single entity (not List) since unique constraint on (userId, bookingId) guarantees at most one review per booking
+- No threading wrappers needed—LiveData queries execute async via Room's background thread pool
+
+### Files Modified
+1. **ReviewRepository.java** (169 lines total, +17 lines):
+   - Added `getByBookingId(long bookingId)` method (lines 80-92)
+   - Included JavaDoc matching existing style (lines 80-89)
+   - Method delegates to reviewDao.getByBookingId() which already exists
+
+2. **ReviewViewModel.java** (79 lines total, +4 lines):
+   - Added `getReviewByBookingId(long bookingId)` method (lines 36-38)
+   - Simple delegation to repository—no Resource wrapper or threading needed for read operations
+
+### Verification
+- Syntax verified via manual inspection (LSP not available for Java in this environment)
+- Pattern matches existing `getReviewsByBarbershop()` and `getReviews()` methods exactly
+- Ready for Part 2 (UI components in BookingsFragment)
+
+### Why This Approach
+- Part 2 will observe `getReviewByBookingId(bookingId)` in BookingsFragment
+- If LiveData emits null (no review) and booking status is COMPLETED → show "Leave Review" button
+- If LiveData emits ReviewEntity (review exists) → hide button
+- Unique constraint on database guarantees each booking has at most one review per user

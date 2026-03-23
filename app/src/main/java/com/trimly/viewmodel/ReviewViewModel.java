@@ -29,11 +29,15 @@ public class ReviewViewModel extends AndroidViewModel {
         this.deleteReviewResult = new MutableLiveData<>();
     }
     
-    public LiveData<List<ReviewEntity>> getReviews(long barbershopId) {
-        return reviewRepository.getReviewsByBarbershop(barbershopId);
-    }
-    
-    public LiveData<Resource<Void>> getSubmitReviewResult() {
+     public LiveData<List<ReviewEntity>> getReviews(long barbershopId) {
+         return reviewRepository.getReviewsByBarbershop(barbershopId);
+     }
+     
+     public LiveData<ReviewEntity> getReviewByBookingId(long bookingId) {
+         return reviewRepository.getByBookingId(bookingId);
+     }
+     
+     public LiveData<Resource<Void>> getSubmitReviewResult() {
         return submitReviewResult;
     }
     
