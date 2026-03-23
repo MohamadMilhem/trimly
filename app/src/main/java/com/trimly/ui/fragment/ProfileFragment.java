@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
@@ -28,6 +29,7 @@ public class ProfileFragment extends Fragment {
     private TextInputEditText displayNameInput;
     private TextInputEditText phoneInput;
     private MaterialButton manageBarbershopsButton;
+    private ProgressBar progressBar;
     private ProfileEntity currentProfile;
     
     @Nullable
@@ -48,6 +50,7 @@ public class ProfileFragment extends Fragment {
         MaterialButton saveButton = view.findViewById(R.id.save_button);
         MaterialButton logoutButton = view.findViewById(R.id.logout_button);
         manageBarbershopsButton = view.findViewById(R.id.manage_barbershops_button);
+        progressBar = view.findViewById(R.id.progress_bar_profile);
         
         profileViewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
         
@@ -62,6 +65,9 @@ public class ProfileFragment extends Fragment {
             manageBarbershopsButton.setVisibility(View.GONE);
         }
         
+        // Show ProgressBar for initial profile load
+        progressBar.setVisibility(View.VISIBLE);
+        
         if (userId > 0) {
             profileViewModel.getUserById(userId).observe(getViewLifecycleOwner(), user -> {
                 if (user == null) return;
@@ -70,6 +76,7 @@ public class ProfileFragment extends Fragment {
 
             profileViewModel.getUserProfile(userId).observe(getViewLifecycleOwner(), profile -> {
                 if (profile == null) return;
+                progressBar.setVisibility(View.GONE);
                 currentProfile = profile;
                 displayNameInput.setText(profile.getDisplayName());
                 phoneInput.setText(profile.getPhone());

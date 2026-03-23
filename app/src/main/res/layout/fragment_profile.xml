@@ -5,12 +5,16 @@
     android:layout_height="match_parent"
     android:fillViewport="true">
     
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp"
-        android:gravity="center_horizontal">
+        android:layout_height="match_parent">
+        
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:gravity="center_horizontal">
         
         <!-- Profile Image (circular) -->
         <com.google.android.material.imageview.ShapeableImageView
@@ -102,6 +106,16 @@
             android:text="@string/logout"
             android:textColor="?attr/colorError"
             style="@style/Widget.Material3.Button.TextButton" />
-        
-    </LinearLayout>
+         
+     </LinearLayout>
+     
+     <!-- ProgressBar overlay for initial profile load -->
+     <ProgressBar
+         android:id="@+id/progress_bar_profile"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:layout_gravity="center"
+         android:visibility="gone" />
+     
+    </FrameLayout>
 </ScrollView>

@@ -1133,3 +1133,87 @@ viewModel.getData().observe(owner, data -> {
 ```
 Only difference: HomeFragment hides in all 3 observers, BookingsFragment hides in only 1 primary observer.
 
+
+---
+
+## [2026-03-23 HH:MM] Task: T12.1-D - ProgressBar in ProfileFragment
+
+**What worked**:
+- Wrapped LinearLayout in FrameLayout inside ScrollView (preserves vertical scrolling)
+- Added ProgressBar with id="progress_bar_profile", visibility=gone
+- ProgressBar shown in onViewCreated() AFTER role-based button visibility (line 69)
+- ProgressBar hidden ONLY in getUserProfile() observer (primary data source, line 79)
+- Distinction between read operations (ProgressBar overlay) and write operations (button disabling)
+
+**Key Pattern - Read vs Write Operations in ProfileFragment**:
+1. **Primary Data Fetch (Read Operation)**: getUserProfile() → LiveData<ProfileEntity>
+   - Show: onViewCreated() before observer
+   - Hide: In getUserProfile() observer when data arrives
+   - Uses ProgressBar overlay (transparent, non-blocking)
+
+2. **Secondary Data Fetch (Read Operation)**: getUserById() → LiveData<User>
+   - No ProgressBar hide logic (email populated silently)
+   - User sees progress until FIRST data (getUserProfile) arrives
+
+3. **Write Operations**: updateProfile() + logout() → Resource wrapper
+   - NO ProgressBar used
+   - Button disabling via Resource.LOADING sufficient feedback
+   - Distinguishes read operations (ProgressBar) from write operations (button state)
+
+**Why This Pattern Works**:
+- ProgressBar blocks UI interaction (preventing accidental taps during load)
+- Button disabling alone insufficient for initial data load (user might not know data is loading)
+- updateProfile/logout already use buttons for interaction (save/logout) - button state is primary feedback
+- getUserProfile is critical: user can't edit profile until data loaded (ProgressBar emphasizes this)
+- getUserById is secondary: email display is non-critical (silent load acceptable)
+
+**Layout Changes**:
+- ScrollView → FrameLayout (new wrapper) → [LinearLayout, ProgressBar]
+- Preserves ScrollView for vertical scrolling of profile content
+- ProgressBar as overlay (layout_gravity="center", visibility="gone")
+- Matches pattern from HomeFragment (also has ScrollView wrapping)
+
+**Code Changes**:
+- Import: android.widget.ProgressBar (line 8)
+- Field: private ProgressBar progressBar (line 32)
+- findViewById: view.findViewById(R.id.progress_bar_profile) (line 53)
+- Show: progressBar.setVisibility(View.VISIBLE) (line 69, after role check, before userId check)
+- Hide: progressBar.setVisibility(View.GONE) (line 79, first statement in getUserProfile observer)
+- PRESERVED: updateProfile observer (lines 125-140) unchanged - button disabling sufficient
+- PRESERVED: logout observer (lines 144-161) unchanged - button disabling sufficient
+- PRESERVED: getUserById observer (lines 72-75) unchanged - no hide logic (secondary data)
+
+**Implementation Decision - Why Hide in Primary Observer Only**:
+- getUserProfile is the critical data (display name + phone)
+- getUserById is supplementary (just email)
+- User sees progress until FIRST of these arrives (getUserProfile)
+- If we hide in both, ProgressBar might hide prematurely (when email arrives before profile)
+- If we hide in primary only, ProgressBar persists until profile data ready
+- Secondary observer completion (email) doesn't trigger hide (already handled by primary)
+
+**Write Operation Pattern Insight**:
+- updateProfile and logout both use Resource<Void> wrapper
+- Both already have LOADING → disable button, SUCCESS → re-enable button
+- Button disabling serves as feedback (user sees button is unavailable during operation)
+- ProgressBar not needed for write operations because:
+  1. Button is primary interaction point (user initiated action)
+  2. Button state change is immediate visual feedback
+  3. Write operations are typically fast (not like initial data load)
+- Read operation (getUserProfile) is automatic on screen load - ProgressBar needed to indicate loading
+- This distinction was NOT obvious from previous fragments (HomeFragment/BookingsFragment/SearchFragment have no write operations)
+
+**For Future Fragments**:
+- **Read-heavy fragments** (only initial data fetch): Use ProgressBar, hide in observer
+- **Write-operation fragments** (update/delete): Use Resource.LOADING + button disabling, no ProgressBar
+- **Mixed fragments** (read + write): Use ProgressBar for reads, Resource.LOADING for writes
+- **Multi-observer reads**: Hide ProgressBar in PRIMARY observer only (not secondary)
+- **Multi-observer mixed**: ProgressBar for primary read, Resource.LOADING for write operations
+
+**Pattern Summary**:
+```
+Initial Data Load (Read):           updateProfile/logout (Write):
+├─ Show: ProgressBar.VISIBLE        ├─ No ProgressBar
+├─ Hide: In observer (data ready)   ├─ Show: button.setEnabled(false) on LOADING
+└─ Blocks UI until ready            └─ Hide: button.setEnabled(true) on SUCCESS/ERROR
+```
+
