@@ -40,7 +40,7 @@
                 android:layout_height="48dp"
                 android:layout_marginStart="8dp"
                 android:contentDescription="@string/favorite"
-                android:src="@android:drawable/ic_menu_favorites"
+                android:src="@drawable/ic_favorite"
                 android:scaleType="centerInside"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:tint="@android:color/holo_red_dark" />
