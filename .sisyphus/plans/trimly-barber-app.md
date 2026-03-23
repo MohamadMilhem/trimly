@@ -655,7 +655,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Profile updates persist
   - **Evidence**: Edit name → save → kill app → reopen → name still updated
 
-- [ ] **T8.4**: Implement "Logout" functionality
+- [x] **T8.4**: Implement "Logout" functionality
   - On "Logout" click: call ProfileViewModel.logout()
   - Clear SessionManager, navigate to LoginFragment
   - **Definition of Done**: Logout works, returns to login screen

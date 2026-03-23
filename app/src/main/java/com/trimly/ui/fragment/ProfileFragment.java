@@ -1,5 +1,6 @@
 package com.trimly.ui.fragment;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,6 +15,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.trimly.R;
 import com.trimly.data.local.entity.ProfileEntity;
+import com.trimly.ui.activity.AuthActivity;
 import com.trimly.util.InputValidator;
 import com.trimly.util.SessionManager;
 import com.trimly.viewmodel.ProfileViewModel;
@@ -42,6 +44,7 @@ public class ProfileFragment extends Fragment {
         displayNameInput = view.findViewById(R.id.display_name_input);
         phoneInput = view.findViewById(R.id.phone_input);
         MaterialButton saveButton = view.findViewById(R.id.save_button);
+        MaterialButton logoutButton = view.findViewById(R.id.logout_button);
         
         profileViewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
         
@@ -64,6 +67,9 @@ public class ProfileFragment extends Fragment {
         
         // Save button click handler
         saveButton.setOnClickListener(v -> handleSaveProfile(saveButton, userId));
+        
+        // Logout button click handler
+        logoutButton.setOnClickListener(v -> handleLogout(logoutButton));
     }
     
     private void handleSaveProfile(MaterialButton saveButton, long userId) {
@@ -104,6 +110,27 @@ public class ProfileFragment extends Fragment {
                     break;
                 case ERROR:
                     saveButton.setEnabled(true);
+                    Toast.makeText(requireContext(), resource.getMessage(), Toast.LENGTH_SHORT).show();
+                    break;
+            }
+        });
+    }
+    
+    private void handleLogout(MaterialButton logoutButton) {
+        profileViewModel.logout().observe(getViewLifecycleOwner(), resource -> {
+            if (resource == null) return;
+            switch (resource.getStatus()) {
+                case LOADING:
+                    logoutButton.setEnabled(false);
+                    break;
+                case SUCCESS:
+                    Intent intent = new Intent(requireContext(), AuthActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    requireActivity().finish();
+                    break;
+                case ERROR:
+                    logoutButton.setEnabled(true);
                     Toast.makeText(requireContext(), resource.getMessage(), Toast.LENGTH_SHORT).show();
                     break;
             }
