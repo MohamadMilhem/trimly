@@ -172,11 +172,11 @@ public class BarbershopDetailActivity extends AppCompatActivity {
 
         favoriteViewModel.isFavorite(barbershopId).observe(this, isFavorite -> {
             if (isFavorite != null && isFavorite) {
-                favoriteButton.setImageResource(android.R.drawable.ic_menu_favorites);
+                favoriteButton.setImageResource(R.drawable.ic_favorite);
                 favoriteButton.setImageTintList(android.content.res.ColorStateList.valueOf(
                     getResources().getColor(android.R.color.holo_red_dark, getTheme())));
             } else {
-                favoriteButton.setImageResource(android.R.drawable.ic_menu_favorites);
+                favoriteButton.setImageResource(R.drawable.ic_favorite);
                 favoriteButton.setImageTintList(android.content.res.ColorStateList.valueOf(
                     getResources().getColor(android.R.color.darker_gray, getTheme())));
             }
@@ -188,11 +188,11 @@ public class BarbershopDetailActivity extends AppCompatActivity {
 
         favoriteViewModel.getToggleFavoriteResult().observe(this, resource -> {
             if (resource != null) {
-                if (resource.getStatus() == com.trimly.util.Resource.Status.LOADING) {
+                if (resource.getStatus() == com.trimly.data.Resource.Status.LOADING) {
                     favoriteButton.setEnabled(false);
                 } else {
                     favoriteButton.setEnabled(true);
-                    if (resource.getStatus() == com.trimly.util.Resource.Status.ERROR && resource.getMessage() != null) {
+                    if (resource.getStatus() == com.trimly.data.Resource.Status.ERROR && resource.getMessage() != null) {
                         Toast.makeText(this, "Error: " + resource.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 }
