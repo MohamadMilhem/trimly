@@ -1217,3 +1217,31 @@ Initial Data Load (Read):           updateProfile/logout (Write):
 └─ Blocks UI until ready            └─ Hide: button.setEnabled(true) on SUCCESS/ERROR
 ```
 
+
+## T12.1-E ProgressBar Pattern Implementation - 2026-03-23
+
+### Pattern Consistency
+- Successfully applied ProgressBar pattern from T12.1-A (HomeFragment) and T12.1-D (ProfileFragment)
+- Pattern: Wrap content in FrameLayout, add ProgressBar with android:visibility="gone"
+- Show on lifecycle start, hide when primary data observer receives data
+
+### Key Implementation Details
+1. **XML Structure**: FrameLayout wraps ConstraintLayout + ProgressBar overlay
+2. **Java Lifecycle**: 
+   - Import ProgressBar (android.widget.ProgressBar)
+   - Add field declaration
+   - Initialize in initViews() via findViewById()
+   - Show BEFORE loadData() in onCreate()
+   - Hide FIRST statement in getBarbershopById observer (PRIMARY observer only)
+3. **Secondary Observers**: Left untouched (services, reviews, isFavorite)
+
+### Verification
+- ✓ XML well-formed (xmllint)
+- ✓ No TODO/FIXME/HACK anti-patterns
+- ✓ All 6 ProgressBar references in place:
+  - import (line 7)
+  - field declaration (line 53)
+  - comment (line 81)
+  - setVisibility VISIBLE (line 82)
+  - findViewById (line 99)
+  - setVisibility GONE (line 140)

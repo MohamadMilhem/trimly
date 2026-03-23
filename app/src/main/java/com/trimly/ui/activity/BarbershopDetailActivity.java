@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.ImageButton;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -49,6 +50,7 @@ public class BarbershopDetailActivity extends AppCompatActivity {
     private ImageButton favoriteButton;
     private RecyclerView recyclerView;
     private RecyclerView reviewsRecyclerView;
+    private ProgressBar progressBar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,6 +78,9 @@ public class BarbershopDetailActivity extends AppCompatActivity {
         reviewViewModel = new ViewModelProvider(this).get(ReviewViewModel.class);
         favoriteViewModel = new ViewModelProvider(this).get(FavoriteViewModel.class);
 
+        // Show ProgressBar for initial barbershop data load
+        progressBar.setVisibility(View.VISIBLE);
+
         loadData(barbershopId);
     }
 
@@ -91,6 +96,7 @@ public class BarbershopDetailActivity extends AppCompatActivity {
         favoriteButton = findViewById(R.id.button_favorite);
         recyclerView = findViewById(R.id.recycler_view_services);
         reviewsRecyclerView = findViewById(R.id.recycler_view_reviews);
+        progressBar = findViewById(R.id.progress_bar_barbershop_detail);
 
         bookNowButton.setOnClickListener(v -> {
             com.trimly.ui.dialog.ServiceSelectionDialog dialog = 
@@ -131,6 +137,7 @@ public class BarbershopDetailActivity extends AppCompatActivity {
 
     private void loadData(long barbershopId) {
         barbershopRepository.getBarbershopById(barbershopId).observe(this, barbershop -> {
+            progressBar.setVisibility(View.GONE);
             if (barbershop != null) {
                 nameText.setText(barbershop.getName());
                 descriptionText.setText(barbershop.getDescription());
