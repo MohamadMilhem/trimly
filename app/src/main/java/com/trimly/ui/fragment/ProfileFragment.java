@@ -16,6 +16,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.trimly.R;
 import com.trimly.data.local.entity.ProfileEntity;
 import com.trimly.ui.activity.AuthActivity;
+import com.trimly.ui.activity.ManageBarbershopActivity;
 import com.trimly.util.InputValidator;
 import com.trimly.util.SessionManager;
 import com.trimly.viewmodel.ProfileViewModel;
@@ -26,6 +27,7 @@ public class ProfileFragment extends Fragment {
     private TextView emailText;
     private TextInputEditText displayNameInput;
     private TextInputEditText phoneInput;
+    private MaterialButton manageBarbershopsButton;
     private ProfileEntity currentProfile;
     
     @Nullable
@@ -45,11 +47,20 @@ public class ProfileFragment extends Fragment {
         phoneInput = view.findViewById(R.id.phone_input);
         MaterialButton saveButton = view.findViewById(R.id.save_button);
         MaterialButton logoutButton = view.findViewById(R.id.logout_button);
+        manageBarbershopsButton = view.findViewById(R.id.manage_barbershops_button);
         
         profileViewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
         
         SessionManager sessionManager = SessionManager.getInstance(requireContext());
         long userId = sessionManager.getUserId();
+        
+        // Show "Manage Barbershops" button only for BARBER_OWNER
+        String role = sessionManager.getRole();
+        if ("BARBER_OWNER".equals(role)) {
+            manageBarbershopsButton.setVisibility(View.VISIBLE);
+        } else {
+            manageBarbershopsButton.setVisibility(View.GONE);
+        }
         
         if (userId > 0) {
             profileViewModel.getUserById(userId).observe(getViewLifecycleOwner(), user -> {
@@ -67,6 +78,12 @@ public class ProfileFragment extends Fragment {
         
         // Save button click handler
         saveButton.setOnClickListener(v -> handleSaveProfile(saveButton, userId));
+        
+        // Manage Barbershops button click handler
+        manageBarbershopsButton.setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), ManageBarbershopActivity.class);
+            startActivity(intent);
+        });
         
         // Logout button click handler
         logoutButton.setOnClickListener(v -> handleLogout(logoutButton));

@@ -67,7 +67,7 @@
      <string name="error_display_name_required">الاسم المعروض مطلوب</string>
      <string name="error_invalid_phone">صيغة رقم الهاتف غير صحيحة</string>
      <string name="profile_updated_success">تم تحديث الملف الشخصي بنجاح</string>
-    <string name="manage_barbershops">إدارة الصالونات</string>
+    <string name="manage_barbershops">إدارة صالوناتي</string>
     <string name="error_not_owner">تم رفض الوصول. يمكن لأصحاب الصالونات فقط الوصول إلى هذه الصفحة.</string>
      <string name="add_barbershop">إضافة صالون</string>
      <string name="no_barbershops_yet">لا توجد صالونات بعد. اضغط + لإضافة واحد.</string>

@@ -67,7 +67,7 @@
      <string name="error_display_name_required">Display name is required</string>
      <string name="error_invalid_phone">Invalid phone number format</string>
      <string name="profile_updated_success">Profile updated successfully</string>
-    <string name="manage_barbershops">Manage Barbershops</string>
+    <string name="manage_barbershops">Manage My Barbershops</string>
     <string name="error_not_owner">Access denied. Only barbershop owners can access this page.</string>
      <string name="add_barbershop">Add Barbershop</string>
      <string name="no_barbershops_yet">No barbershops yet. Tap + to add one.</string>

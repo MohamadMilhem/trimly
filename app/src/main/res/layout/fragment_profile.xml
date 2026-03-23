@@ -83,6 +83,16 @@
             android:text="@string/save_changes"
             style="@style/Widget.Material3.Button" />
         
+        <!-- Manage Barbershops Button (BARBER_OWNER only) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/manage_barbershops_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/manage_barbershops"
+            android:visibility="gone"
+            style="@style/Widget.Material3.Button.OutlinedButton" />
+        
         <!-- Logout Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/logout_button"
