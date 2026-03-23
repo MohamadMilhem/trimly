@@ -72,6 +72,16 @@ public class ProfileViewModel extends AndroidViewModel {
     }
     
     /**
+     * Returns user by userId.
+     * 
+     * @param userId The user ID to fetch
+     * @return LiveData of UserEntity
+     */
+    public LiveData<com.trimly.data.local.entity.UserEntity> getUserById(long userId) {
+        return userRepository.getUserById(userId);
+    }
+    
+    /**
      * Updates user profile with new data.
      * 
      * <p>Delegates to UserRepository.updateProfile() which executes the update

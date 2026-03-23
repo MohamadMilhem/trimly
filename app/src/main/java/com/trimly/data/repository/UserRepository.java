@@ -198,6 +198,16 @@ public class UserRepository {
      }
      
      /**
+      * Retrieves user by userId.
+      * 
+      * @param userId The user ID to fetch
+      * @return LiveData of UserEntity, or null if not found
+      */
+     public LiveData<UserEntity> getUserById(long userId) {
+         return userDao.getById(userId);
+     }
+     
+     /**
       * Updates an existing user profile.
       * 
       * <p>Execution flow:</p>

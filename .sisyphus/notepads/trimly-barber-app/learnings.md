@@ -1151,3 +1151,208 @@ cancelBooking(long):
 - Handled state list backgrounds programmatically via ContextCompat and theme attributes (`?attr/colorPrimary`) for selected and unselected states.
 - Handled disable states (isBooked) with alpha adjustments and disabled click listeners.
 - Updated strings.xml files for correct formatting of time string tokens (`HH:mm`).
+
+## T6.6: Booking Confirmation Logic Implementation
+
+### Pattern Used: Resource + Observer for Async Operations
+- BookingViewModel.createBooking() posts Resource<BookingEntity> states to LiveData
+- SlotSelectionActivity observes getBookingResult() and handles LOADING/SUCCESS/ERROR
+- LOADING: disable confirmButton, show progressBar
+- SUCCESS: show Toast, navigate to MainActivity with FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK, call finish()
+- ERROR: show Toast with resource.getMessage(), re-enable button
+
+### BookingEntity Constructor (7 params)
+```java
+new BookingEntity(
+    0,                              // id (auto-generated)
+    userId,                         // clientId from SessionManager.getInstance().getUserId()
+    barbershopId,                   // from intent extra
+    serviceId,                      // from intent extra
+    selectedSlot.getStartTime(),    // slot startTime
+    "PENDING",                      // status
+    System.currentTimeMillis()      // createdAt
+)
+```
+
+### Navigation Cleanup
+- Always use FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK after successful booking
+- Always call finish() after startActivity() to prevent back-press loops
+- Clears back stack so users don't return to SlotSelectionActivity
+
+### String Localization
+- All user-facing messages must be string resources (R.string.*)
+- Never hardcode Toast messages
+- Always provide both English (values/strings.xml) and Arabic (values-ar/strings.xml) translations
+
+### SessionManager Usage
+```java
+long userId = SessionManager.getInstance(this).getUserId();
+```
+- Returns user ID from encrypted SharedPreferences
+- Returns -1 if not logged in (but activity should not reach this if auth is working)
+
+
+## [2026-03-22] Task: T6.7 - Booking State Machine Validation
+
+### Implementation Summary
+- **File Modified**: `app/src/main/java/com/trimly/data/repository/BookingRepository.java`
+  - Added `validateStateTransition(String currentStatus, String newStatus)` method (package-private)
+  - Updated `updateStatus(long bookingId, String newStatus)` to retrieve current booking and validate transition before database write
+  - Uses `IllegalStateException` with descriptive messages for invalid transitions
+
+### State Machine Rules Enforced
+Valid transitions:
+- `PENDING` → `CONFIRMED` (only path from initial state)
+- `CONFIRMED` → `COMPLETED` | `CANCELLED` | `NO_SHOW` (three terminal paths)
+
+Invalid transitions rejected:
+- `COMPLETED` → any (terminal, no reversal)
+- `CANCELLED` → any (terminal, no reversal)
+- `NO_SHOW` → any (terminal, no reversal)
+- `PENDING` → `COMPLETED`, `CANCELLED`, `NO_SHOW` (must transition through CONFIRMED)
+
+### Implementation Details
+- **validateStateTransition()**: Package-private (void) method for test access
+  - Null check: throws if either parameter is null
+  - State machine logic: Only allows valid transitions per rules above
+  - Error message format: "Invalid status transition: {current} → {new}"
+  
+- **updateStatus()**: Retrieves booking by ID before validation
+  - Throws `IllegalStateException` if booking not found (with bookingId in message)
+  - Calls `validateStateTransition()` with current and new status
+  - Only updates database if validation passes (transaction safety)
+  - Follows existing pattern used in `cancelBooking()`
+
+### Unit Tests Created
+- **File**: `app/src/test/java/com/trimly/data/repository/BookingRepositoryTest.java`
+- **Framework**: JUnit 4 (@Test, @Before, @Test(expected = Exception.class))
+- **Test Coverage**:
+  
+  ✅ Valid transitions (no exception thrown):
+  - PENDING → CONFIRMED
+  - CONFIRMED → COMPLETED
+  - CONFIRMED → CANCELLED
+  - CONFIRMED → NO_SHOW
+  
+  ❌ Invalid transitions (IllegalStateException thrown):
+  - COMPLETED → PENDING (terminal reversal)
+  - PENDING → NO_SHOW (skipped CONFIRMED)
+  - CANCELLED → CONFIRMED (terminal reversal)
+  - PENDING → COMPLETED (skipped CONFIRMED)
+
+### Design Decisions
+1. **Package-private visibility**: validateStateTransition() uses default access (not private) to allow unit test access without reflection
+2. **No null status allowed**: Added explicit null check to prevent NPE and catch configuration errors early
+3. **Descriptive error messages**: "Invalid status transition: X → Y" format matches existing repository pattern
+4. **Synchronous retrieval**: Uses `bookingDao.getByIdSync()` on background thread (diskIO executor) to get current status before validation
+
+### Testing Notes
+- Tests instantiate BookingRepository(null) since they only call validateStateTransition() which doesn't access database
+- Uses @Test(expected = IllegalStateException.class) pattern matching existing project style
+- All 8 tests verify both valid and invalid transition paths
+- Tests are unit tests (not instrumented) — run on development machine, not Android device
+
+
+### Fix Applied: Static Method Pattern
+- Made validateStateTransition() static (line 173 of BookingRepository.java)
+- Changed from instance method to static eliminates NPE from constructor
+- Removed BookingRepository(null) instantiation from tests
+- Tests now call BookingRepository.validateStateTransition() statically
+- Static method still called from updateStatus() as `validateStateTransition()` (works because static methods are accessible within the class)
+- This prevents NPE in constructor while maintaining full test coverage
+- All 8 tests now execute without instantiation overhead
+
+
+## [2026-03-22T19:33:03Z] Task: T7.1 - BookingsFragment UI
+
+**What worked**:
+- Reusing BookingAdapter with DiffUtil works smoothly without parameters.
+- Following the HomeFragment pattern for ViewModel initialization and LiveData observation.
+- Added missing getBookingsByUserId method to BookingViewModel to bridge to the repository layer.
+
+**Gotchas**:
+- Required adding getBookingsByUserId to BookingViewModel since it wasn't added in T6.2.
+- Filtering was needed on the fragment side using string equality checks on the status property.
+
+
+## [2025-03-22] Task: T7.2 - Cancel Booking Button
+
+**What worked**:
+- Added MaterialButton with id `cancel_button` to item_booking.xml (lines 54-62)
+- Created OnCancelClickListener callback interface in BookingAdapter (line 20-22)
+- Updated BookingAdapter constructor to accept listener parameter (lines 26-29)
+- Added cancelButton field to ViewHolder and initialized in constructor (lines 72, 80)
+- Implemented visibility logic in bind() method: button shows for PENDING/CONFIRMED only (lines 111-121)
+- Click listener delegates to fragment via callback: `cancelListener.onCancelClick(booking.getId())`
+- Updated BookingsFragment to pass lambda to adapter (lines 69-71)
+- Added observer for bookingResult LiveData with SUCCESS/ERROR/LOADING handling (lines 89-102)
+- Added string resources in both English and Arabic (strings.xml + strings-ar.xml)
+- Toast messages display on cancel success/error
+
+**Pattern matches**:
+- Callback interface pattern matches SlotAdapter (T6.5) - static nested interface + listener field
+- Fragment observer pattern matches existing code - getViewLifecycleOwner() + switch on Resource.status
+- Status-based visibility logic consistent with statusTextView color logic in bind()
+
+**Gotchas encountered**:
+- None - all dependencies (cancelBooking method, bookingResult LiveData) already existed from T6.2
+- No null reference issues - proper null checks on resource and listener
+
+**Files modified**:
+- item_booking.xml: 55 lines → 65 lines (added MaterialButton)
+- BookingAdapter.java: 102 lines → 124 lines (added interface, constructor param, cancel button logic)
+- BookingsFragment.java: 112 lines → 130 lines (added Toast import, lambda adapter init, observer)
+- strings.xml: +2 strings (cancel_booking, booking_cancelled)
+- strings-ar.xml: +2 Arabic translations
+
+**Definition of Done achieved**:
+- Cancel button appears for PENDING/CONFIRMED bookings only
+- Button click triggers BookingViewModel.cancelBooking()
+- bookingResult observer handles response (Toast on success/error)
+- No hardcoded strings - all extracted to resources
+- Full localization (English + Arabic)
+
+## [2026-03-23 17:00] Task: T8.1 - ProfileViewModel Creation
+
+**What worked**:
+- Created ProfileViewModel at `app/src/main/java/com/trimly/viewmodel/ProfileViewModel.java` (144 lines total)
+- Extends AndroidViewModel for Application context access (UserRepository, SessionManager initialization)
+- Constructor pattern: Takes Application, initializes UserRepository, SessionManager.getInstance(), AppExecutors.getInstance()
+- Method `getUserProfile(long userId)`: Returns LiveData<ProfileEntity> directly from UserRepository.getProfileByUserId()
+  - Direct passthrough (no Resource wrapper) — read-only operation
+  - Room handles async execution automatically
+- Method `updateProfile(ProfileEntity profile)`: Returns LiveData<Resource<Void>>
+  - Creates MediatorLiveData<Resource<Void>> with LOADING state
+  - Calls userRepository.updateProfile(profile) on diskIO() background thread
+  - Uses MediatorLiveData.addSource() + removeSource() pattern to propagate result
+  - Posts SUCCESS or ERROR to result LiveData
+- Method `logout()`: Returns LiveData<Resource<Void>>
+  - Creates MediatorLiveData<Resource<Void>> with LOADING state
+  - Calls sessionManager.clearSession() on diskIO() background thread (EncryptedSharedPreferences is IO)
+  - Posts SUCCESS or ERROR to result LiveData
+  - UI observes this result to trigger navigation back to LoginFragment
+
+**UserRepository additions**:
+- Added `getProfileByUserId(long userId)`: Returns LiveData<ProfileEntity> from profileDao.getByUserId()
+- Added `updateProfile(ProfileEntity profile)`: Returns LiveData<Resource<Void>>, executes profileDao.update() on diskIO()
+- Both methods follow existing repository pattern (AppExecutors, Resource wrapper for writes)
+
+**Gotchas**:
+- updateProfile() uses MediatorLiveData pattern (not direct UserRepository call) to avoid nested LiveData
+- logout() must run on diskIO() even though it's just SessionManager.clearSession() because EncryptedSharedPreferences writes are IO operations
+- getUserProfile() does NOT use Resource wrapper because it's a read-only query (no failure scenario like updates)
+- SessionManager.getInstance() instead of `new SessionManager()` because SessionManager is a singleton
+
+**Architecture decisions**:
+- Follows existing ViewModel patterns exactly: BookingViewModel (Resource pattern, AppExecutors), AuthViewModel (SessionManager usage)
+- MediatorLiveData avoids nested LiveData subscriptions (bad practice)
+- All blocking operations (DB updates, SharedPreferences writes) run on diskIO()
+- LiveData observers automatically cleaned up when UI stops observing (no memory leaks with MediatorLiveData)
+
+**For future tasks**:
+- T8.2 may create ProfileViewModelFactory if ProfileViewModel requires constructor injection beyond Application
+- ProfileFragment will call `profileViewModel.getUserProfile(userId)` and observe LiveData<ProfileEntity>
+- ProfileFragment will call `profileViewModel.updateProfile(profile)` and observe Resource<Void> for loading/success/error
+- ProfileFragment will call `profileViewModel.logout()` and navigate to LoginFragment on SUCCESS
+- All three methods follow established ViewModel patterns from Phase 2-3 work
+- [2026-03-23] When retrieving profile data that spans across multiple entities (e.g., `UserEntity` for email and `ProfileEntity` for phone/displayName), the simplest approach without complex `@Relation` queries is to query and observe both entities separately using `userId`.

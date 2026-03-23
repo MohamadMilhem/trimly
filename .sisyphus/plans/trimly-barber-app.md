@@ -638,7 +638,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: ViewModel compiles
   - **Evidence**: Read ProfileViewModel.java
 
-- [ ] **T8.2**: Implement `ProfileFragment` UI
+- [x] **T8.2**: Implement `ProfileFragment` UI
   - Update `fragment_profile.xml` with:
     - Profile image (CircleImageView or ShapeableImageView with circular crop)
     - TextInputLayouts for display name, phone (editable)

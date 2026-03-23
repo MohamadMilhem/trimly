@@ -59,4 +59,9 @@
     <string name="cancel_booking">إلغاء الحجز</string>
     <string name="booking_cancelled">تم إلغاء الحجز بنجاح</string>
 
+    <string name="display_name_hint">الاسم المعروض</string>
+    <string name="phone_hint">رقم الهاتف</string>
+    <string name="save_changes">حفظ التغييرات</string>
+    <string name="logout">تسجيل الخروج</string>
+    <string name="email_label">البريد الإلكتروني</string>
 </resources>
