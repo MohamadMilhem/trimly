@@ -69,6 +69,18 @@
      <string name="profile_updated_success">تم تحديث الملف الشخصي بنجاح</string>
     <string name="manage_barbershops">إدارة الصالونات</string>
     <string name="error_not_owner">تم رفض الوصول. يمكن لأصحاب الصالونات فقط الوصول إلى هذه الصفحة.</string>
-    <string name="add_barbershop">إضافة صالون</string>
-    <string name="no_barbershops_yet">لا توجد صالونات بعد. اضغط + لإضافة واحد.</string>
-</resources>
+     <string name="add_barbershop">إضافة صالون</string>
+     <string name="no_barbershops_yet">لا توجد صالونات بعد. اضغط + لإضافة واحد.</string>
+     <string name="add_barbershop_title">إضافة صالون</string>
+     <string name="edit_barbershop_title">تعديل صالون</string>
+     <string name="name">الاسم</string>
+     <string name="description">الوصف</string>
+     <string name="location">الموقع</string>
+     <string name="latitude">خط العرض</string>
+     <string name="longitude">خط الطول</string>
+     <string name="error_name_required">الاسم مطلوب</string>
+     <string name="error_location_required">الموقع مطلوب</string>
+     <string name="error_invalid_latitude">خط عرض غير صحيح</string>
+     <string name="error_invalid_longitude">خط طول غير صحيح</string>
+     <string name="save">حفظ</string>
+ </resources>

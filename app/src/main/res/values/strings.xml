@@ -69,6 +69,18 @@
      <string name="profile_updated_success">Profile updated successfully</string>
     <string name="manage_barbershops">Manage Barbershops</string>
     <string name="error_not_owner">Access denied. Only barbershop owners can access this page.</string>
-    <string name="add_barbershop">Add Barbershop</string>
-    <string name="no_barbershops_yet">No barbershops yet. Tap + to add one.</string>
-</resources>
+     <string name="add_barbershop">Add Barbershop</string>
+     <string name="no_barbershops_yet">No barbershops yet. Tap + to add one.</string>
+     <string name="add_barbershop_title">Add Barbershop</string>
+     <string name="edit_barbershop_title">Edit Barbershop</string>
+     <string name="name">Name</string>
+     <string name="description">Description</string>
+     <string name="location">Location</string>
+     <string name="latitude">Latitude</string>
+     <string name="longitude">Longitude</string>
+     <string name="error_name_required">Name is required</string>
+     <string name="error_location_required">Location is required</string>
+     <string name="error_invalid_latitude">Invalid latitude</string>
+     <string name="error_invalid_longitude">Invalid longitude</string>
+     <string name="save">Save</string>
+ </resources>
