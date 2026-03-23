@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
@@ -34,6 +35,7 @@ public class BookingsFragment extends Fragment {
     private BookingAdapter bookingAdapter;
     private TabLayout tabLayout;
     private TextView emptyStateText;
+    private ProgressBar progressBar;
     private List<BookingEntity> allBookings = new ArrayList<>();
     private int currentTab = 0;
     
@@ -52,6 +54,7 @@ public class BookingsFragment extends Fragment {
         tabLayout = view.findViewById(R.id.bookings_tab_layout);
         RecyclerView recyclerView = view.findViewById(R.id.bookings_recycler);
         emptyStateText = view.findViewById(R.id.empty_state_text);
+        progressBar = view.findViewById(R.id.progress_bar_bookings);
         
         tabLayout.addTab(tabLayout.newTab().setText(R.string.tab_upcoming));
         tabLayout.addTab(tabLayout.newTab().setText(R.string.tab_past));
@@ -87,8 +90,11 @@ public class BookingsFragment extends Fragment {
         SessionManager sessionManager = new SessionManager(requireContext());
         long userId = sessionManager.getUserId();
         
+        progressBar.setVisibility(View.VISIBLE);
+        
         if (userId > 0) {
             bookingViewModel.getBookingsByUserId(userId).observe(getViewLifecycleOwner(), bookings -> {
+                progressBar.setVisibility(View.GONE);
                 if (bookings != null) {
                     allBookings = bookings;
                     filterBookings(allBookings);

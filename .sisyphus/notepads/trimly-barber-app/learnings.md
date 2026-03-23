@@ -1039,3 +1039,97 @@ viewModel.getLiveData().observe(owner, data -> {
 ```
 Only difference: when ProgressBar becomes VISIBLE (onViewCreated vs action trigger)
 
+
+## Phase 12 Task T12.1-C: Loading Indicator for BookingsFragment
+
+**Objective**: Add ProgressBar to BookingsFragment to show loading state during initial booking data fetch.
+
+**Context**:
+- BookingsFragment displays user bookings with TabLayout filtering (Upcoming/Past tabs)
+- Data source: BookingViewModel.getBookingsByUserId() returns raw LiveData (no Resource wrapper)
+- Secondary observer: getBookingResult() for cancel operation (has Resource wrapper - NOT for data fetch)
+- No loading indicator existed - users saw blank screen while fetching bookings from database
+- Manual visibility management required for data fetch observer
+
+**Implementation Pattern**:
+
+1. **Layout Structure (fragment_bookings.xml)**:
+   - FrameLayout already exists (lines 16-18) containing RecyclerView + empty state TextView
+   - Added ProgressBar as third child (lines 37-42) with layout_gravity="center"
+   - Visibility default: gone (invisible until data fetch starts)
+   - ProgressBar overlays both RecyclerView and empty state, positioned above TabLayout
+
+2. **Java Implementation (BookingsFragment.java)**:
+   - Added ProgressBar field declaration + findViewById initialization (lines 7, 38, 57)
+   - Show: progressBar.setVisibility(View.VISIBLE) after SessionManager userId retrieval (line 93)
+     - Placement: AFTER userId = sessionManager.getUserId(), BEFORE if (userId > 0) check
+     - Ensures ProgressBar shows for all cases (even if userId invalid, though data fetch only happens if userId > 0)
+   - Hide: progressBar.setVisibility(View.GONE) in getBookingsByUserId() observer (line 97 - first statement)
+   - NOT hidden in getBookingResult() observer (line 105-118) - that's for cancel operation, has Resource wrapper
+
+**Key Insights**:
+
+**Auto-Triggered Pattern (like HomeFragment)**:
+- ProgressBar shows in onViewCreated() → data fetch starts AUTOMATICALLY
+- NOT user-triggered (contrast with SearchFragment which shows on search action)
+- Show placement: after SessionManager userId retrieval, before if userId > 0 check
+- Hide placement: first statement in data fetch observer
+
+**Multiple Observers - Selective Hide Logic**:
+- BookingsFragment has 3 observers (grep confirmed):
+  1. getBookingsByUserId() (line 96-103): Data fetch → NEEDS hide logic (line 97)
+  2. getBookingResult() (line 105-118): Cancel operation result with Resource wrapper → NO hide logic (Resource.LOADING handled by cancel button logic)
+  3. getReviewByBookingId() (line 127): Review existence check in loop → NO hide logic (secondary data, hidden from initial loading state)
+- Key: ONLY hide ProgressBar in primary data fetch observer (getBookingsByUserId)
+- Cancel operation (getBookingResult) already has Resource.LOADING to handle loading state for cancel button
+
+**TabLayout Context**:
+- ProgressBar shows during data fetch, BEFORE TabLayout filtering applies
+- filterBookings() called AFTER data arrives (line 100)
+- ProgressBar overlay doesn't interfere with TabLayout (TabLayout above, ProgressBar in FrameLayout below)
+- User sees: ProgressBar → data loads → ProgressBar hides → filterBookings() applies → UI updates with current tab
+
+**SessionManager Integration**:
+- userId retrieved before ProgressBar show (line 91)
+- ProgressBar shows BEFORE if (userId > 0) check (line 93-95)
+- This allows UI feedback even if userId invalid (though actual data fetch only happens if userId > 0)
+- Pattern: show loading state as soon as fragment loads, regardless of session validity
+
+**ReviewExistence Loop Pattern**:
+- loadReviewExistence() called AFTER data arrives (line 101)
+- Creates new observer for each booking review (line 127)
+- These nested observers do NOT need hide logic (ProgressBar already hidden by primary observer)
+- Secondary data loads silently while primary data displays
+
+**Files Modified**: 2
+- fragment_bookings.xml: Added ProgressBar as third child in FrameLayout (id="progress_bar_bookings")
+- BookingsFragment.java: Added progressBar field, initialization, show in onViewCreated, hide in ONLY getBookingsByUserId observer
+
+**Pattern Evolution Across Phase 12**:
+- **HomeFragment (T12.1-A)**: Auto-triggered, 3 observers, hide in all 3 (any data arrival hides ProgressBar)
+- **SearchFragment (T12.1-B)**: User-triggered, 1 observer, hide in 1 (search results arrival hides ProgressBar)
+- **BookingsFragment (T12.1-C)**: Auto-triggered, 3 observers, hide in ONLY 1 (primary data fetch hides ProgressBar, secondary operations don't)
+
+**Key Difference in Multi-Observer Pattern**:
+- HomeFragment: All 3 observers are independent data sources (featured + favorites + bookings) → hide in all 3
+- BookingsFragment: Only 1 observer is primary data fetch (getBookingsByUserId), others are secondary (cancel result, review existence) → hide in ONLY 1
+- Decision: Hide ProgressBar when PRIMARY data arrives, not when secondary operations complete
+
+**For Future Fragments with Multiple Observers**:
+- Identify which observer fetches PRIMARY data (initial screen load)
+- Hide ProgressBar in PRIMARY observer only
+- Secondary observers (cancel, delete, review, etc.) don't need hide logic (already handled by their own UI feedback)
+- Works for: bookings + reviews, favorites + details, search + filters, orders + items
+
+**Shared Pattern Across HomeFragment + BookingsFragment**:
+Both auto-triggered fragments show ProgressBar before data fetch:
+```java
+progressBar.setVisibility(View.VISIBLE);  // In onViewCreated, before data fetch
+
+viewModel.getData().observe(owner, data -> {
+    progressBar.setVisibility(View.GONE);  // Hide when primary data arrives
+    // ... rest of observer logic
+});
+```
+Only difference: HomeFragment hides in all 3 observers, BookingsFragment hides in only 1 primary observer.
+
