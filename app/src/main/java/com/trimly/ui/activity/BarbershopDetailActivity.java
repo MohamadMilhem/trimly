@@ -23,7 +23,7 @@ import java.util.Locale;
 import androidx.lifecycle.ViewModelProvider;
 import com.trimly.data.local.entity.ReviewEntity;
 import com.trimly.ui.adapter.ReviewAdapter;
-import com.trimly.ui.viewmodel.ReviewViewModel;
+import com.trimly.viewmodel.ReviewViewModel;
 import com.trimly.viewmodel.FavoriteViewModel;
 import android.view.View;
 import java.util.List;

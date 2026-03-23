@@ -2,6 +2,7 @@ package com.trimly.ui.activity;
 
 import android.os.Bundle;
 import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -255,26 +256,29 @@ public class AddEditServiceActivity extends AppCompatActivity {
     }
     
     private void setupBackPressHandler() {
-        getOnBackPressedDispatcher().addCallback(this, () -> {
-            // Store initial values after UI is populated (for edit mode)
-            if (initialName.isEmpty()) {
-                initialName = nameEditText.getText().toString().trim();
-                initialDescription = descriptionEditText.getText().toString().trim();
-                initialPrice = priceEditText.getText().toString().trim();
-                initialDuration = durationEditText.getText().toString().trim();
-            }
-            
-            // If user has made changes, confirm before discarding
-            if (hasUnsavedChanges()) {
-                new AlertDialog.Builder(AddEditServiceActivity.this)
-                    .setTitle(R.string.discard_changes)
-                    .setMessage(R.string.confirm_discard_changes)
-                    .setPositiveButton(R.string.discard, (dialog, which) -> finish())
-                    .setNegativeButton(R.string.cancel, null)
-                    .show();
-            } else {
-                // No changes, allow back without confirmation
-                finish();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                // Store initial values after UI is populated (for edit mode)
+                if (initialName.isEmpty()) {
+                    initialName = nameEditText.getText().toString().trim();
+                    initialDescription = descriptionEditText.getText().toString().trim();
+                    initialPrice = priceEditText.getText().toString().trim();
+                    initialDuration = durationEditText.getText().toString().trim();
+                }
+                
+                // If user has made changes, confirm before discarding
+                if (hasUnsavedChanges()) {
+                    new AlertDialog.Builder(AddEditServiceActivity.this)
+                        .setTitle(R.string.discard_changes)
+                        .setMessage(R.string.confirm_discard_changes)
+                        .setPositiveButton(R.string.discard, (dialog, which) -> finish())
+                        .setNegativeButton(R.string.cancel, null)
+                        .show();
+                } else {
+                    // No changes, allow back without confirmation
+                    finish();
+                }
             }
         });
     }

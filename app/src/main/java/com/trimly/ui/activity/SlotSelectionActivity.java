@@ -10,6 +10,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -200,18 +201,21 @@ public class SlotSelectionActivity extends AppCompatActivity {
     }
 
     private void setupBackPressHandler() {
-        getOnBackPressedDispatcher().addCallback(this, () -> {
-            // If user has selected a slot, confirm before canceling booking
-            if (selectedSlot != null) {
-                new AlertDialog.Builder(this)
-                    .setTitle(R.string.discard_booking)
-                    .setMessage(R.string.confirm_discard_booking)
-                    .setPositiveButton(R.string.discard, (dialog, which) -> finish())
-                    .setNegativeButton(R.string.cancel, null)
-                    .show();
-            } else {
-                // No slot selected yet, allow back without confirmation
-                finish();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                // If user has selected a slot, confirm before canceling booking
+                if (selectedSlot != null) {
+                    new AlertDialog.Builder(SlotSelectionActivity.this)
+                        .setTitle(R.string.discard_booking)
+                        .setMessage(R.string.confirm_discard_booking)
+                        .setPositiveButton(R.string.discard, (dialog, which) -> finish())
+                        .setNegativeButton(R.string.cancel, null)
+                        .show();
+                } else {
+                    // No slot selected yet, allow back without confirmation
+                    finish();
+                }
             }
         });
     }
