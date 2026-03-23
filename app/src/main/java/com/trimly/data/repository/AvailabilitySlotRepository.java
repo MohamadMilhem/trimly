@@ -60,6 +60,20 @@ public class AvailabilitySlotRepository {
     }
     
     /**
+     * Returns all slots for a given barbershop as LiveData.
+     * 
+     * <p>Query executes asynchronously on Room's background thread pool. Returns all
+     * slots for the specified barbershop regardless of booking status.
+     * LiveData automatically notifies observers of changes to the data.</p>
+     * 
+     * @param barbershopId The barbershop ID to retrieve slots for
+     * @return LiveData of all slots belonging to the specified barbershop
+     */
+    public LiveData<List<AvailabilitySlotEntity>> getByBarbershopId(long barbershopId) {
+        return availabilitySlotDao.getByBarbershopId(barbershopId);
+    }
+    
+    /**
      * Returns available slots for a given barbershop as LiveData.
      * 
      * <p>Query executes asynchronously on Room's background thread pool. Returns all
