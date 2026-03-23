@@ -119,4 +119,9 @@
     <string name="review_submit_failed">فشل إرسال التقييم</string>
     <string name="error_select_rating">يرجى تحديد تقييم</string>
 
+    <string name="reviews_section_title">التقييمات</string>
+    <string name="average_rating_format">%.1f ★ (%d تقييم)</string>
+    <string name="no_reviews_yet">لا توجد تقييمات بعد</string>
+    <string name="review_date_format">MMM dd, yyyy</string>
+
 </resources>

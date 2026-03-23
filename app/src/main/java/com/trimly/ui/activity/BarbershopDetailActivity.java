@@ -18,21 +18,33 @@ import com.trimly.ui.adapter.ServiceAdapter;
 
 import java.util.Locale;
 
+import androidx.lifecycle.ViewModelProvider;
+import com.trimly.data.model.ReviewEntity;
+import com.trimly.ui.adapter.ReviewAdapter;
+import com.trimly.ui.viewmodel.ReviewViewModel;
+import android.view.View;
+import java.util.List;
+
 public class BarbershopDetailActivity extends AppCompatActivity {
 
     public static final String EXTRA_BARBERSHOP_ID = "barbershop_id";
 
     private BarbershopRepository barbershopRepository;
     private ServiceRepository serviceRepository;
+    private ReviewViewModel reviewViewModel;
     private ServiceAdapter serviceAdapter;
+    private ReviewAdapter reviewAdapter;
 
     private TextView nameText;
     private TextView descriptionText;
     private TextView ratingText;
     private TextView locationText;
     private TextView phoneText;
+    private TextView averageRatingText;
+    private TextView noReviewsText;
     private Button bookNowButton;
     private RecyclerView recyclerView;
+    private RecyclerView reviewsRecyclerView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,9 +65,11 @@ public class BarbershopDetailActivity extends AppCompatActivity {
 
         initViews(barbershopId);
         setupRecyclerView();
+        setupReviewsRecyclerView();
 
         barbershopRepository = new BarbershopRepository(getApplication());
         serviceRepository = new ServiceRepository(getApplication());
+        reviewViewModel = new ViewModelProvider(this).get(ReviewViewModel.class);
 
         loadData(barbershopId);
     }
@@ -66,8 +80,11 @@ public class BarbershopDetailActivity extends AppCompatActivity {
         ratingText = findViewById(R.id.text_rating);
         locationText = findViewById(R.id.text_location);
         phoneText = findViewById(R.id.text_phone);
+        averageRatingText = findViewById(R.id.text_average_rating);
+        noReviewsText = findViewById(R.id.text_no_reviews);
         bookNowButton = findViewById(R.id.button_book_now);
         recyclerView = findViewById(R.id.recycler_view_services);
+        reviewsRecyclerView = findViewById(R.id.recycler_view_reviews);
 
         bookNowButton.setOnClickListener(v -> {
             com.trimly.ui.dialog.ServiceSelectionDialog dialog = 
@@ -100,6 +117,12 @@ public class BarbershopDetailActivity extends AppCompatActivity {
         recyclerView.setAdapter(serviceAdapter);
     }
 
+    private void setupReviewsRecyclerView() {
+        reviewAdapter = new ReviewAdapter();
+        reviewsRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        reviewsRecyclerView.setAdapter(reviewAdapter);
+    }
+
     private void loadData(long barbershopId) {
         barbershopRepository.getBarbershopById(barbershopId).observe(this, barbershop -> {
             if (barbershop != null) {
@@ -119,6 +142,29 @@ public class BarbershopDetailActivity extends AppCompatActivity {
             serviceAdapter.submitList(services);
             bookNowButton.setEnabled(services != null && !services.isEmpty());
         });
+
+        reviewViewModel.getReviews(barbershopId).observe(this, reviews -> {
+            if (reviews == null || reviews.isEmpty()) {
+                noReviewsText.setVisibility(View.VISIBLE);
+                reviewsRecyclerView.setVisibility(View.GONE);
+                averageRatingText.setVisibility(View.GONE);
+            } else {
+                noReviewsText.setVisibility(View.GONE);
+                reviewsRecyclerView.setVisibility(View.VISIBLE);
+                averageRatingText.setVisibility(View.VISIBLE);
+                reviewAdapter.setReviews(reviews);
+                averageRatingText.setText(calculateAverageRating(reviews));
+            }
+        });
+    }
+
+    private String calculateAverageRating(List<ReviewEntity> reviews) {
+        float sum = 0;
+        for (ReviewEntity review : reviews) {
+            sum += review.getRating();
+        }
+        float average = sum / reviews.size();
+        return String.format(Locale.getDefault(), getString(R.string.average_rating_format), average, reviews.size());
     }
 
     @Override
