@@ -129,5 +129,8 @@
     <string name="discard_changes">Discard Changes?</string>
     <string name="confirm_discard_changes">Are you sure you want to discard your changes?</string>
     <string name="discard">Discard</string>
+    <string name="favorite">Favorite</string>
+    <string name="favorite_barbershops">Favorite Barbershops</string>
+    <string name="no_favorite_barbershops">You haven\'t added any favorite barbershops yet</string>
 
 </resources>

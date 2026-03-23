@@ -129,5 +129,8 @@
     <string name="discard_changes">هل تريد رفض التغييرات؟</string>
     <string name="confirm_discard_changes">هل أنت متأكد من رغبتك في رفض التغييرات؟</string>
     <string name="discard">إلغاء</string>
+    <string name="favorite">المفضلة</string>
+    <string name="favorite_barbershops">الصالونات المفضلة</string>
+    <string name="no_favorite_barbershops">لم تقم بإضافة أي صالونات مفضلة بعد</string>
 
 </resources>
