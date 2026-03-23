@@ -108,4 +108,6 @@
     <string name="slot_added_success">تمت إضافة الفترة بنجاح</string>
     <string name="error_adding_slot">خطأ في إضافة الفترة</string>
 
+    <string name="leave_review">اترك تقييماً</string>
+
  </resources>

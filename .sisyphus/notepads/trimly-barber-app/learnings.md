@@ -363,3 +363,27 @@ Followed existing architecture exactly:
 - If LiveData emits null (no review) and booking status is COMPLETED → show "Leave Review" button
 - If LiveData emits ReviewEntity (review exists) → hide button
 - Unique constraint on database guarantees each booking has at most one review per user
+
+## [2026-03-23] Task: T10.2-Part2 - Add "Leave Review" Button UI
+
+**What worked**:
+- Followed cancel button pattern exactly (OnClickListener interface, visibility logic)
+- Used Map<Long, Boolean> to track review existence by bookingId
+- LiveData observation in Fragment, map passed to Adapter
+- Material3 OutlinedButton style matching cancel button
+- layout_weight="1" for horizontal button distribution
+
+**Implementation details**:
+- BookingAdapter.java: Added OnReviewClickListener, reviewExistenceMap, leaveReviewButton field
+- item_booking.xml: Added leave_review_button inside horizontal LinearLayout
+- BookingsFragment.java: Added ReviewViewModel, loadReviewExistence() method, button callback
+- String resources: "Leave Review" (EN), "اترك تقييماً" (AR)
+
+**Visibility logic**:
+- Button shows: status == "COMPLETED" AND reviewExistenceMap.get(bookingId) == null or false
+- Button hidden: status != "COMPLETED" OR reviewExistenceMap.get(bookingId) == true
+
+**For T10.3**:
+- Replace Toast with ReviewDialogFragment launch code
+- Pass bookingId, barbershopId, serviceId to dialog
+- Dialog will use ReviewViewModel.submitReview()

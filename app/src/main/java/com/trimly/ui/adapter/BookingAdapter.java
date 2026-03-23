@@ -21,11 +21,26 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
         void onCancelClick(long bookingId);
     }
     
+    public interface OnReviewClickListener {
+        void onReviewClick(long bookingId);
+    }
+    
     private final OnCancelClickListener cancelListener;
+    private OnReviewClickListener reviewListener;
+    private java.util.Map<Long, Boolean> reviewExistenceMap = new java.util.HashMap<>();
     
     public BookingAdapter(OnCancelClickListener cancelListener) {
         super(DIFF_CALLBACK);
         this.cancelListener = cancelListener;
+    }
+    
+    public void setOnReviewClickListener(OnReviewClickListener listener) {
+        this.reviewListener = listener;
+    }
+    
+    public void setReviewExistence(java.util.Map<Long, Boolean> reviewExistence) {
+        this.reviewExistenceMap = reviewExistence;
+        notifyDataSetChanged();
     }
     
     private static final DiffUtil.ItemCallback<BookingEntity> DIFF_CALLBACK = 
@@ -70,6 +85,7 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
         private final TextView dateTimeTextView;
         private final TextView statusTextView;
         private final MaterialButton cancelButton;
+        private final MaterialButton leaveReviewButton;
         
         ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -78,6 +94,7 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
             dateTimeTextView = itemView.findViewById(R.id.booking_datetime);
             statusTextView = itemView.findViewById(R.id.booking_status);
             cancelButton = itemView.findViewById(R.id.cancel_button);
+            leaveReviewButton = itemView.findViewById(R.id.leave_review_button);
         }
         
         void bind(BookingEntity booking) {
@@ -118,6 +135,22 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
                 });
             } else {
                 cancelButton.setVisibility(View.GONE);
+            }
+            
+            if ("COMPLETED".equals(status)) {
+                boolean hasReview = reviewExistenceMap.getOrDefault(booking.getId(), false);
+                if (!hasReview) {
+                    leaveReviewButton.setVisibility(View.VISIBLE);
+                    leaveReviewButton.setOnClickListener(v -> {
+                        if (reviewListener != null) {
+                            reviewListener.onReviewClick(booking.getId());
+                        }
+                    });
+                } else {
+                    leaveReviewButton.setVisibility(View.GONE);
+                }
+            } else {
+                leaveReviewButton.setVisibility(View.GONE);
             }
         }
     }

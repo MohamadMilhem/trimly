@@ -20,13 +20,17 @@ import com.trimly.ui.adapter.BookingAdapter;
 import com.trimly.util.SessionManager;
 import com.trimly.viewmodel.BookingViewModel;
 import com.trimly.viewmodel.BookingViewModelFactory;
+import com.trimly.viewmodel.ReviewViewModel;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class BookingsFragment extends Fragment {
     
     private BookingViewModel bookingViewModel;
+    private ReviewViewModel reviewViewModel;
     private BookingAdapter bookingAdapter;
     private TabLayout tabLayout;
     private TextView emptyStateText;
@@ -69,11 +73,15 @@ public class BookingsFragment extends Fragment {
         bookingAdapter = new BookingAdapter(bookingId -> {
             bookingViewModel.cancelBooking(bookingId);
         });
+        bookingAdapter.setOnReviewClickListener(bookingId -> {
+            Toast.makeText(requireContext(), "Review dialog will open here (T10.3)", Toast.LENGTH_SHORT).show();
+        });
         recyclerView.setAdapter(bookingAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         
         BookingViewModelFactory factory = new BookingViewModelFactory(requireActivity().getApplication());
         bookingViewModel = new ViewModelProvider(this, factory).get(BookingViewModel.class);
+        reviewViewModel = new ViewModelProvider(this).get(ReviewViewModel.class);
         
         SessionManager sessionManager = new SessionManager(requireContext());
         long userId = sessionManager.getUserId();
@@ -83,6 +91,7 @@ public class BookingsFragment extends Fragment {
                 if (bookings != null) {
                     allBookings = bookings;
                     filterBookings(allBookings);
+                    loadReviewExistence(bookings);
                 }
             });
             
@@ -103,6 +112,19 @@ public class BookingsFragment extends Fragment {
         }
     }
     
+    private void loadReviewExistence(List<BookingEntity> bookings) {
+        Map<Long, Boolean> reviewMap = new HashMap<>();
+        
+        for (BookingEntity booking : bookings) {
+            if ("COMPLETED".equals(booking.getStatus())) {
+                reviewViewModel.getReviewByBookingId(booking.getId()).observe(getViewLifecycleOwner(), review -> {
+                    reviewMap.put(booking.getId(), review != null);
+                    bookingAdapter.setReviewExistence(reviewMap);
+                });
+            }
+        }
+    }
+
     private void filterBookings(List<BookingEntity> bookings) {
         List<BookingEntity> filtered = new ArrayList<>();
         for (BookingEntity booking : bookings) {

@@ -708,7 +708,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Button visible for owners only
   - **Evidence**: Login as owner → button shows; login as customer → button hidden
 
-- [ ] **T9.6**: Commit Phase 9 changes
+- [x] **T9.6**: Commit Phase 9 changes
   - `git add .`
   - `git commit -m "Phase 9: Barbershop management for BARBER_OWNER role"`
   - **Evidence**: `git log --oneline` shows commit
@@ -717,7 +717,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
 
 ### Phase 10: Reviews & Ratings
 
-- [ ] **T10.1**: Create `ReviewViewModel`
+- [x] **T10.1**: Create `ReviewViewModel`
   - Expose `LiveData<List<Review>> reviews`
   - Method: `submitReview(Review)`
   - Method: `deleteReview(reviewId)`

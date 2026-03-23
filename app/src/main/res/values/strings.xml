@@ -107,5 +107,7 @@
     <string name="error_invalid_time_range">End time must be after start time</string>
     <string name="slot_added_success">Slot added successfully</string>
     <string name="error_adding_slot">Error adding slot</string>
+    
+    <string name="leave_review">Leave Review</string>
 
  </resources>

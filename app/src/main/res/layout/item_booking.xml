@@ -51,15 +51,32 @@
             android:textAppearance="?attr/textAppearanceBodySmall"
             android:textColor="@android:color/white" />
         
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/cancel_button"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/cancel_booking"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            app:icon="@android:drawable/ic_menu_close_clear_cancel"
-            app:iconGravity="textStart" />
+            android:orientation="horizontal">
+            
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/cancel_button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/cancel_booking"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                app:icon="@android:drawable/ic_menu_close_clear_cancel"
+                app:iconGravity="textStart" />
+                
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/leave_review_button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:text="@string/leave_review"
+                android:visibility="gone"
+                style="@style/Widget.Material3.Button.OutlinedButton" />
+        </LinearLayout>
         
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
