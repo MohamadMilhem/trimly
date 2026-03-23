@@ -1523,3 +1523,170 @@ Error handling is COMPLETE and APPROPRIATE for local-database-only operations:
 **Verification Status**: ✅ COMPLETE (verification confirms sufficient error handling exists)
 **Implementation Status**: ✅ ALREADY COMPLETE (ViewModels + UserRepository + Room)
 **Total Error-Handled Operations**: 9 write operations + all read operations (Room internal handling)
+
+## [2026-03-23] Task: T12.4 - ProfileFragment Input Validation with TextInputLayout.setError()
+
+**Objective**: Replace Toast validation errors with TextInputLayout.setError() for inline error display in ProfileFragment.
+
+**Implementation Pattern**:
+
+1. **Imports**: Added `import com.google.android.material.textfield.TextInputLayout;` (line 17)
+
+2. **Field Declarations** (lines 32-33):
+   - Added `private TextInputLayout displayNameLayout;`
+   - Added `private TextInputLayout phoneLayout;`
+   - TextInputEditText fields already existed, added layout wrappers
+
+3. **findViewById() in onViewCreated()** (lines 53-54):
+   - `displayNameLayout = view.findViewById(R.id.display_name_layout);`
+   - `phoneLayout = view.findViewById(R.id.phone_layout);`
+   - Layout IDs from fragment_profile.xml: `@+id/display_name_layout` (line 49), `@+id/phone_layout` (line 66)
+
+4. **Validation Error Handling in handleSaveProfile()** (lines 108-120):
+   - Clear errors BEFORE validation (lines 109-110):
+     - `displayNameLayout.setError(null);`
+     - `phoneLayout.setError(null);`
+   - AFTER validation checks, use setError() instead of Toast:
+     - Line 114: `displayNameLayout.setError(getString(R.string.error_display_name_required));`
+     - Line 120: `phoneLayout.setError(getString(R.string.error_invalid_phone));`
+   - Server error Toast preserved (line 146) - only validation Toasts replaced
+
+**Key Learnings**:
+
+- **Pattern Origin**: Followed RegisterFragment.java (lines 69-90) which uses exact same setError() pattern
+- **XML Structure Already Existed**: TextInputLayouts were in fragment_profile.xml but not referenced in Java code
+- **String Resources Already Existed**: R.string.error_display_name_required and R.string.error_invalid_phone defined in values/strings.xml
+- **TextInputLayout Auto-Styling**: Material3 OutlinedBox style automatically shows red border when error set
+- **Error Clearing**: Must clear errors before validation to prevent stale errors from previous validation attempts
+- **User Feedback**: Error messages now visible inline (not in Toast popup) - more discoverable and persistent
+
+**Material3 TextInputLayout Behavior**:
+
+- setError(null) → border color returns to normal, error text disappears
+- setError(message) → border color becomes error color (red), message appears below field
+- Automatic styling via `style="@style/Widget.Material3.TextInputLayout.OutlinedBox"` in XML
+- No manual color manipulation needed - Material3 handles appearance
+
+**Definition of Done Verification**:
+
+- ✅ File modified: ProfileFragment.java (177 lines, +9 lines from original 168)
+- ✅ Validation errors now shown inline via TextInputLayout.setError()
+- ✅ Invalid fields automatically highlighted in red (Material3 styling)
+- ✅ Errors persist until user edits field (more discoverable than Toast)
+- ✅ Pattern matches RegisterFragment for consistency across app
+
+**Files Modified**: 1
+- app/src/main/java/com/trimly/ui/fragment/ProfileFragment.java (177 lines total)
+
+**No Changes Required**: 
+- fragment_profile.xml (TextInputLayouts already existed)
+- String resources (error strings already existed)
+- Validation logic (only Toast replaced, not validation itself)
+
+**For Future Tasks (T12.5-T12.6)**:
+- AddEditBarbershopActivity.java: Will follow same pattern (5 TextInputLayouts exist in activity_add_edit_barbershop.xml)
+- AddEditServiceActivity.java: Will follow same pattern (3 TextInputLayouts exist in activity_add_edit_service.xml)
+- Pattern is now established: always prefer TextInputLayout.setError() over Toast for field-specific validation
+
+**Architecture Insight**:
+- TextInputLayout provides Material Design validation UX
+- Error inline with field improves discoverability vs Toast (disappears after 2s)
+- Consistent with Material3 design system used throughout app
+- Accessibility improved: screen readers can associate error with field
+
+
+## [2026-03-23] Task: T12.4 - AddEditBarbershopActivity Input Validation with TextInputLayout.setError()
+
+**Objective**: Replace 4 Toast validation errors with TextInputLayout.setError() for inline error display in AddEditBarbershopActivity, following ProfileFragment pattern.
+
+**Implementation Pattern** (identical to ProfileFragment.java):
+
+1. **Imports** (line 9):
+   - Added `import com.google.android.material.textfield.TextInputLayout;`
+
+2. **Field Declarations** (lines 51-55):
+   - Added 5 TextInputLayout fields:
+     - `private TextInputLayout nameInputLayout;` (line 51)
+     - `private TextInputLayout descriptionInputLayout;` (line 52)
+     - `private TextInputLayout locationInputLayout;` (line 53)
+     - `private TextInputLayout latitudeInputLayout;` (line 54)
+     - `private TextInputLayout longitudeInputLayout;` (line 55)
+   - TextInputEditText fields already existed (lines 46-50), added layout wrappers alongside them
+
+3. **findViewById() in onCreate()** (lines 94-98):
+   - `nameInputLayout = findViewById(R.id.nameInputLayout);` (line 94)
+   - `descriptionInputLayout = findViewById(R.id.descriptionInputLayout);` (line 95)
+   - `locationInputLayout = findViewById(R.id.locationInputLayout);` (line 96)
+   - `latitudeInputLayout = findViewById(R.id.latitudeInputLayout);` (line 97)
+   - `longitudeInputLayout = findViewById(R.id.longitudeInputLayout);` (line 98)
+   - Layout IDs from activity_add_edit_barbershop.xml: @+id/nameInputLayout, @+id/descriptionInputLayout, @+id/locationInputLayout, @+id/latitudeInputLayout, @+id/longitudeInputLayout
+
+4. **Clear Errors Before Validation** (lines 159-163):
+   - Added error clearing block at start of handleSave() method:
+     - `nameInputLayout.setError(null);` (line 159)
+     - `descriptionInputLayout.setError(null);` (line 160)
+     - `locationInputLayout.setError(null);` (line 161)
+     - `latitudeInputLayout.setError(null);` (line 162)
+     - `longitudeInputLayout.setError(null);` (line 163)
+   - Prevents stale errors from previous validation attempts
+
+5. **Validation with setError()** (lines 167-194):
+   - **Name validation** (line 167): `nameInputLayout.setError(getString(R.string.error_name_required));` (REPLACED Toast.makeText)
+   - **Location validation** (line 172): `locationInputLayout.setError(getString(R.string.error_location_required));` (REPLACED Toast.makeText)
+   - **Latitude validation** (line 184): `latitudeInputLayout.setError(getString(R.string.error_invalid_latitude));` (REPLACED Toast.makeText)
+   - **Longitude validation** (line 193): `longitudeInputLayout.setError(getString(R.string.error_invalid_longitude));` (REPLACED Toast.makeText)
+
+**Key Learnings**:
+
+- **Pattern Consistency**: Followed exact same pattern as ProfileFragment.java (completed earlier in session)
+- **XML Structure Preexisted**: TextInputLayouts already in activity_add_edit_barbershop.xml, just needed Java references
+- **String Resources Preexisted**: All error strings already defined in values/strings.xml
+- **Material3 Auto-Styling**: OutlinedBox style automatically shows red border when setError(message) called
+- **5 Fields vs 4 Validation Errors**: Description field has NO validation (optional) but still added to TextInputLayout references for consistency
+- **All 4 Toast Calls Replaced**: grep shows zero Toast.makeText() for validation (Toast import still needed for Toast class definition)
+
+**Validation Flow**:
+1. Extract and trim all 5 inputs (name, description, location, latitude string, longitude string)
+2. Clear ALL 5 error states (lines 159-163)
+3. Check name required → setError if empty
+4. Check location required → setError if empty
+5. Parse latitude (optional) → setError if invalid format
+6. Parse longitude (optional) → setError if invalid format
+7. If all valid, call saveBarbershop() to insert/update repository
+
+**Material3 TextInputLayout Behavior**:
+- setError(null) → border color returns to normal, error text disappears
+- setError(message) → border color becomes error color (red), message appears below field
+- Automatic styling via `style="@style/Widget.Material3.TextInputLayout.OutlinedBox"` in XML
+
+**Files Modified**: 1
+- app/src/main/java/com/trimly/ui/activity/AddEditBarbershopActivity.java (233 → 251 lines, +18 lines)
+
+**No Changes Required**:
+- activity_add_edit_barbershop.xml (TextInputLayouts already existed)
+- String resources (error strings already existed)
+- Validation logic (only Toast → setError conversion)
+- saveBarbershop() method (lines 212-250 unchanged)
+- setResult(RESULT_OK) + finish() (lines 248-249 unchanged)
+
+**Definition of Done Verification**:
+- ✅ Import added: TextInputLayout (line 9)
+- ✅ 5 field declarations added (lines 51-55)
+- ✅ 5 findViewById() calls added (lines 94-98)
+- ✅ 5 setError(null) calls added before validation (lines 159-163)
+- ✅ 4 Toast validation errors replaced with setError() (lines 167, 172, 184, 193)
+- ✅ No Toast.makeText() calls remain for validation
+- ✅ File compiles without errors (251 lines)
+
+**For Future Tasks (T12.5 - AddEditServiceActivity)**:
+- Will follow identical pattern: 3 TextInputLayouts (name, description, price) exist in activity_add_edit_service.xml
+- Price and duration validation errors will be converted to setError()
+- Same 5-step process: import, field declarations, findViewById, clear errors, replace Toast
+
+**Architecture Insight**:
+- TextInputLayout provides Material Design inline validation UX
+- Errors inline with field more discoverable than Toast (doesn't disappear after 2s)
+- Consistent with Material3 design system and ProfileFragment pattern
+- Accessibility improved: screen readers can associate error with field
+- Pattern now proven across 2 files (ProfileFragment + AddEditBarbershopActivity)
+

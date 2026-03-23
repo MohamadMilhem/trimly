@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.trimly.R;
 import com.trimly.data.local.entity.BarbershopEntity;
 import com.trimly.data.repository.BarbershopRepository;
@@ -47,6 +48,11 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
     private TextInputEditText locationEditText;
     private TextInputEditText latitudeEditText;
     private TextInputEditText longitudeEditText;
+    private TextInputLayout nameInputLayout;
+    private TextInputLayout descriptionInputLayout;
+    private TextInputLayout locationInputLayout;
+    private TextInputLayout latitudeInputLayout;
+    private TextInputLayout longitudeInputLayout;
     private MaterialButton saveButton;
     
     private BarbershopRepository repository;
@@ -85,6 +91,11 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
         locationEditText = findViewById(R.id.locationEditText);
         latitudeEditText = findViewById(R.id.latitudeEditText);
         longitudeEditText = findViewById(R.id.longitudeEditText);
+        nameInputLayout = findViewById(R.id.nameInputLayout);
+        descriptionInputLayout = findViewById(R.id.descriptionInputLayout);
+        locationInputLayout = findViewById(R.id.locationInputLayout);
+        latitudeInputLayout = findViewById(R.id.latitudeInputLayout);
+        longitudeInputLayout = findViewById(R.id.longitudeInputLayout);
         saveButton = findViewById(R.id.saveButton);
         
         // Load barbershop if editing
@@ -144,14 +155,21 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
         String latStr = latitudeEditText.getText().toString().trim();
         String lngStr = longitudeEditText.getText().toString().trim();
         
+        // Clear previous errors
+        nameInputLayout.setError(null);
+        descriptionInputLayout.setError(null);
+        locationInputLayout.setError(null);
+        latitudeInputLayout.setError(null);
+        longitudeInputLayout.setError(null);
+        
         // Validate required fields
         if (name.isEmpty()) {
-            Toast.makeText(this, R.string.error_name_required, Toast.LENGTH_SHORT).show();
+            nameInputLayout.setError(getString(R.string.error_name_required));
             return;
         }
         
         if (location.isEmpty()) {
-            Toast.makeText(this, R.string.error_location_required, Toast.LENGTH_SHORT).show();
+            locationInputLayout.setError(getString(R.string.error_location_required));
             return;
         }
         
@@ -163,7 +181,7 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
             try {
                 latitude = Double.parseDouble(latStr);
             } catch (NumberFormatException e) {
-                Toast.makeText(this, R.string.error_invalid_latitude, Toast.LENGTH_SHORT).show();
+                latitudeInputLayout.setError(getString(R.string.error_invalid_latitude));
                 return;
             }
         }
@@ -172,7 +190,7 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
             try {
                 longitude = Double.parseDouble(lngStr);
             } catch (NumberFormatException e) {
-                Toast.makeText(this, R.string.error_invalid_longitude, Toast.LENGTH_SHORT).show();
+                longitudeInputLayout.setError(getString(R.string.error_invalid_longitude));
                 return;
             }
         }
