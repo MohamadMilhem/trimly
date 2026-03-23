@@ -730,7 +730,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Button shows for eligible bookings
   - **Evidence**: Complete a booking → button appears
 
-- [ ] **T10.3**: Create `ReviewDialogFragment`
+- [x] **T10.3**: Create `ReviewDialogFragment`
   - RatingBar (1-5 stars)
   - TextInputLayout for comment
   - "Submit" button
@@ -738,20 +738,20 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Dialog compiles, submission works
   - **Evidence**: Submit review → appears in barbershop detail
 
-- [ ] **T10.4**: Display reviews in BarbershopDetailActivity
+- [x] **T10.4**: Display reviews in BarbershopDetailActivity
   - RecyclerView for reviews
   - Layout: `item_review.xml` (rating stars, comment, user name, date)
   - Show average rating at top
   - **Definition of Done**: Reviews displayed
   - **Evidence**: Open barbershop detail → see reviews
 
-- [ ] **T10.5**: Update barbershop rating after review submission
+- [x] **T10.5**: Update barbershop rating after review submission
   - After review insert: call ReviewRepository.updateBarbershopRating()
   - Calculate AVG(rating) from reviews, update Barbershop.rating field
   - **Definition of Done**: Average rating updates automatically
   - **Evidence**: Submit review → barbershop rating recalculates
 
-- [ ] **T10.6**: Commit Phase 10 changes
+- [x] **T10.6**: Commit Phase 10 changes
   - `git add .`
   - `git commit -m "Phase 10: Reviews & ratings system"`
   - **Evidence**: `git log --oneline` shows commit

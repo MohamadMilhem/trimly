@@ -3,6 +3,7 @@ package com.trimly.ui.activity;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -22,6 +23,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.trimly.data.local.entity.ReviewEntity;
 import com.trimly.ui.adapter.ReviewAdapter;
 import com.trimly.ui.viewmodel.ReviewViewModel;
+import com.trimly.viewmodel.FavoriteViewModel;
 import android.view.View;
 import java.util.List;
 
@@ -32,6 +34,7 @@ public class BarbershopDetailActivity extends AppCompatActivity {
     private BarbershopRepository barbershopRepository;
     private ServiceRepository serviceRepository;
     private ReviewViewModel reviewViewModel;
+    private FavoriteViewModel favoriteViewModel;
     private ServiceAdapter serviceAdapter;
     private ReviewAdapter reviewAdapter;
 
@@ -43,6 +46,7 @@ public class BarbershopDetailActivity extends AppCompatActivity {
     private TextView averageRatingText;
     private TextView noReviewsText;
     private Button bookNowButton;
+    private ImageButton favoriteButton;
     private RecyclerView recyclerView;
     private RecyclerView reviewsRecyclerView;
 
@@ -70,6 +74,7 @@ public class BarbershopDetailActivity extends AppCompatActivity {
         barbershopRepository = new BarbershopRepository(getApplication());
         serviceRepository = new ServiceRepository(getApplication());
         reviewViewModel = new ViewModelProvider(this).get(ReviewViewModel.class);
+        favoriteViewModel = new ViewModelProvider(this).get(FavoriteViewModel.class);
 
         loadData(barbershopId);
     }
@@ -83,6 +88,7 @@ public class BarbershopDetailActivity extends AppCompatActivity {
         averageRatingText = findViewById(R.id.text_average_rating);
         noReviewsText = findViewById(R.id.text_no_reviews);
         bookNowButton = findViewById(R.id.button_book_now);
+        favoriteButton = findViewById(R.id.button_favorite);
         recyclerView = findViewById(R.id.recycler_view_services);
         reviewsRecyclerView = findViewById(R.id.recycler_view_reviews);
 
@@ -154,6 +160,35 @@ public class BarbershopDetailActivity extends AppCompatActivity {
                 averageRatingText.setVisibility(View.VISIBLE);
                 reviewAdapter.setReviews(reviews);
                 averageRatingText.setText(calculateAverageRating(reviews));
+            }
+        });
+
+        favoriteViewModel.isFavorite(barbershopId).observe(this, isFavorite -> {
+            if (isFavorite != null && isFavorite) {
+                favoriteButton.setImageResource(android.R.drawable.ic_menu_favorites);
+                favoriteButton.setImageTintList(android.content.res.ColorStateList.valueOf(
+                    getResources().getColor(android.R.color.holo_red_dark, getTheme())));
+            } else {
+                favoriteButton.setImageResource(android.R.drawable.ic_menu_favorites);
+                favoriteButton.setImageTintList(android.content.res.ColorStateList.valueOf(
+                    getResources().getColor(android.R.color.darker_gray, getTheme())));
+            }
+        });
+
+        favoriteButton.setOnClickListener(v -> {
+            favoriteViewModel.toggleFavorite(barbershopId);
+        });
+
+        favoriteViewModel.getToggleFavoriteResult().observe(this, resource -> {
+            if (resource != null) {
+                if (resource.status == com.trimly.util.Resource.Status.LOADING) {
+                    favoriteButton.setEnabled(false);
+                } else {
+                    favoriteButton.setEnabled(true);
+                    if (resource.status == com.trimly.util.Resource.Status.ERROR && resource.error != null) {
+                        Toast.makeText(this, "Error: " + resource.error, Toast.LENGTH_SHORT).show();
+                    }
+                }
             }
         });
     }
