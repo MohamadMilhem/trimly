@@ -760,20 +760,20 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
 
 ### Phase 11: Favorites
 
-- [ ] **T11.1**: Create `FavoriteViewModel`
+- [x] **T11.1**: Create `FavoriteViewModel`
   - Expose `LiveData<List<Barbershop>> favoriteBarbershops`
   - Method: `toggleFavorite(barbershopId)` — add if not favorite, remove if already favorite
   - Method: `isFavorite(barbershopId)` → `LiveData<Boolean>`
   - **Definition of Done**: ViewModel compiles
   - **Evidence**: Read FavoriteViewModel.java
 
-- [ ] **T11.2**: Add favorite toggle button to item_barbershop.xml and BarbershopDetailActivity
+- [x] **T11.2**: Add favorite toggle button to item_barbershop.xml and BarbershopDetailActivity
   - Icon: filled heart if favorite, outline heart if not
   - On click: call FavoriteViewModel.toggleFavorite()
   - **Definition of Done**: Toggle works, icon updates
   - **Evidence**: Tap heart → barbershop added to favorites
 
-- [ ] **T11.3**: Create "Favorites" section in HomeFragment
+- [x] **T11.3**: Create "Favorites" section in HomeFragment
   - Horizontal RecyclerView showing user's favorite barbershops
   - Empty state: "No favorites yet"
   - **Definition of Done**: Favorites displayed in Home
