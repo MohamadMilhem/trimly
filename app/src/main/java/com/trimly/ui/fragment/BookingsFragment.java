@@ -73,8 +73,8 @@ public class BookingsFragment extends Fragment {
         bookingAdapter = new BookingAdapter(bookingId -> {
             bookingViewModel.cancelBooking(bookingId);
         });
-        bookingAdapter.setOnReviewClickListener(bookingId -> {
-            Toast.makeText(requireContext(), "Review dialog will open here (T10.3)", Toast.LENGTH_SHORT).show();
+        bookingAdapter.setOnReviewClickListener(booking -> {
+            Toast.makeText(requireContext(), "Review dialog will open here (T10.3) for booking: " + booking.getId(), Toast.LENGTH_SHORT).show();
         });
         recyclerView.setAdapter(bookingAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));

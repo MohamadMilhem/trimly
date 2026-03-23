@@ -22,7 +22,7 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
     }
     
     public interface OnReviewClickListener {
-        void onReviewClick(long bookingId);
+        void onReviewClick(BookingEntity booking);
     }
     
     private final OnCancelClickListener cancelListener;
@@ -143,7 +143,7 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
                     leaveReviewButton.setVisibility(View.VISIBLE);
                     leaveReviewButton.setOnClickListener(v -> {
                         if (reviewListener != null) {
-                            reviewListener.onReviewClick(booking.getId());
+                            reviewListener.onReviewClick(booking);
                         }
                     });
                 } else {
