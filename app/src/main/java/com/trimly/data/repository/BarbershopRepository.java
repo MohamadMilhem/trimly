@@ -150,4 +150,17 @@ public class BarbershopRepository {
     public LiveData<List<BarbershopEntity>> filterByRating(float minRating) {
         return barbershopDao.filterByRating(minRating);
     }
+    
+    /**
+     * Returns all barbershops owned by a specific user as LiveData.
+     * 
+     * <p>Query executes asynchronously on Room's background thread pool. Used for
+     * the barbershop owner to view and manage their owned barbershops.</p>
+     * 
+     * @param ownerId The ID of the barbershop owner
+     * @return LiveData of barbershops owned by the specified user
+     */
+    public LiveData<List<BarbershopEntity>> getByOwnerId(long ownerId) {
+        return barbershopDao.getByOwnerId(ownerId);
+    }
 }
