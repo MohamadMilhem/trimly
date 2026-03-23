@@ -387,3 +387,189 @@ Followed existing architecture exactly:
 - Replace Toast with ReviewDialogFragment launch code
 - Pass bookingId, barbershopId, serviceId to dialog
 - Dialog will use ReviewViewModel.submitReview()
+
+## [2026-03-23] Task: T10.3a - Refactor OnReviewClickListener Callback
+
+**What changed**:
+- BookingAdapter.java Line 25: Interface signature changed from `void onReviewClick(long bookingId)` → `void onReviewClick(BookingEntity booking)`
+- BookingAdapter.java Line 146: Invocation changed from `reviewListener.onReviewClick(booking.getId())` → `reviewListener.onReviewClick(booking)`
+- BookingsFragment.java Line 76: Lambda parameter changed from `bookingId ->` → `booking ->`
+- BookingsFragment.java Line 77: Toast message changed from placeholder to `"Review dialog will open here (T10.3) for booking: " + booking.getId()`
+
+**Why this refactor**:
+- Passes full BookingEntity object (best practice) instead of just primitive `long bookingId`
+- BookingEntity contains both `id` and `barbershopId` needed for T10.3b (ReviewDialogFragment)
+- More extensible: if future needs serviceId or other fields, no signature change required
+- Matches Android patterns used in SlotSelectionActivity and other activities
+
+**Key insight**:
+- OnCancelClickListener deliberately left unchanged (still takes long bookingId) — it only needs the ID
+- OnReviewClickListener refactored because ReviewDialogFragment needs both bookingId AND barbershopId from the same entity
+- Toast still shows placeholder message — actual dialog launch happens in T10.3b
+
+**Verification**:
+- Git diff shows EXACTLY 4 lines changed (2 in adapter, 2 in fragment)
+- BookingEntity already imported in both files (no new imports needed)
+- No other methods or logic modified
+- Commit: 5e99df8 "refactor(reviews): Pass full BookingEntity to OnReviewClickListener"
+
+**Ready for T10.3b**:
+- ReviewDialogFragment can now extract barbershopId via `booking.getBarbershopId()`
+- Dialog will pass booking to ReviewViewModel.submitReview()
+- No further callback changes needed
+
+### T10.3b - ReviewDialogFragment
+- Using DialogFragment pattern with `newInstance()` factory method is clean for passing arguments like `bookingId` and `barbershopId`.
+- Extract input validation cleanly before building Entities.
+- Resource Observer wrapper successfully disables and re-enables buttons appropriately to avoid multiple submissions during slow backend operations.
+
+## T10.4 Learnings
+- Used ViewModelProvider via new ViewModelProvider(this).get(ViewModel.class) for consistency in Activities.
+- MaterialCardView is used to keep consistent spacing and elevation.
+- RatingBar in lists is useful when `isIndicator="true"` is set to ensure it's readonly.
+
+## [2026-03-23] Task: T10.5 - Update Barbershop Rating (Already Implemented)
+
+**Verification Result**: T10.5 was already complete from T10.1.
+
+**Evidence**:
+1. ReviewViewModel.submitReview() (line 54): Calls `reviewRepository.updateBarbershopRating(review.getBarbershopId())` after insert
+2. ReviewRepository.updateBarbershopRating() (lines 154-169): 
+   - Fetches all reviews for barbershop via `reviewDao.getByBarbershopId()`
+   - Calculates AVG: `totalRating / reviews.size()`
+   - Updates barbershop entity: `barbershopDao.updateRating(barbershopId, averageRating)`
+3. BarbershopDao.updateRating() method exists with @Update annotation
+
+**Flow**:
+- User submits review → ReviewViewModel.submitReview()
+- Insert review → ReviewRepository.insert()
+- Auto-update rating → ReviewRepository.updateBarbershopRating()
+- Calculate AVG → BarbershopDao.updateRating()
+
+**Key Insight**:
+- Rating update is AUTOMATIC on every review submission
+- No additional implementation needed
+- T10.1 implementation was forward-thinking and included this feature
+
+**Marking T10.5 complete without additional work.**
+
+## [2026-03-23] Phase 10 Complete - Reviews & Ratings System
+
+**Phase 10 Summary**:
+- T10.1 ✅: ReviewViewModel with submitReview(), deleteReview(), getReviews() + updateBarbershopRating() (commit fb1850d)
+- T10.2 ✅: Leave Review button UI with review existence checking (commits 3e1c197, 8de1625)
+- T10.3 ✅: ReviewDialogFragment with RatingBar submission (commits 5e99df8, 8b11bbf)
+- T10.4 ✅: Display reviews in BarbershopDetailActivity with average rating (commits cb09840, 9586cd1)
+- T10.5 ✅: Barbershop rating auto-update (already implemented in T10.1)
+- T10.6 ✅: Phase 10 commit checkpoint (all work committed incrementally)
+
+**Total Commits**: 6 commits (incremental, not one big phase commit)
+- fb1850d: T10.1 ReviewViewModel
+- 3e1c197: T10.2-Part1 getByBookingId
+- 8de1625: T10.2-Part2 Leave Review button
+- 5e99df8: T10.3a Refactor callback
+- 8b11bbf: T10.3b ReviewDialogFragment
+- cb09840: T10.4 Display reviews
+- 9586cd1: T10.4 Fix imports
+
+**Files Created**: 3
+- ReviewViewModel.java (79 lines)
+- ReviewDialogFragment.java (127 lines)
+- ReviewAdapter.java (75 lines)
+- dialog_review.xml (70 lines)
+- item_review.xml (62 lines)
+
+**Files Modified**: 7
+- ReviewRepository.java (added getByBookingId, already had updateBarbershopRating)
+- BookingAdapter.java (refactored callback, added review button)
+- BookingsFragment.java (review button click handler, loadReviewExistence)
+- BarbershopDetailActivity.java (reviews section)
+- item_booking.xml (review button)
+- activity_barbershop_detail.xml (reviews section)
+- strings.xml (EN + AR, 12 new strings total)
+
+**Key Patterns Established**:
+- DialogFragment with newInstance() factory for arguments
+- Resource wrapper for async operations with LOADING/SUCCESS/ERROR states
+- Button state management during submission (disable + text change)
+- Empty state handling in lists (visibility toggling)
+- Average calculation and formatting with Locale.getDefault()
+- MaterialCardView for list items with consistent elevation/radius
+- Readonly RatingBar with isIndicator="true"
+
+**Incremental Commit Strategy**:
+- Each subtask committed individually (not waiting for phase end)
+- Easier rollback capability
+- Clear commit history
+- Verification after each commit
+
+**Phase 10 Status**: ✅ COMPLETE (all 6 tasks verified and committed)
+
+---
+
+## [2026-03-23] Task: T11.0 - Add getFavoriteBarbershops() Method (Prerequisite)
+
+**Discovery Context**:
+- T11.1 (FavoriteViewModel) delegation was CORRECTLY REFUSED by subagent session ses_2e5e5c343ffe4orQMgD23gMSFj
+- Subagent identified blocking dependency: BarbershopRepository.getFavoriteBarbershops() does NOT exist
+- This prerequisite task was NOT in original plan (discovered during execution)
+- Demonstrates importance of dependency checking BEFORE delegation
+
+**What was added**:
+1. BarbershopDao.getFavoriteBarbershops(long userId) - Lines 45-49
+   - SQL JOIN query: `SELECT b.* FROM barbershops b INNER JOIN favorites f ON b.id = f.barbershopId WHERE f.userId = :userId ORDER BY f.createdAt DESC`
+   - Returns `LiveData<List<BarbershopEntity>>` (NOT FavoriteEntity - using SELECT b.*)
+   - Table aliases: `b` for barbershops, `f` for favorites
+   - Join condition: `b.id = f.barbershopId` (barbershop PK = favorite FK)
+   - Filter: `f.userId = :userId` (user-specific favorites)
+   - Sort: `f.createdAt DESC` (most recent favorites first)
+
+2. BarbershopRepository.getFavoriteBarbershops(long userId) - Lines 167-179
+   - Simple delegation: `return barbershopDao.getFavoriteBarbershops(userId);`
+   - JavaDoc style matches existing methods
+   - No background threading needed (LiveData auto-executes on Room's thread pool)
+
+**SQL JOIN Rationale**:
+- FavoriteEntity only stores IDs (userId, barbershopId, createdAt)
+- UI needs full barbershop details (name, rating, image, description, etc.)
+- Single JOIN query more efficient than two separate queries + ViewModel stitching
+- Room handles async execution automatically via LiveData return type
+
+**Database Schema**:
+```
+favorites:
+  - id (PK)
+  - userId (FK → users.id, CASCADE)
+  - barbershopId (FK → barbershops.id, CASCADE)
+  - createdAt (timestamp)
+  - UNIQUE(userId, barbershopId)
+
+barbershops:
+  - id (PK)
+  - name, description, rating, address, phoneNumber, imageUrl, ownerId
+```
+
+**Key Patterns**:
+- Room @Query with LiveData return type → automatic background execution
+- SQL INNER JOIN for combining tables based on foreign key relationships
+- `SELECT b.*` syntax retrieves all columns from barbershops table
+- ORDER BY with related table column (f.createdAt) for sorting by join relationship metadata
+
+**Verification**:
+- Grep confirmed method presence in both files
+- SQL syntax follows Room standards (parameter binding with `:userId`)
+- Return type matches other query methods in repository
+- No imports needed (all types already imported)
+
+**Commit**: a4491af "feat(favorites): Add getFavoriteBarbershops() method (T11.0 prerequisite)"
+
+**Unblocks**:
+- T11.1: FavoriteViewModel can now call `barbershopRepository.getFavoriteBarbershops(sessionManager.getUserId())`
+- T11.3: HomeFragment can observe FavoriteViewModel.favoriteBarbershops LiveData
+- Complete favorites flow: toggle favorite → favorites table updated → query returns updated list → UI auto-refreshes
+
+**Lesson for Future Tasks**:
+- Check dependencies BEFORE delegation, not during
+- Subagent refusal is a FEATURE (prevents incomplete work)
+- Discovered prerequisites should be tracked in learnings (not plan)
+- Simple 2-file additions (~20 lines) can unblock complex features
