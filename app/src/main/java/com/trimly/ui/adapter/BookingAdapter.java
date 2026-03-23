@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.button.MaterialButton;
 import com.trimly.R;
 import com.trimly.data.local.entity.BookingEntity;
 import java.text.SimpleDateFormat;
@@ -16,8 +17,15 @@ import java.util.Locale;
 
 public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.ViewHolder> {
     
-    public BookingAdapter() {
+    public interface OnCancelClickListener {
+        void onCancelClick(long bookingId);
+    }
+    
+    private final OnCancelClickListener cancelListener;
+    
+    public BookingAdapter(OnCancelClickListener cancelListener) {
         super(DIFF_CALLBACK);
+        this.cancelListener = cancelListener;
     }
     
     private static final DiffUtil.ItemCallback<BookingEntity> DIFF_CALLBACK = 
@@ -61,6 +69,7 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
         private final TextView barbershopTextView;
         private final TextView dateTimeTextView;
         private final TextView statusTextView;
+        private final MaterialButton cancelButton;
         
         ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -68,6 +77,7 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
             barbershopTextView = itemView.findViewById(R.id.booking_barbershop);
             dateTimeTextView = itemView.findViewById(R.id.booking_datetime);
             statusTextView = itemView.findViewById(R.id.booking_status);
+            cancelButton = itemView.findViewById(R.id.cancel_button);
         }
         
         void bind(BookingEntity booking) {
@@ -97,6 +107,18 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
                     backgroundColor = itemView.getContext().getColor(android.R.color.darker_gray);
             }
             statusTextView.setBackgroundColor(backgroundColor);
+            
+            // Show cancel button only for PENDING/CONFIRMED bookings
+            if ("PENDING".equals(status) || "CONFIRMED".equals(status)) {
+                cancelButton.setVisibility(View.VISIBLE);
+                cancelButton.setOnClickListener(v -> {
+                    if (cancelListener != null) {
+                        cancelListener.onCancelClick(booking.getId());
+                    }
+                });
+            } else {
+                cancelButton.setVisibility(View.GONE);
+            }
         }
     }
 }

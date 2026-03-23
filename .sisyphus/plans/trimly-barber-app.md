@@ -615,7 +615,7 @@ Entity → DAO → Repository → ViewModel → Fragment/Activity
   - **Definition of Done**: Bookings tab shows user's bookings
   - **Evidence**: Navigate to Bookings tab, verify bookings listed
 
-- [ ] **T7.2**: Add "Cancel Booking" button to item_booking.xml
+- [x] **T7.2**: Add "Cancel Booking" button to item_booking.xml
   - Show button only for PENDING/CONFIRMED bookings
   - On click: call BookingViewModel.cancelBooking()
   - **Definition of Done**: Cancel button works, status updates to CANCELLED

@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -65,7 +66,9 @@ public class BookingsFragment extends Fragment {
             public void onTabReselected(TabLayout.Tab tab) {}
         });
         
-        bookingAdapter = new BookingAdapter();
+        bookingAdapter = new BookingAdapter(bookingId -> {
+            bookingViewModel.cancelBooking(bookingId);
+        });
         recyclerView.setAdapter(bookingAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         
@@ -80,6 +83,21 @@ public class BookingsFragment extends Fragment {
                 if (bookings != null) {
                     allBookings = bookings;
                     filterBookings(allBookings);
+                }
+            });
+            
+            bookingViewModel.getBookingResult().observe(getViewLifecycleOwner(), resource -> {
+                if (resource == null) return;
+                
+                switch (resource.status) {
+                    case SUCCESS:
+                        Toast.makeText(requireContext(), R.string.booking_cancelled, Toast.LENGTH_SHORT).show();
+                        break;
+                    case ERROR:
+                        Toast.makeText(requireContext(), resource.message, Toast.LENGTH_SHORT).show();
+                        break;
+                    case LOADING:
+                        break;
                 }
             });
         }

@@ -56,5 +56,7 @@
     <string name="tab_past">السابقة</string>
     <string name="no_bookings_yet">لا توجد حجوزات قادمة</string>
     <string name="no_past_bookings">لا توجد حجوزات سابقة</string>
+    <string name="cancel_booking">إلغاء الحجز</string>
+    <string name="booking_cancelled">تم إلغاء الحجز بنجاح</string>
 
 </resources>

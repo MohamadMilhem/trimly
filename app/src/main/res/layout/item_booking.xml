@@ -51,5 +51,15 @@
             android:textAppearance="?attr/textAppearanceBodySmall"
             android:textColor="@android:color/white" />
         
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/cancel_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/cancel_booking"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            app:icon="@android:drawable/ic_menu_close_clear_cancel"
+            app:iconGravity="textStart" />
+        
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

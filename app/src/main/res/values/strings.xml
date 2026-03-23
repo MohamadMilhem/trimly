@@ -56,5 +56,7 @@
     <string name="tab_past">Past</string>
     <string name="no_bookings_yet">No upcoming bookings</string>
     <string name="no_past_bookings">No past bookings</string>
+    <string name="cancel_booking">Cancel Booking</string>
+    <string name="booking_cancelled">Booking cancelled successfully</string>
 
 </resources>
