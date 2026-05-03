@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.trimly.R;
-import com.trimly.data.local.entity.ReviewEntity;
+import com.trimly.data.local.entity.ReviewWithProfile;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ViewHolder> {
-    private List<ReviewEntity> reviews = new ArrayList<>();
+    private List<ReviewWithProfile> reviews = new ArrayList<>();
 
     @NonNull
     @Override
@@ -38,7 +38,7 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ViewHolder
         return reviews != null ? reviews.size() : 0;
     }
 
-    public void setReviews(List<ReviewEntity> reviews) {
+    public void setReviews(List<ReviewWithProfile> reviews) {
         this.reviews = reviews;
         notifyDataSetChanged();
     }
@@ -55,11 +55,15 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ViewHolder
             dateText = itemView.findViewById(R.id.date);
         }
 
-        void bind(ReviewEntity review) {
-            userNameText.setText("User #" + review.getUserId());
-            ratingBar.setRating(review.getRating());
+        void bind(ReviewWithProfile reviewWithProfile) {
+            String name = reviewWithProfile.getDisplayName();
+            if (name == null || name.trim().isEmpty()) {
+                name = "User #" + reviewWithProfile.getReview().getUserId();
+            }
+            userNameText.setText(name);
+            ratingBar.setRating(reviewWithProfile.getReview().getRating());
 
-            String comment = review.getComment();
+            String comment = reviewWithProfile.getReview().getComment();
             if (comment != null && !comment.trim().isEmpty()) {
                 commentText.setText(comment);
                 commentText.setVisibility(View.VISIBLE);
@@ -69,7 +73,7 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ViewHolder
 
             String formatPattern = itemView.getContext().getString(R.string.review_date_format);
             SimpleDateFormat sdf = new SimpleDateFormat(formatPattern, Locale.getDefault());
-            dateText.setText(sdf.format(new Date(review.getCreatedAt())));
+            dateText.setText(sdf.format(new Date(reviewWithProfile.getReview().getCreatedAt())));
         }
     }
 }

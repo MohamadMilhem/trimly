@@ -7,6 +7,7 @@ import com.trimly.data.local.AppDatabase;
 import com.trimly.data.local.dao.BarbershopDao;
 import com.trimly.data.local.dao.ReviewDao;
 import com.trimly.data.local.entity.ReviewEntity;
+import com.trimly.data.local.entity.ReviewWithProfile;
 import com.trimly.util.AppExecutors;
 
 import java.util.List;
@@ -72,10 +73,14 @@ public class ReviewRepository {
       * 
       * @param barbershopId The ID of the barbershop to retrieve reviews for
       * @return LiveData of all reviews for the given barbershop
-      */
-     public LiveData<List<ReviewEntity>> getReviewsByBarbershop(long barbershopId) {
-         return reviewDao.getByBarbershopId(barbershopId);
-     }
+       */
+      public LiveData<List<ReviewEntity>> getReviewsByBarbershop(long barbershopId) {
+          return reviewDao.getByBarbershopId(barbershopId);
+      }
+
+      public LiveData<List<ReviewWithProfile>> getReviewsWithProfile(long barbershopId) {
+          return reviewDao.getByBarbershopIdWithProfile(barbershopId);
+      }
      
      /**
       * Returns the review for a specific booking as LiveData.
@@ -153,7 +158,7 @@ public class ReviewRepository {
      */
     public void updateBarbershopRating(long barbershopId) {
         executors.diskIO().execute(() -> {
-            List<ReviewEntity> reviews = reviewDao.getByBarbershopId(barbershopId).getValue();
+            List<ReviewEntity> reviews = reviewDao.getByBarbershopIdSync(barbershopId);
             
             if (reviews != null && !reviews.isEmpty()) {
                 float totalRating = 0;

@@ -8,6 +8,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.trimly.data.Resource;
 import com.trimly.data.local.entity.ReviewEntity;
+import com.trimly.data.local.entity.ReviewWithProfile;
 import com.trimly.data.repository.ReviewRepository;
 import com.trimly.util.AppExecutors;
 
@@ -31,6 +32,10 @@ public class ReviewViewModel extends AndroidViewModel {
     
      public LiveData<List<ReviewEntity>> getReviews(long barbershopId) {
          return reviewRepository.getReviewsByBarbershop(barbershopId);
+     }
+
+     public LiveData<List<ReviewWithProfile>> getReviewsWithProfile(long barbershopId) {
+         return reviewRepository.getReviewsWithProfile(barbershopId);
      }
      
      public LiveData<ReviewEntity> getReviewByBookingId(long bookingId) {

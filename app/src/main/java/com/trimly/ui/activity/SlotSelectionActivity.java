@@ -16,18 +16,16 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.trimly.R;
-import com.trimly.data.Resource;
 import com.trimly.data.local.entity.AvailabilitySlotEntity;
 import com.trimly.data.local.entity.BookingEntity;
 import com.trimly.ui.adapter.SlotAdapter;
 import com.trimly.util.SessionManager;
 import com.trimly.viewmodel.BookingViewModel;
 
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
@@ -51,7 +49,6 @@ public class SlotSelectionActivity extends AppCompatActivity {
     private Button confirmButton;
 
     private SlotAdapter slotAdapter;
-    private List<AvailabilitySlotEntity> allSlots = new ArrayList<>();
     private AvailabilitySlotEntity selectedSlot = null;
 
     @Override
@@ -96,7 +93,7 @@ public class SlotSelectionActivity extends AppCompatActivity {
         progressBar = findViewById(R.id.progress_bar_slots);
         confirmButton = findViewById(R.id.btn_confirm_booking);
 
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        recyclerView.setLayoutManager(new GridLayoutManager(this, 3));
         slotAdapter = new SlotAdapter(slot -> {
             selectedSlot = slot;
             confirmButton.setEnabled(true);
@@ -107,7 +104,10 @@ public class SlotSelectionActivity extends AppCompatActivity {
         calendarView.setOnDateChangeListener((view, year, month, dayOfMonth) -> {
             selectedDate.set(year, month, dayOfMonth, 0, 0, 0);
             selectedDate.set(Calendar.MILLISECOND, 0);
-            filterSlotsForDate();
+            selectedSlot = null;
+            confirmButton.setEnabled(false);
+            slotAdapter.setSelectedSlot(null);
+            loadSlotsForSelectedDate();
         });
 
         // Add confirm button click listener
@@ -120,11 +120,11 @@ public class SlotSelectionActivity extends AppCompatActivity {
 
         bookingViewModel.getAvailableSlots().observe(this, slots -> {
             progressBar.setVisibility(View.GONE);
-            if (slots != null) {
-                allSlots = slots;
-                filterSlotsForDate();
+            if (slots != null && !slots.isEmpty()) {
+                slotAdapter.submitList(slots);
+                showEmptyState(false);
             } else {
-                allSlots.clear();
+                slotAdapter.submitList(null);
                 showEmptyState(true);
             }
         });
@@ -158,27 +158,6 @@ public class SlotSelectionActivity extends AppCompatActivity {
     private void loadSlotsForSelectedDate() {
         progressBar.setVisibility(View.VISIBLE);
         bookingViewModel.loadAvailableSlots(barbershopId, serviceId, selectedDate.getTimeInMillis());
-    }
-
-    private void filterSlotsForDate() {
-        long startOfDay = selectedDate.getTimeInMillis();
-        
-        Calendar endCal = (Calendar) selectedDate.clone();
-        endCal.add(Calendar.DAY_OF_MONTH, 1);
-        long endOfDay = endCal.getTimeInMillis();
-
-        List<AvailabilitySlotEntity> filteredSlots = new ArrayList<>();
-        for (AvailabilitySlotEntity slot : allSlots) {
-            if (slot.getStartTime() >= startOfDay && slot.getStartTime() < endOfDay) {
-                filteredSlots.add(slot);
-            }
-        }
-
-        selectedSlot = null;
-        confirmButton.setEnabled(false);
-        slotAdapter.setSelectedSlot(null);
-        slotAdapter.submitList(filteredSlots);
-        showEmptyState(filteredSlots.isEmpty());
     }
 
     private void showEmptyState(boolean isEmpty) {

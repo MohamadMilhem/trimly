@@ -15,15 +15,28 @@
             android:layout_height="wrap_content"
             android:padding="16dp">
 
+        <ImageView
+            android:id="@+id/image_barbershop"
+            android:layout_width="0dp"
+            android:layout_height="220dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/barbershop_image"
+            android:scaleType="centerCrop"
+            android:src="@android:drawable/ic_menu_gallery"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
         <LinearLayout
             android:id="@+id/header_row"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toBottomOf="@id/image_barbershop">
 
             <TextView
                 android:id="@+id/text_barbershop_name"
@@ -145,6 +158,18 @@
             app:layout_constraintTop_toBottomOf="@+id/text_reviews_title"
             tools:text="4.5 ★ (12 reviews)" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_write_review"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/write_review"
+            android:visibility="gone"
+            app:icon="@android:drawable/ic_menu_edit"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/text_average_rating" />
+
         <TextView
             android:id="@+id/text_no_reviews"
             android:layout_width="0dp"
@@ -156,7 +181,7 @@
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/text_average_rating" />
+            app:layout_constraintTop_toBottomOf="@+id/button_write_review" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_view_reviews"
@@ -166,7 +191,7 @@
             android:nestedScrollingEnabled="false"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/text_average_rating" />
+            app:layout_constraintTop_toBottomOf="@+id/button_write_review" />
 
         <Button
             android:id="@+id/button_book_now"

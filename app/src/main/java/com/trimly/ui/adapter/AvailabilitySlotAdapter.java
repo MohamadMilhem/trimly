@@ -83,9 +83,15 @@ public class AvailabilitySlotAdapter extends ListAdapter<AvailabilitySlotEntity,
         void bind(AvailabilitySlotEntity slot, OnSlotClickListener clickListener, OnSlotDeleteListener deleteListener) {
             Date startDate = new Date(slot.getStartTime());
             Date endDate = new Date(slot.getEndTime());
+            long durationMinutes = (slot.getEndTime() - slot.getStartTime()) / (60L * 1000L);
             
             dateTextView.setText(dateFormat.format(startDate));
-            timeRangeTextView.setText(timeFormat.format(startDate) + " - " + timeFormat.format(endDate));
+            timeRangeTextView.setText(itemView.getContext().getString(
+                R.string.slot_time_range_with_duration,
+                timeFormat.format(startDate),
+                timeFormat.format(endDate),
+                durationMinutes
+            ));
             
             String status = slot.isBooked() ? "Booked" : "Available";
             statusTextView.setText(status);

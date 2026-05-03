@@ -54,8 +54,9 @@ public class RegisterFragment extends Fragment {
         
         registerButton.setOnClickListener(v -> attemptRegister());
         loginLink.setOnClickListener(v -> {
-            // Navigate to LoginFragment using FragmentManager (placeholder comment - fragment navigation not yet implemented)
-            // TODO: Navigate to LoginFragment
+            if (getActivity() instanceof com.trimly.ui.activity.AuthActivity) {
+                ((com.trimly.ui.activity.AuthActivity) getActivity()).showLoginFragment();
+            }
         });
         
         return view;
@@ -104,8 +105,9 @@ public class RegisterFragment extends Fragment {
             } else if (resource.getStatus() == Resource.Status.SUCCESS) {
                 showLoading(false);
                 Snackbar.make(requireView(), getString(R.string.registration_success), Snackbar.LENGTH_LONG).show();
-                // Navigate to LoginFragment using FragmentManager (placeholder comment - fragment navigation not yet implemented)
-                // TODO: Navigate to LoginFragment
+                if (getActivity() instanceof com.trimly.ui.activity.AuthActivity) {
+                    ((com.trimly.ui.activity.AuthActivity) getActivity()).showLoginFragment();
+                }
             } else if (resource.getStatus() == Resource.Status.ERROR) {
                 showLoading(false);
                 showError(resource.getMessage());

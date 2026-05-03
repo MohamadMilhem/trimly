@@ -14,6 +14,7 @@ import com.trimly.data.local.dao.BookingDao;
 import com.trimly.data.local.dao.FavoriteDao;
 import com.trimly.data.local.dao.ProfileDao;
 import com.trimly.data.local.dao.ReviewDao;
+import com.trimly.data.local.dao.ScheduleOverrideDao;
 import com.trimly.data.local.dao.ServiceDao;
 import com.trimly.data.local.dao.UserDao;
 import com.trimly.data.local.entity.AvailabilitySlotEntity;
@@ -22,6 +23,7 @@ import com.trimly.data.local.entity.BookingEntity;
 import com.trimly.data.local.entity.FavoriteEntity;
 import com.trimly.data.local.entity.ProfileEntity;
 import com.trimly.data.local.entity.ReviewEntity;
+import com.trimly.data.local.entity.ScheduleOverrideEntity;
 import com.trimly.data.local.entity.ServiceEntity;
 import com.trimly.data.local.entity.UserEntity;
 import com.trimly.util.AppExecutors;
@@ -58,9 +60,10 @@ import at.favre.lib.crypto.bcrypt.BCrypt;
         BookingEntity.class,
         AvailabilitySlotEntity.class,
         ReviewEntity.class,
-        FavoriteEntity.class
+        FavoriteEntity.class,
+        ScheduleOverrideEntity.class
     },
-    version = 1,
+    version = 3,
     exportSchema = true
 )
 @TypeConverters({Converters.class})
@@ -120,6 +123,8 @@ public abstract class AppDatabase extends RoomDatabase {
      */
     public abstract FavoriteDao favoriteDao();
 
+    public abstract ScheduleOverrideDao scheduleOverrideDao();
+
     /**
      * Returns the singleton AppDatabase instance using double-checked locking.
      * 
@@ -139,6 +144,7 @@ public abstract class AppDatabase extends RoomDatabase {
                         DATABASE_NAME
                     )
                     .addCallback(new SeedDatabaseCallback(context))
+                    .fallbackToDestructiveMigration()
                     .build();
                 }
             }
@@ -168,32 +174,47 @@ public abstract class AppDatabase extends RoomDatabase {
                 AppDatabase database = AppDatabase.getInstance(context);
                 
                 // Hash passwords with BCrypt (cost factor 12)
-                String customerPasswordHash = BCrypt.withDefaults()
-                    .hashToString(12, "password123".toCharArray());
-                String ownerPasswordHash = BCrypt.withDefaults()
+                String passwordHash = BCrypt.withDefaults()
                     .hashToString(12, "password123".toCharArray());
                 
                 long now = System.currentTimeMillis();
                 long oneDay = 24 * 60 * 60 * 1000L;
                 long oneHour = 60 * 60 * 1000L;
                 
-                // 1. Insert Users
-                UserEntity customer = new UserEntity(0, "customer@trimly.com", 
-                    customerPasswordHash, "CUSTOMER", now);
+                // 1. Insert Users (1 owner + 5 customers)
+                UserEntity customer1 = new UserEntity(0, "customer@trimly.com", 
+                    passwordHash, "CUSTOMER", now);
+                UserEntity customer2 = new UserEntity(0, "sara@trimly.com", 
+                    passwordHash, "CUSTOMER", now - 5 * oneDay);
+                UserEntity customer3 = new UserEntity(0, "omar@trimly.com", 
+                    passwordHash, "CUSTOMER", now - 10 * oneDay);
+                UserEntity customer4 = new UserEntity(0, "layla@trimly.com", 
+                    passwordHash, "CUSTOMER", now - 3 * oneDay);
+                UserEntity customer5 = new UserEntity(0, "khaled@trimly.com", 
+                    passwordHash, "CUSTOMER", now - 7 * oneDay);
                 UserEntity owner = new UserEntity(0, "owner@trimly.com", 
-                    ownerPasswordHash, "BARBER_OWNER", now);
+                    passwordHash, "BARBER_OWNER", now);
                 
-                long customerId = database.userDao().insert(customer);
+                long customer1Id = database.userDao().insert(customer1);
+                long customer2Id = database.userDao().insert(customer2);
+                long customer3Id = database.userDao().insert(customer3);
+                long customer4Id = database.userDao().insert(customer4);
+                long customer5Id = database.userDao().insert(customer5);
                 long ownerId = database.userDao().insert(owner);
                 
                 // 2. Insert Profiles
-                ProfileEntity customerProfile = new ProfileEntity(0, customerId, 
-                    "محمد العميل", "0599123456", null);
-                ProfileEntity ownerProfile = new ProfileEntity(0, ownerId, 
-                    "أحمد الحلاق", "0598765432", null);
-                
-                database.profileDao().insert(customerProfile);
-                database.profileDao().insert(ownerProfile);
+                database.profileDao().insert(new ProfileEntity(0, customer1Id, 
+                    "محمد العميل", "0599123456", null));
+                database.profileDao().insert(new ProfileEntity(0, customer2Id, 
+                    "سارة أحمد", "0599234567", null));
+                database.profileDao().insert(new ProfileEntity(0, customer3Id, 
+                    "عمر خالد", "0599345678", null));
+                database.profileDao().insert(new ProfileEntity(0, customer4Id, 
+                    "ليلى محمود", "0599456789", null));
+                database.profileDao().insert(new ProfileEntity(0, customer5Id, 
+                    "خالد يوسف", "0599567890", null));
+                database.profileDao().insert(new ProfileEntity(0, ownerId, 
+                    "أحمد الحلاق", "0598765432", null));
                 
                 // 3. Insert Barbershops (5 shops)
                 BarbershopEntity shop1 = new BarbershopEntity(0, ownerId, "صالون الأناقة",
@@ -211,6 +232,26 @@ public abstract class AppDatabase extends RoomDatabase {
                 BarbershopEntity shop5 = new BarbershopEntity(0, ownerId, "النخبة للرجال",
                     "صالون حلاقة رجالي مع خدمات العناية الشخصية والحمام المغربي",
                     "جنين - وسط البلد", 32.5, 35.3, 4.4f, "https://example.com/shop5.jpg", now);
+                
+                shop1.setDefaultOpenTime("09:00");
+                shop1.setDefaultCloseTime("18:00");
+                shop1.setSlotDurationMinutes(30);
+                shop1.setWeeklyDaysOff("6");
+                
+                shop2.setDefaultOpenTime("10:00");
+                shop2.setDefaultCloseTime("20:00");
+                shop2.setSlotDurationMinutes(45);
+                
+                shop3.setSlotDurationMinutes(60);
+                shop3.setWeeklyDaysOff("6,7");
+                
+                shop4.setDefaultOpenTime("08:00");
+                shop4.setDefaultCloseTime("16:00");
+                
+                shop5.setDefaultOpenTime("10:00");
+                shop5.setDefaultCloseTime("22:00");
+                shop5.setSlotDurationMinutes(60);
+                shop5.setWeeklyDaysOff("6");
                 
                 long shop1Id = database.barbershopDao().insert(shop1);
                 long shop2Id = database.barbershopDao().insert(shop2);
@@ -349,36 +390,99 @@ public abstract class AppDatabase extends RoomDatabase {
                 long slot19Id = database.availabilitySlotDao().insert(slot19);
                 long slot20Id = database.availabilitySlotDao().insert(slot20);
                 
-                // 6. Insert Bookings (3 bookings)
+                // 6. Insert Bookings (varied statuses, multiple customers)
                 long weekAgo = now - (7 * oneDay);
                 long twoDaysAgo = now - (2 * oneDay);
+                long threeDaysAgo = now - (3 * oneDay);
+                long fiveDaysAgo = now - (5 * oneDay);
                 
-                BookingEntity booking1 = new BookingEntity(0, customerId, shop1Id, service1Id,
-                    tomorrow + (14 * oneHour), "COMPLETED", weekAgo);
-                BookingEntity booking2 = new BookingEntity(0, customerId, shop2Id, service4Id,
-                    tomorrow + (13 * oneHour), "COMPLETED", twoDaysAgo);
-                BookingEntity booking3 = new BookingEntity(0, customerId, shop3Id, service7Id,
-                    dayAfterTomorrow + (16 * oneHour), "CONFIRMED", now);
+                // Customer 1 bookings
+                BookingEntity booking1 = new BookingEntity(0, customer1Id, shop1Id, service1Id,
+                    tomorrow + (9 * oneHour), "CONFIRMED", now);
+                BookingEntity booking2 = new BookingEntity(0, customer1Id, shop2Id, service4Id,
+                    tomorrow + (13 * oneHour), "PENDING", now);
+                BookingEntity booking3 = new BookingEntity(0, customer1Id, shop1Id, service2Id,
+                    now - (3 * oneDay) + (10 * oneHour), "COMPLETED", fiveDaysAgo);
+                BookingEntity booking4 = new BookingEntity(0, customer1Id, shop3Id, service7Id,
+                    now - (10 * oneDay) + (12 * oneHour), "COMPLETED", now - 12 * oneDay);
+                
+                // Customer 2 bookings
+                BookingEntity booking5 = new BookingEntity(0, customer2Id, shop1Id, service3Id,
+                    tomorrow + (11 * oneHour), "CONFIRMED", now);
+                BookingEntity booking6 = new BookingEntity(0, customer2Id, shop4Id, service10Id,
+                    dayAfterTomorrow + (8 * oneHour), "PENDING", now);
+                BookingEntity booking7 = new BookingEntity(0, customer2Id, shop2Id, service5Id,
+                    now - (5 * oneDay) + (14 * oneHour), "COMPLETED", now - 7 * oneDay);
+                
+                // Customer 3 bookings
+                BookingEntity booking8 = new BookingEntity(0, customer3Id, shop5Id, service13Id,
+                    dayAfterTomorrow + (10 * oneHour), "CONFIRMED", now);
+                BookingEntity booking9 = new BookingEntity(0, customer3Id, shop3Id, service9Id,
+                    now - oneDay + (15 * oneHour), "COMPLETED", threeDaysAgo);
+                BookingEntity booking10 = new BookingEntity(0, customer3Id, shop1Id, service1Id,
+                    now - (6 * oneDay) + (9 * oneHour), "CANCELLED", now - 8 * oneDay);
+                
+                // Customer 4 bookings
+                BookingEntity booking11 = new BookingEntity(0, customer4Id, shop4Id, service11Id,
+                    tomorrow + (10 * oneHour), "PENDING", now);
+                BookingEntity booking12 = new BookingEntity(0, customer4Id, shop5Id, service14Id,
+                    now - (2 * oneDay) + (16 * oneHour), "COMPLETED", fiveDaysAgo);
+                
+                // Customer 5 bookings
+                BookingEntity booking13 = new BookingEntity(0, customer5Id, shop2Id, service6Id,
+                    dayAfterTomorrow + (15 * oneHour), "CONFIRMED", now);
+                BookingEntity booking14 = new BookingEntity(0, customer5Id, shop1Id, service2Id,
+                    now - (4 * oneDay) + (14 * oneHour), "COMPLETED", now - 6 * oneDay);
+                BookingEntity booking15 = new BookingEntity(0, customer5Id, shop3Id, service8Id,
+                    now - (8 * oneDay) + (11 * oneHour), "CANCELLED", now - 10 * oneDay);
                 
                 long booking1Id = database.bookingDao().insert(booking1);
                 long booking2Id = database.bookingDao().insert(booking2);
                 long booking3Id = database.bookingDao().insert(booking3);
+                long booking4Id = database.bookingDao().insert(booking4);
+                long booking5Id = database.bookingDao().insert(booking5);
+                long booking6Id = database.bookingDao().insert(booking6);
+                long booking7Id = database.bookingDao().insert(booking7);
+                long booking8Id = database.bookingDao().insert(booking8);
+                long booking9Id = database.bookingDao().insert(booking9);
+                long booking10Id = database.bookingDao().insert(booking10);
+                long booking11Id = database.bookingDao().insert(booking11);
+                long booking12Id = database.bookingDao().insert(booking12);
+                long booking13Id = database.bookingDao().insert(booking13);
+                long booking14Id = database.bookingDao().insert(booking14);
+                long booking15Id = database.bookingDao().insert(booking15);
                 
-                // 7. Insert Reviews (2 reviews for completed bookings)
-                ReviewEntity review1 = new ReviewEntity(0, customerId, shop1Id, booking1Id,
-                    5, "خدمة ممتازة والحلاق محترف جداً، أنصح بالزيارة", weekAgo + oneDay);
-                ReviewEntity review2 = new ReviewEntity(0, customerId, shop2Id, booking2Id,
-                    4, "المكان نظيف والأسعار معقولة، الانتظار كان قليلاً", twoDaysAgo + oneDay);
+                // 7. Insert Reviews (8 reviews from multiple customers on completed bookings)
+                database.reviewDao().insert(new ReviewEntity(0, customer1Id, shop1Id, booking3Id,
+                    5, "خدمة ممتازة والحلاق محترف جداً، أنصح بالزيارة", threeDaysAgo));
+                database.reviewDao().insert(new ReviewEntity(0, customer1Id, shop3Id, booking4Id,
+                    4, "مكان نظيف وأسعار معقولة لكن الانتظار طويل شوي", now - 9 * oneDay));
+                database.reviewDao().insert(new ReviewEntity(0, customer2Id, shop2Id, booking7Id,
+                    5, "أفضل صبغة شعر عملتها! النتيجة مبهرة والألوان طبيعية", fiveDaysAgo));
+                database.reviewDao().insert(new ReviewEntity(0, customer3Id, shop3Id, booking9Id,
+                    3, "الخدمة جيدة بشكل عام لكن الماسك ما كان كافي للشعر الطويل", twoDaysAgo));
+                database.reviewDao().insert(new ReviewEntity(0, customer3Id, shop1Id, booking10Id,
+                    4, "قصة شعر ممتازة وسعر منافس، بس المكان صغير شوي", now - 5 * oneDay));
+                database.reviewDao().insert(new ReviewEntity(0, customer4Id, shop5Id, booking12Id,
+                    5, "تجربة VIP فعلاً! الخدمة والضيافة والنتيجة كلهم عالمستوى", threeDaysAgo));
+                database.reviewDao().insert(new ReviewEntity(0, customer5Id, shop1Id, booking14Id,
+                    4, "حلاقة ذقن نظيفة جداً ودقيقة، الحلاق شاطر", now - 3 * oneDay));
+                database.reviewDao().insert(new ReviewEntity(0, customer5Id, shop2Id, booking13Id,
+                    5, "أفضل صالون في المنطقة بدون منافس", now));
                 
-                database.reviewDao().insert(review1);
-                database.reviewDao().insert(review2);
-                
-                // 8. Insert Favorites (2 favorites)
-                FavoriteEntity favorite1 = new FavoriteEntity(0, customerId, shop1Id, now);
-                FavoriteEntity favorite2 = new FavoriteEntity(0, customerId, shop2Id, now);
-                
-                database.favoriteDao().insert(favorite1);
-                database.favoriteDao().insert(favorite2);
+                // 8. Insert Favorites (multiple customers, multiple shops)
+                database.favoriteDao().insert(new FavoriteEntity(0, customer1Id, shop1Id, now));
+                database.favoriteDao().insert(new FavoriteEntity(0, customer1Id, shop2Id, now));
+                database.favoriteDao().insert(new FavoriteEntity(0, customer1Id, shop5Id, now));
+                database.favoriteDao().insert(new FavoriteEntity(0, customer2Id, shop2Id, now));
+                database.favoriteDao().insert(new FavoriteEntity(0, customer2Id, shop4Id, now));
+                database.favoriteDao().insert(new FavoriteEntity(0, customer3Id, shop1Id, now));
+                database.favoriteDao().insert(new FavoriteEntity(0, customer3Id, shop3Id, now));
+                database.favoriteDao().insert(new FavoriteEntity(0, customer3Id, shop5Id, now));
+                database.favoriteDao().insert(new FavoriteEntity(0, customer4Id, shop4Id, now));
+                database.favoriteDao().insert(new FavoriteEntity(0, customer4Id, shop5Id, now));
+                database.favoriteDao().insert(new FavoriteEntity(0, customer5Id, shop1Id, now));
+                database.favoriteDao().insert(new FavoriteEntity(0, customer5Id, shop2Id, now));
             });
         }
     }

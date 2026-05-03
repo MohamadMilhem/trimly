@@ -1,0 +1,60 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <!-- Scissor Handles with Silver Gradient -->
+    <path android:pathData="M35,30 A8,8 0 1,0 35,46 A8,8 0 1,0 35,30 M35,34 A4,4 0 1,1 35,42 A4,4 0 1,1 35,34">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="30" android:startY="30" android:endX="45" android:endY="45">
+                <item android:offset="0" android:color="#E0E0E0" />
+                <item android:offset="0.5" android:color="#A0A0A0" />
+                <item android:offset="1" android:color="#D0D0D0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path android:pathData="M65,30 A8,8 0 1,1 65,46 A8,8 0 1,1 65,30 M65,34 A4,4 0 1,0 65,42 A4,4 0 1,0 65,34">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="60" android:startY="30" android:endX="75" android:endY="45">
+                <item android:offset="0" android:color="#E0E0E0" />
+                <item android:offset="0.5" android:color="#A0A0A0" />
+                <item android:offset="1" android:color="#D0D0D0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Blades with Metallic Shine -->
+    <path android:pathData="M40,42 L60,75 L62,73 L42,40 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="40" android:startY="42" android:endX="62" android:endY="75">
+                <item android:offset="0" android:color="#F0F0F0" />
+                <item android:offset="0.5" android:color="#808080" />
+                <item android:offset="1" android:color="#C0C0C0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path android:pathData="M60,42 L40,75 L38,73 L58,40 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="60" android:startY="42" android:endX="38" android:endY="75">
+                <item android:offset="0" android:color="#F0F0F0" />
+                <item android:offset="0.5" android:color="#808080" />
+                <item android:offset="1" android:color="#C0C0C0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Razor Blade with Gradient -->
+    <path android:pathData="M70,40 C75,50 75,65 70,75 L65,75 C60,65 60,50 65,40 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="60" android:startY="40" android:endX="75" android:endY="75">
+                <item android:offset="0" android:color="#FFFFFF" />
+                <item android:offset="0.4" android:color="#A0A0A0" />
+                <item android:offset="1" android:color="#808080" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

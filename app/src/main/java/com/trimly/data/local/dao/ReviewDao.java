@@ -9,6 +9,7 @@ import androidx.room.Query;
 import androidx.room.Update;
 
 import com.trimly.data.local.entity.ReviewEntity;
+import com.trimly.data.local.entity.ReviewWithProfile;
 
 import java.util.List;
 
@@ -41,4 +42,10 @@ public interface ReviewDao {
 
     @Query("SELECT AVG(rating) FROM reviews WHERE barbershopId = :barbershopId")
     LiveData<Float> getAverageRating(long barbershopId);
+
+    @Query("SELECT r.*, p.displayName FROM reviews r LEFT JOIN profiles p ON r.userId = p.userId WHERE r.barbershopId = :barbershopId")
+    LiveData<List<ReviewWithProfile>> getByBarbershopIdWithProfile(long barbershopId);
+
+    @Query("SELECT * FROM reviews WHERE barbershopId = :barbershopId")
+    List<ReviewEntity> getByBarbershopIdSync(long barbershopId);
 }

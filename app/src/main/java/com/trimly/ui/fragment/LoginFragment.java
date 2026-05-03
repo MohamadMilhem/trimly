@@ -11,6 +11,9 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.os.LocaleListCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -31,6 +34,7 @@ public class LoginFragment extends Fragment {
     private Button loginButton;
     private ProgressBar progressBar;
     private TextView registerLink;
+    private View languageButton;
     
     @Nullable
     @Override
@@ -44,16 +48,39 @@ public class LoginFragment extends Fragment {
         loginButton = view.findViewById(R.id.login_button);
         progressBar = view.findViewById(R.id.progress_bar);
         registerLink = view.findViewById(R.id.register_link);
+        languageButton = view.findViewById(R.id.language_button);
         
         AuthViewModelFactory factory = new AuthViewModelFactory(requireActivity().getApplication());
         authViewModel = new ViewModelProvider(this, factory).get(AuthViewModel.class);
         
         loginButton.setOnClickListener(v -> attemptLogin());
         registerLink.setOnClickListener(v -> {
-            // TODO T2.8: Navigate to RegisterFragment
+            if (getActivity() instanceof com.trimly.ui.activity.AuthActivity) {
+                ((com.trimly.ui.activity.AuthActivity) getActivity()).showRegisterFragment();
+            }
         });
+
+        if (languageButton != null) {
+            languageButton.setOnClickListener(v -> showLanguageDialog());
+        }
         
         return view;
+    }
+
+    private void showLanguageDialog() {
+        String[] languages = {
+            getString(R.string.language_english),
+            getString(R.string.language_arabic)
+        };
+        String[] tags = {"en", "ar"};
+        
+        new AlertDialog.Builder(requireContext())
+            .setTitle(R.string.change_language)
+            .setItems(languages, (dialog, which) -> {
+                LocaleListCompat appLocale = LocaleListCompat.forLanguageTags(tags[which]);
+                AppCompatDelegate.setApplicationLocales(appLocale);
+            })
+            .show();
     }
     
     private void attemptLogin() {

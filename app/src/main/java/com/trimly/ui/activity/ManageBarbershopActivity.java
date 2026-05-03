@@ -1,10 +1,12 @@
 package com.trimly.ui.activity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -64,17 +66,49 @@ public class ManageBarbershopActivity extends AppCompatActivity {
 
         FloatingActionButton fab = findViewById(R.id.fabAddBarbershop);
         fab.setOnClickListener(v -> {
-            Toast.makeText(this, "Add barbershop - coming in T9.2", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(this, AddEditBarbershopActivity.class);
+            intent.putExtra(AddEditBarbershopActivity.EXTRA_BARBERSHOP_ID, -1L);
+            startActivity(intent);
         });
     }
 
     private void setupRecyclerView() {
         adapter = new BarbershopAdapter(barbershop -> {
-            // TODO: T9.1 - Navigate to edit/view detail screen
-            Toast.makeText(this, "Edit " + barbershop.getName() + " - coming soon", Toast.LENGTH_SHORT).show();
+            showBarbershopActionsDialog(barbershop);
         });
         barbershopRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         barbershopRecyclerView.setAdapter(adapter);
+    }
+
+    private void showBarbershopActionsDialog(com.trimly.data.local.entity.BarbershopEntity barbershop) {
+        String[] options = {
+            getString(R.string.action_edit_barbershop),
+            getString(R.string.action_manage_services),
+            getString(R.string.action_manage_availability)
+        };
+
+        new AlertDialog.Builder(this)
+            .setTitle(getString(R.string.barbershop_actions_title, barbershop.getName()))
+            .setItems(options, (dialog, which) -> {
+                switch (which) {
+                    case 0: // Edit Barbershop
+                        Intent editIntent = new Intent(this, AddEditBarbershopActivity.class);
+                        editIntent.putExtra(AddEditBarbershopActivity.EXTRA_BARBERSHOP_ID, barbershop.getId());
+                        startActivity(editIntent);
+                        break;
+                    case 1: // Manage Services
+                        Intent servicesIntent = new Intent(this, ManageServicesActivity.class);
+                        servicesIntent.putExtra(ManageServicesActivity.EXTRA_BARBERSHOP_ID, barbershop.getId());
+                        startActivity(servicesIntent);
+                        break;
+                    case 2: // Manage Availability
+                        Intent availabilityIntent = new Intent(this, ManageAvailabilityActivity.class);
+                        availabilityIntent.putExtra(ManageAvailabilityActivity.EXTRA_BARBERSHOP_ID, barbershop.getId());
+                        startActivity(availabilityIntent);
+                        break;
+                }
+            })
+            .show();
     }
 
     private void loadBarbershops(SessionManager sessionManager) {

@@ -15,12 +15,23 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import android.content.Intent;
 import com.trimly.R;
+import com.trimly.data.local.AppDatabase;
+import com.trimly.data.local.dao.BarbershopDao;
+import com.trimly.data.local.dao.ServiceDao;
+import com.trimly.data.local.entity.BarbershopEntity;
+import com.trimly.data.local.entity.BookingEntity;
+import com.trimly.data.local.entity.ServiceEntity;
 import com.trimly.ui.activity.BarbershopDetailActivity;
 import com.trimly.ui.adapter.BarbershopAdapter;
 import com.trimly.ui.adapter.BookingAdapter;
+import com.trimly.util.AppExecutors;
 import com.trimly.viewmodel.HomeViewModel;
 import com.trimly.viewmodel.HomeViewModelFactory;
 import com.trimly.viewmodel.FavoriteViewModel;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class HomeFragment extends Fragment {
     
@@ -33,6 +44,8 @@ public class HomeFragment extends Fragment {
     private TextView emptyBarbershopsText;
     private TextView emptyFavoritesText;
     private TextView emptyBookingsText;
+    private ServiceDao serviceDao;
+    private BarbershopDao barbershopDao;
     
     @Nullable
     @Override
@@ -49,6 +62,10 @@ public class HomeFragment extends Fragment {
         HomeViewModelFactory factory = new HomeViewModelFactory(requireActivity().getApplication());
         viewModel = new ViewModelProvider(this, factory).get(HomeViewModel.class);
         favoriteViewModel = new ViewModelProvider(this).get(FavoriteViewModel.class);
+
+        AppDatabase db = AppDatabase.getInstance(requireContext());
+        serviceDao = db.serviceDao();
+        barbershopDao = db.barbershopDao();
         
         RecyclerView barbershopRecyclerView = view.findViewById(R.id.barbershops_recycler);
         RecyclerView favoritesRecyclerView = view.findViewById(R.id.favorites_recycler);
@@ -106,10 +123,47 @@ public class HomeFragment extends Fragment {
         viewModel.getUpcomingBookings().observe(getViewLifecycleOwner(), bookings -> {
             progressBar.setVisibility(View.GONE);
             bookingAdapter.submitList(bookings);
+            resolveBookingNames(bookings);
             emptyBookingsText.setVisibility(
                 bookings == null || bookings.isEmpty() ? View.VISIBLE : View.GONE);
             bookingsRecyclerView.setVisibility(
                 bookings == null || bookings.isEmpty() ? View.GONE : View.VISIBLE);
+        });
+    }
+
+    private void resolveBookingNames(List<BookingEntity> bookings) {
+        if (bookings == null || bookings.isEmpty()) {
+            bookingAdapter.setNameMaps(new HashMap<>(), new HashMap<>());
+            return;
+        }
+
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            Map<Long, String> serviceNames = new HashMap<>();
+            Map<Long, String> barbershopNames = new HashMap<>();
+
+            for (BookingEntity booking : bookings) {
+                long serviceId = booking.getServiceId();
+                if (!serviceNames.containsKey(serviceId)) {
+                    ServiceEntity service = serviceDao.getByIdSync(serviceId);
+                    if (service != null) {
+                        serviceNames.put(serviceId, service.getName());
+                    }
+                }
+
+                long barbershopId = booking.getBarbershopId();
+                if (!barbershopNames.containsKey(barbershopId)) {
+                    BarbershopEntity barbershop = barbershopDao.getByIdSync(barbershopId);
+                    if (barbershop != null) {
+                        barbershopNames.put(barbershopId, barbershop.getName());
+                    }
+                }
+            }
+
+            AppExecutors.getInstance().mainThread().execute(() -> {
+                if (isAdded()) {
+                    bookingAdapter.setNameMaps(serviceNames, barbershopNames);
+                }
+            });
         });
     }
 }

@@ -1,18 +1,30 @@
 package com.trimly.ui.activity;
 
 import android.os.Bundle;
-import android.widget.Toast;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
+import com.google.android.material.chip.Chip;
+import android.widget.ImageView;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
 import com.trimly.R;
 import com.trimly.data.local.entity.BarbershopEntity;
 import com.trimly.data.repository.BarbershopRepository;
 import com.trimly.util.SessionManager;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * Activity for adding or editing a barbershop.
@@ -55,7 +67,16 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
     private TextInputLayout locationInputLayout;
     private TextInputLayout latitudeInputLayout;
     private TextInputLayout longitudeInputLayout;
+    private ImageView barbershopImagePreview;
+    private MaterialButton selectPhotoButton;
+    private MaterialButton removePhotoButton;
     private MaterialButton saveButton;
+    
+    private MaterialButton openTimeButton;
+    private MaterialButton closeTimeButton;
+    private AutoCompleteTextView slotDurationDropdown;
+    private Chip checkSunday, checkMonday, checkTuesday, checkWednesday,
+                     checkThursday, checkFriday, checkSaturday;
     
     private BarbershopRepository repository;
     private SessionManager sessionManager;
@@ -67,6 +88,33 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
     private String initialLocation = "";
     private String initialLatitude = "";
     private String initialLongitude = "";
+    private String initialImageUrl = "";
+    private String selectedImageUrl;
+    
+    private String selectedOpenTime = "09:00";
+    private String selectedCloseTime = "18:00";
+    private int selectedSlotDuration = 30;
+    private String initialOpenTime = "09:00";
+    private String initialCloseTime = "18:00";
+    private int initialSlotDuration = 30;
+    private String initialDaysOff = "6";
+    
+    private static final int[] SLOT_DURATION_OPTIONS = {15, 30, 45, 60};
+
+    private final ActivityResultLauncher<String[]> photoPickerLauncher = registerForActivityResult(
+        new ActivityResultContracts.OpenDocument(),
+        uri -> {
+            if (uri != null) {
+                try {
+                    final int takeFlags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION;
+                    getContentResolver().takePersistableUriPermission(uri, takeFlags);
+                } catch (SecurityException ignored) {
+                }
+                selectedImageUrl = uri.toString();
+                updateImagePreview(selectedImageUrl);
+            }
+        }
+    );
     
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -104,7 +152,21 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
         locationInputLayout = findViewById(R.id.locationInputLayout);
         latitudeInputLayout = findViewById(R.id.latitudeInputLayout);
         longitudeInputLayout = findViewById(R.id.longitudeInputLayout);
+        barbershopImagePreview = findViewById(R.id.barbershopImagePreview);
+        selectPhotoButton = findViewById(R.id.selectPhotoButton);
+        removePhotoButton = findViewById(R.id.removePhotoButton);
         saveButton = findViewById(R.id.saveButton);
+
+        selectedImageUrl = null;
+        updateImagePreview(null);
+
+        selectPhotoButton.setOnClickListener(v -> photoPickerLauncher.launch(new String[]{"image/*"}));
+        removePhotoButton.setOnClickListener(v -> {
+            selectedImageUrl = null;
+            updateImagePreview(null);
+        });
+        
+        initScheduleViews();
         
         // Load barbershop if editing
         if (barbershopId != -1L) {
@@ -141,8 +203,151 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
                 if (barbershop.getLongitude() != null) {
                     longitudeEditText.setText(String.valueOf(barbershop.getLongitude()));
                 }
+
+                selectedImageUrl = barbershop.getImageUrl();
+                initialImageUrl = selectedImageUrl == null ? "" : selectedImageUrl;
+                updateImagePreview(selectedImageUrl);
+
+                initialName = barbershop.getName() == null ? "" : barbershop.getName();
+                initialDescription = barbershop.getDescription() == null ? "" : barbershop.getDescription();
+                initialLocation = barbershop.getLocation() == null ? "" : barbershop.getLocation();
+                initialLatitude = barbershop.getLatitude() == null ? "" : String.valueOf(barbershop.getLatitude());
+                initialLongitude = barbershop.getLongitude() == null ? "" : String.valueOf(barbershop.getLongitude());
+                
+                selectedOpenTime = barbershop.getDefaultOpenTime();
+                selectedCloseTime = barbershop.getDefaultCloseTime();
+                selectedSlotDuration = barbershop.getSlotDurationMinutes();
+                
+                openTimeButton.setText(selectedOpenTime);
+                closeTimeButton.setText(selectedCloseTime);
+                setDropdownSelection(selectedSlotDuration);
+                applyDaysOffToCheckboxes(barbershop.getWeeklyDaysOff());
+                
+                initialOpenTime = selectedOpenTime;
+                initialCloseTime = selectedCloseTime;
+                initialSlotDuration = selectedSlotDuration;
+                initialDaysOff = barbershop.getWeeklyDaysOff() == null ? "" : barbershop.getWeeklyDaysOff();
             }
         });
+    }
+
+    private void updateImagePreview(String imageUrl) {
+        Glide.with(this)
+            .load(imageUrl)
+            .placeholder(android.R.drawable.ic_menu_gallery)
+            .error(android.R.drawable.ic_menu_gallery)
+            .centerCrop()
+            .into(barbershopImagePreview);
+    }
+    
+    private void initScheduleViews() {
+        openTimeButton = findViewById(R.id.openTimeButton);
+        closeTimeButton = findViewById(R.id.closeTimeButton);
+        slotDurationDropdown = findViewById(R.id.slotDurationDropdown);
+        checkSunday = findViewById(R.id.checkSunday);
+        checkMonday = findViewById(R.id.checkMonday);
+        checkTuesday = findViewById(R.id.checkTuesday);
+        checkWednesday = findViewById(R.id.checkWednesday);
+        checkThursday = findViewById(R.id.checkThursday);
+        checkFriday = findViewById(R.id.checkFriday);
+        checkSaturday = findViewById(R.id.checkSaturday);
+        
+        openTimeButton.setText(selectedOpenTime);
+        closeTimeButton.setText(selectedCloseTime);
+        
+        openTimeButton.setOnClickListener(v -> showTimePicker(selectedOpenTime, time -> {
+            selectedOpenTime = time;
+            openTimeButton.setText(time);
+        }));
+        
+        closeTimeButton.setOnClickListener(v -> showTimePicker(selectedCloseTime, time -> {
+            selectedCloseTime = time;
+            closeTimeButton.setText(time);
+        }));
+        
+        List<String> durationLabels = new ArrayList<>();
+        for (int mins : SLOT_DURATION_OPTIONS) {
+            durationLabels.add(getString(R.string.minutes_format, mins));
+        }
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_dropdown_item_1line, durationLabels);
+        slotDurationDropdown.setAdapter(adapter);
+        setDropdownSelection(selectedSlotDuration);
+        
+        slotDurationDropdown.setOnItemClickListener((parent, view, position, id) ->
+                selectedSlotDuration = SLOT_DURATION_OPTIONS[position]);
+        
+        checkFriday.setChecked(true);
+    }
+    
+    private void showTimePicker(String currentTime, TimeSelectedCallback callback) {
+        String[] parts = currentTime.split(":");
+        int hour = Integer.parseInt(parts[0]);
+        int minute = Integer.parseInt(parts[1]);
+        
+        MaterialTimePicker picker = new MaterialTimePicker.Builder()
+                .setTimeFormat(TimeFormat.CLOCK_24H)
+                .setHour(hour)
+                .setMinute(minute)
+                .build();
+        
+        picker.addOnPositiveButtonClickListener(v ->
+                callback.onTimeSelected(String.format(Locale.US, "%02d:%02d",
+                        picker.getHour(), picker.getMinute())));
+        
+        picker.show(getSupportFragmentManager(), "time_picker");
+    }
+    
+    private void setDropdownSelection(int durationMinutes) {
+        for (int i = 0; i < SLOT_DURATION_OPTIONS.length; i++) {
+            if (SLOT_DURATION_OPTIONS[i] == durationMinutes) {
+                slotDurationDropdown.setText(
+                        getString(R.string.minutes_format, durationMinutes), false);
+                return;
+            }
+        }
+        slotDurationDropdown.setText(
+                getString(R.string.minutes_format, SLOT_DURATION_OPTIONS[1]), false);
+    }
+    
+    private String buildWeeklyDaysOffString() {
+        List<String> days = new ArrayList<>();
+        if (checkSunday.isChecked()) days.add("1");
+        if (checkMonday.isChecked()) days.add("2");
+        if (checkTuesday.isChecked()) days.add("3");
+        if (checkWednesday.isChecked()) days.add("4");
+        if (checkThursday.isChecked()) days.add("5");
+        if (checkFriday.isChecked()) days.add("6");
+        if (checkSaturday.isChecked()) days.add("7");
+        return String.join(",", days);
+    }
+    
+    private void applyDaysOffToCheckboxes(String daysOff) {
+        checkSunday.setChecked(false);
+        checkMonday.setChecked(false);
+        checkTuesday.setChecked(false);
+        checkWednesday.setChecked(false);
+        checkThursday.setChecked(false);
+        checkFriday.setChecked(false);
+        checkSaturday.setChecked(false);
+        
+        if (daysOff == null || daysOff.isEmpty()) return;
+        
+        for (String day : daysOff.split(",")) {
+            switch (day.trim()) {
+                case "1": checkSunday.setChecked(true); break;
+                case "2": checkMonday.setChecked(true); break;
+                case "3": checkTuesday.setChecked(true); break;
+                case "4": checkWednesday.setChecked(true); break;
+                case "5": checkThursday.setChecked(true); break;
+                case "6": checkFriday.setChecked(true); break;
+                case "7": checkSaturday.setChecked(true); break;
+            }
+        }
+    }
+    
+    private interface TimeSelectedCallback {
+        void onTimeSelected(String time);
     }
     
     /**
@@ -222,24 +427,28 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
      */
     private void saveBarbershop(String name, String description, String location,
                                Double latitude, Double longitude) {
+        String daysOff = buildWeeklyDaysOffString();
+        
         if (barbershopId == -1L) {
-            // ADD mode: new entity
             long ownerId = sessionManager.getUserId();
             BarbershopEntity barbershop = new BarbershopEntity(
-                0L, // Room auto-generates ID
+                0L,
                 ownerId,
                 name,
                 description,
                 location,
                 latitude,
                 longitude,
-                0.0f, // Initial rating = 0
-                null, // No image yet
-                System.currentTimeMillis() // createdAt = now
+                0.0f,
+                selectedImageUrl,
+                System.currentTimeMillis()
             );
+            barbershop.setDefaultOpenTime(selectedOpenTime);
+            barbershop.setDefaultCloseTime(selectedCloseTime);
+            barbershop.setSlotDurationMinutes(selectedSlotDuration);
+            barbershop.setWeeklyDaysOff(daysOff);
             repository.insert(barbershop);
         } else {
-            // EDIT mode: preserve existing metadata
             BarbershopEntity barbershop = new BarbershopEntity(
                 currentBarbershop.getId(),
                 currentBarbershop.getOwnerId(),
@@ -248,10 +457,14 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
                 location,
                 latitude,
                 longitude,
-                currentBarbershop.getRating(), // Preserve rating
-                currentBarbershop.getImageUrl(), // Preserve image URL
-                currentBarbershop.getCreatedAt() // Preserve creation timestamp
+                currentBarbershop.getRating(),
+                selectedImageUrl,
+                currentBarbershop.getCreatedAt()
             );
+            barbershop.setDefaultOpenTime(selectedOpenTime);
+            barbershop.setDefaultCloseTime(selectedCloseTime);
+            barbershop.setSlotDurationMinutes(selectedSlotDuration);
+            barbershop.setWeeklyDaysOff(daysOff);
             repository.update(barbershop);
         }
         
@@ -271,7 +484,12 @@ public class AddEditBarbershopActivity extends AppCompatActivity {
                !currentDescription.equals(initialDescription) ||
                !currentLocation.equals(initialLocation) ||
                !currentLatitude.equals(initialLatitude) ||
-               !currentLongitude.equals(initialLongitude);
+               !currentLongitude.equals(initialLongitude) ||
+               !(selectedImageUrl == null ? "" : selectedImageUrl).equals(initialImageUrl) ||
+               !selectedOpenTime.equals(initialOpenTime) ||
+               !selectedCloseTime.equals(initialCloseTime) ||
+               selectedSlotDuration != initialSlotDuration ||
+               !buildWeeklyDaysOffString().equals(initialDaysOff);
     }
     
     private void setupBackPressHandler() {

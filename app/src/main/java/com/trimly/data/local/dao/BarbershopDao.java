@@ -27,6 +27,9 @@ public interface BarbershopDao {
     @Query("SELECT * FROM barbershops WHERE id = :id")
     LiveData<BarbershopEntity> getById(long id);
 
+    @Query("SELECT * FROM barbershops WHERE id = :id LIMIT 1")
+    BarbershopEntity getByIdSync(long id);
+
     @Query("SELECT * FROM barbershops WHERE ownerId = :ownerId")
     LiveData<List<BarbershopEntity>> getByOwnerId(long ownerId);
 

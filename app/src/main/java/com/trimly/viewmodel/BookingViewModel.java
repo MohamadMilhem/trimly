@@ -6,196 +6,245 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.trimly.data.Resource;
+import com.trimly.data.local.AppDatabase;
+import com.trimly.data.local.dao.BarbershopDao;
+import com.trimly.data.local.dao.BookingDao;
+import com.trimly.data.local.dao.ScheduleOverrideDao;
+import com.trimly.data.local.dao.ServiceDao;
 import com.trimly.data.local.entity.AvailabilitySlotEntity;
+import com.trimly.data.local.entity.BarbershopEntity;
 import com.trimly.data.local.entity.BookingEntity;
-import com.trimly.data.repository.AvailabilitySlotRepository;
+import com.trimly.data.local.entity.ScheduleOverrideEntity;
+import com.trimly.data.local.entity.ServiceEntity;
 import com.trimly.data.repository.BookingRepository;
 import com.trimly.util.AppExecutors;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
-/**
- * ViewModel for booking operations and availability slot management.
- * 
- * <p>Extends AndroidViewModel to access Application context for initializing
- * BookingRepository and AvailabilitySlotRepository. Acts as a thin layer between the UI
- * and the Repositories, delegating all business logic to repositories while managing
- * data exposure through LiveData fields.</p>
- * 
- * <p>Responsibilities:</p>
- * <ul>
- *   <li>Expose available slots via LiveData</li>
- *   <li>Load available slots filtered by barbershop, service, and date</li>
- *   <li>Create bookings atomically via repository transaction</li>
- *   <li>Cancel bookings atomically via repository transaction</li>
- *   <li>Expose booking operation results (create/cancel) with Resource wrapper for status tracking</li>
- * </ul>
- * 
- * <p>Thread safety:</p>
- * <ul>
- *   <li>BookingRepository and AvailabilitySlotRepository handle all blocking operations on background threads</li>
- *   <li>ViewModel doesn't perform any direct database operations</li>
- *   <li>LiveData automatically notifies observers on main thread of data changes</li>
- * </ul>
- */
 public class BookingViewModel extends AndroidViewModel {
-    
+
     private final BookingRepository bookingRepository;
-    private final AvailabilitySlotRepository slotRepository;
+    private final BarbershopDao barbershopDao;
+    private final BookingDao bookingDao;
+    private final ServiceDao serviceDao;
+    private final ScheduleOverrideDao scheduleOverrideDao;
     private final AppExecutors executors;
-    
+
     private final MutableLiveData<List<AvailabilitySlotEntity>> availableSlots;
     private final MutableLiveData<Resource<BookingEntity>> bookingResult;
-    
-    /**
-     * Constructs BookingViewModel with application context.
-     * 
-     * <p>Initializes BookingRepository, AvailabilitySlotRepository, and LiveData fields.
-     * Uses application context to prevent memory leaks from activity references.</p>
-     * 
-     * @param application The application context
-     */
+
     public BookingViewModel(Application application) {
         super(application);
+        AppDatabase db = AppDatabase.getInstance(application);
         this.bookingRepository = new BookingRepository(application);
-        this.slotRepository = new AvailabilitySlotRepository(application);
+        this.barbershopDao = db.barbershopDao();
+        this.bookingDao = db.bookingDao();
+        this.serviceDao = db.serviceDao();
+        this.scheduleOverrideDao = db.scheduleOverrideDao();
         this.executors = AppExecutors.getInstance();
         this.availableSlots = new MutableLiveData<>();
         this.bookingResult = new MutableLiveData<>();
     }
-    
-    /**
-     * Returns available slots as LiveData.
-     * 
-     * <p>Contains availability slots matching the current filter criteria (barbershop, service, date).
-     * LiveData automatically notifies observers when slots are updated. Initially
-     * empty until loadAvailableSlots() is called.</p>
-     * 
-     * @return LiveData of available slots
-     */
+
     public LiveData<List<AvailabilitySlotEntity>> getAvailableSlots() {
         return availableSlots;
     }
-    
-    /**
-     * Returns booking operation result as LiveData wrapped in Resource.
-     * 
-     * <p>Contains the result of create/cancel booking operations with status tracking.
-     * Status values:</p>
-     * <ul>
-     *   <li>LOADING: Operation in progress</li>
-     *   <li>SUCCESS: Operation completed, data contains the booking result</li>
-     *   <li>ERROR: Operation failed, message contains error details</li>
-     * </ul>
-     * 
-     * @return LiveData of Resource wrapping booking operation result
-     */
+
     public LiveData<Resource<BookingEntity>> getBookingResult() {
         return bookingResult;
     }
-    
-    /**
-     * Returns a LiveData list of bookings for a specific user.
-     * 
-     * @param userId The user ID to get bookings for
-     * @return LiveData of user bookings
-     */
+
     public LiveData<List<BookingEntity>> getBookingsByUserId(long userId) {
         return bookingRepository.getBookingsByUserId(userId);
     }
-    
+
+    public LiveData<List<BookingEntity>> getBookingsByOwnerId(long ownerId) {
+        return bookingRepository.getBookingsByOwnerId(ownerId);
+    }
+
     /**
-     * Loads available slots filtered by barbershop, service, and date.
-     * 
-     * <p>Queries the AvailabilitySlotRepository for slots matching the specified criteria.
-     * The query executes asynchronously on Room's background thread pool. Results are
-     * automatically posted to main thread and observed via getAvailableSlots().</p>
-     * 
-     * @param barbershopId The barbershop ID to filter by
-     * @param serviceId The service ID to filter by (for future slot scheduling per service)
-     * @param date The date to filter by (for future date-based slot filtering)
+     * Generates time slots dynamically from barbershop defaults + schedule overrides,
+     * then marks slots that overlap with existing active bookings as booked.
      */
-    public void loadAvailableSlots(long barbershopId, long serviceId, long date) {
-        // Query available (not booked) slots for the barbershop
-        LiveData<List<AvailabilitySlotEntity>> slotLiveData = 
-            slotRepository.getAvailableSlotsByBarbershop(barbershopId, false);
-        
-        // Observe and update the availableSlots LiveData
-        slotLiveData.observeForever(slots -> {
-            availableSlots.setValue(slots);
+    public void loadAvailableSlots(long barbershopId, long serviceId, long dateMillis) {
+        executors.diskIO().execute(() -> {
+            BarbershopEntity barbershop = barbershopDao.getByIdSync(barbershopId);
+            if (barbershop == null) {
+                availableSlots.postValue(new ArrayList<>());
+                return;
+            }
+
+            ServiceEntity service = serviceDao.getByIdSync(serviceId);
+            int serviceDurationMinutes = (service != null) ? service.getDurationMinutes() : 30;
+            long serviceDurationMs = serviceDurationMinutes * 60L * 1000L;
+
+            Calendar dayCal = Calendar.getInstance();
+            dayCal.setTimeInMillis(dateMillis);
+            dayCal.set(Calendar.HOUR_OF_DAY, 0);
+            dayCal.set(Calendar.MINUTE, 0);
+            dayCal.set(Calendar.SECOND, 0);
+            dayCal.set(Calendar.MILLISECOND, 0);
+
+            int dayOfWeek = dayCal.get(Calendar.DAY_OF_WEEK);
+
+            if (isDayOff(barbershop.getWeeklyDaysOff(), dayOfWeek)) {
+                availableSlots.postValue(new ArrayList<>());
+                return;
+            }
+
+            SimpleDateFormat dateFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            String dateStr = dateFmt.format(dayCal.getTime());
+            ScheduleOverrideEntity override = scheduleOverrideDao.getByBarbershopAndDate(
+                    barbershopId, dateStr);
+
+            if (override != null && "DAY_OFF".equals(override.getOverrideType())) {
+                availableSlots.postValue(new ArrayList<>());
+                return;
+            }
+
+            String openTime = barbershop.getDefaultOpenTime() != null
+                    ? barbershop.getDefaultOpenTime() : "09:00";
+            String closeTime = barbershop.getDefaultCloseTime() != null
+                    ? barbershop.getDefaultCloseTime() : "18:00";
+            int slotDuration = barbershop.getSlotDurationMinutes() > 0
+                    ? barbershop.getSlotDurationMinutes() : 30;
+
+            if (override != null && "CUSTOM_HOURS".equals(override.getOverrideType())) {
+                if (override.getCustomOpenTime() != null) openTime = override.getCustomOpenTime();
+                if (override.getCustomCloseTime() != null) closeTime = override.getCustomCloseTime();
+                if (override.getCustomSlotDuration() != null && override.getCustomSlotDuration() > 0) {
+                    slotDuration = override.getCustomSlotDuration();
+                }
+            }
+
+            int openHour = parseHour(openTime);
+            int openMinute = parseMinute(openTime);
+            int closeHour = parseHour(closeTime);
+            int closeMinute = parseMinute(closeTime);
+
+            Calendar slotStart = (Calendar) dayCal.clone();
+            slotStart.set(Calendar.HOUR_OF_DAY, openHour);
+            slotStart.set(Calendar.MINUTE, openMinute);
+
+            Calendar dayEnd = (Calendar) dayCal.clone();
+            dayEnd.set(Calendar.HOUR_OF_DAY, closeHour);
+            dayEnd.set(Calendar.MINUTE, closeMinute);
+
+            long dayStartMillis = dayCal.getTimeInMillis();
+            Calendar nextDay = (Calendar) dayCal.clone();
+            nextDay.add(Calendar.DAY_OF_MONTH, 1);
+            long dayEndMillis = nextDay.getTimeInMillis();
+            long closeMillis = dayEnd.getTimeInMillis();
+
+            List<BookingEntity> activeBookings = bookingDao.getActiveBookingsByBarbershopAndTimeRange(
+                    barbershopId, dayStartMillis, dayEndMillis);
+
+            List<AvailabilitySlotEntity> slots = new ArrayList<>();
+            long slotDurationMillis = slotDuration * 60L * 1000L;
+            long idCounter = 1;
+
+            while (slotStart.getTimeInMillis() + slotDurationMillis <= closeMillis) {
+                long startMs = slotStart.getTimeInMillis();
+                long endMs = startMs + slotDurationMillis;
+
+                boolean isBooked = false;
+                for (BookingEntity b : activeBookings) {
+                    ServiceEntity bookedService = serviceDao.getByIdSync(b.getServiceId());
+                    long bookedDurationMs = (bookedService != null ? bookedService.getDurationMinutes() : 30) * 60L * 1000L;
+                    long bookedEnd = b.getStartTime() + bookedDurationMs;
+                    if (startMs < bookedEnd && endMs > b.getStartTime()) {
+                        isBooked = true;
+                        break;
+                    }
+                }
+
+                AvailabilitySlotEntity slot = new AvailabilitySlotEntity(
+                        idCounter++, barbershopId, startMs, endMs, isBooked);
+                slots.add(slot);
+
+                slotStart.add(Calendar.MINUTE, slotDuration);
+            }
+
+            availableSlots.postValue(slots);
         });
     }
-    
-    /**
-     * Creates a booking atomically with slot reservation.
-     * 
-     * <p>Delegates to BookingRepository.createBooking() which ensures atomic transaction:
-     * <ol>
-     *   <li>Query for available slot matching barbershopId + startTime</li>
-     *   <li>Verify slot is not already booked (prevent double-booking)</li>
-     *   <li>Create booking entity</li>
-     *   <li>Mark slot as booked</li>
-     * </ol>
-     * 
-     * Posts operation status to bookingResult LiveData. UI observes this result to display
-     * loading, success, or error states to the user.</p>
-     * 
-     * @param booking BookingEntity with barbershopId and startTime set
-     */
+
     public void createBooking(BookingEntity booking) {
-        // Set LOADING state
         bookingResult.setValue(Resource.loading(null));
-        
-        // Execute booking creation on background thread
+
         executors.diskIO().execute(() -> {
             try {
                 bookingRepository.createBooking(booking);
-                // Post success result on main thread
                 bookingResult.postValue(Resource.success(booking));
             } catch (IllegalStateException e) {
-                // Post error result on main thread
                 bookingResult.postValue(Resource.error(e.getMessage(), null));
             } catch (Exception e) {
                 bookingResult.postValue(Resource.error("Booking creation failed: " + e.getMessage(), null));
             }
         });
     }
-    
-    /**
-     * Cancels a booking atomically and frees the slot.
-     * 
-     * <p>Delegates to BookingRepository.cancelBooking() which ensures atomic transaction:
-     * <ol>
-     *   <li>Retrieve booking by ID</li>
-     *   <li>Update booking status to "CANCELLED"</li>
-     *   <li>Find corresponding slot by barbershopId + startTime</li>
-     *   <li>Mark slot as available (isBooked = false)</li>
-     * </ol>
-     * 
-     * Posts operation status to bookingResult LiveData. UI observes this result to display
-     * loading, success, or error states to the user.</p>
-     * 
-     * @param bookingId The booking ID to cancel
-     */
+
     public void cancelBooking(long bookingId) {
-        // Set LOADING state
         bookingResult.setValue(Resource.loading(null));
-        
-        // Execute booking cancellation on background thread
+
         executors.diskIO().execute(() -> {
             try {
                 bookingRepository.cancelBooking(bookingId);
-                // Create a minimal BookingEntity with the cancelled booking ID for success result
                 BookingEntity cancelledBooking = new BookingEntity();
                 cancelledBooking.setId(bookingId);
-                // Post success result on main thread
                 bookingResult.postValue(Resource.success(cancelledBooking));
             } catch (IllegalStateException e) {
-                // Post error result on main thread
                 bookingResult.postValue(Resource.error(e.getMessage(), null));
             } catch (Exception e) {
                 bookingResult.postValue(Resource.error("Booking cancellation failed: " + e.getMessage(), null));
             }
         });
+    }
+
+    public void updateBookingStatus(long bookingId, String newStatus) {
+        bookingResult.setValue(Resource.loading(null));
+
+        executors.diskIO().execute(() -> {
+            try {
+                bookingRepository.updateStatus(bookingId, newStatus);
+                BookingEntity updatedBooking = new BookingEntity();
+                updatedBooking.setId(bookingId);
+                updatedBooking.setStatus(newStatus);
+                bookingResult.postValue(Resource.success(updatedBooking));
+            } catch (IllegalStateException e) {
+                bookingResult.postValue(Resource.error(e.getMessage(), null));
+            } catch (Exception e) {
+                bookingResult.postValue(Resource.error("Booking status update failed: " + e.getMessage(), null));
+            }
+        });
+    }
+
+    private boolean isDayOff(String weeklyDaysOff, int dayOfWeek) {
+        if (weeklyDaysOff == null || weeklyDaysOff.isEmpty()) return false;
+        String dayStr = String.valueOf(dayOfWeek);
+        for (String d : weeklyDaysOff.split(",")) {
+            if (d.trim().equals(dayStr)) return true;
+        }
+        return false;
+    }
+
+    private int parseHour(String time) {
+        try {
+            return Integer.parseInt(time.split(":")[0]);
+        } catch (Exception e) {
+            return 9;
+        }
+    }
+
+    private int parseMinute(String time) {
+        try {
+            return Integer.parseInt(time.split(":")[1]);
+        } catch (Exception e) {
+            return 0;
+        }
     }
 }

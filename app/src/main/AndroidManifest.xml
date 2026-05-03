@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application
         android:name=".TrimlyApp"
         android:allowBackup="true"
@@ -11,6 +14,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
+        android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.Trimly">
         
         <!-- SplashActivity: Entry point with auto-login routing -->
@@ -47,7 +51,37 @@
             android:exported="false"
             android:parentActivityName=".ui.activity.BarbershopDetailActivity"
             android:theme="@style/Theme.Trimly" />
-            
+
+        <activity
+            android:name=".ui.activity.ManageBarbershopActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.activity.MainActivity"
+            android:theme="@style/Theme.Trimly" />
+
+        <activity
+            android:name=".ui.activity.AddEditBarbershopActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.activity.ManageBarbershopActivity"
+            android:theme="@style/Theme.Trimly" />
+
+        <activity
+            android:name=".ui.activity.ManageServicesActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.activity.ManageBarbershopActivity"
+            android:theme="@style/Theme.Trimly" />
+
+        <activity
+            android:name=".ui.activity.AddEditServiceActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.activity.ManageServicesActivity"
+            android:theme="@style/Theme.Trimly" />
+
+        <activity
+            android:name=".ui.activity.ManageAvailabilityActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.activity.ManageBarbershopActivity"
+            android:theme="@style/Theme.Trimly" />
+
     </application>
 
 </manifest>

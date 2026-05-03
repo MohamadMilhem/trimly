@@ -37,6 +37,9 @@ public interface BookingDao {
     @Query("SELECT * FROM bookings WHERE barbershopId = :barbershopId")
     LiveData<List<BookingEntity>> getByBarbershopId(long barbershopId);
 
+    @Query("SELECT * FROM bookings WHERE barbershopId IN (:barbershopIds)")
+    LiveData<List<BookingEntity>> getByBarbershopIds(List<Long> barbershopIds);
+
     @Query("SELECT * FROM bookings WHERE status = :status")
     LiveData<List<BookingEntity>> getByStatus(String status);
 
@@ -49,4 +52,26 @@ public interface BookingDao {
     @Transaction
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void createBookingWithSlotUpdate(BookingEntity booking);
+
+    /**
+     * Returns active (non-cancelled) bookings for a barbershop within a time range.
+     * Used for dynamic slot generation to mark already-booked time slots.
+     */
+    @Query("SELECT * FROM bookings WHERE barbershopId = :barbershopId " +
+           "AND startTime >= :rangeStart AND startTime < :rangeEnd " +
+           "AND status != 'CANCELLED' " +
+           "ORDER BY startTime ASC")
+    List<BookingEntity> getActiveBookingsByBarbershopAndTimeRange(
+        long barbershopId, long rangeStart, long rangeEnd);
+
+    /**
+     * Finds the most recent completed booking for a user at a barbershop
+     * that has not yet been reviewed. Returns null if no eligible booking exists.
+     */
+    @Query("SELECT b.id FROM bookings b " +
+           "WHERE b.clientId = :userId AND b.barbershopId = :barbershopId " +
+           "AND b.status = 'COMPLETED' " +
+           "AND b.id NOT IN (SELECT r.bookingId FROM reviews r WHERE r.userId = :userId) " +
+           "ORDER BY b.startTime DESC LIMIT 1")
+    Long findEligibleBookingForReview(long userId, long barbershopId);
 }

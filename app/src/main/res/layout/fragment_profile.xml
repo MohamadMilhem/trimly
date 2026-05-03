@@ -97,6 +97,16 @@
             android:visibility="gone"
             style="@style/Widget.Material3.Button.OutlinedButton" />
         
+        <!-- Language Selector Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/language_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/change_language"
+            app:icon="@android:drawable/ic_menu_sort_by_size"
+            style="@style/Widget.Material3.Button.OutlinedButton" />
+        
         <!-- Logout Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/logout_button"

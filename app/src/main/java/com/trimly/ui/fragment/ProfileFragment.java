@@ -10,6 +10,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.os.LocaleListCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.button.MaterialButton;
@@ -54,6 +57,7 @@ public class ProfileFragment extends Fragment {
         phoneLayout = view.findViewById(R.id.phone_layout);
         MaterialButton saveButton = view.findViewById(R.id.save_button);
         MaterialButton logoutButton = view.findViewById(R.id.logout_button);
+        MaterialButton languageButton = view.findViewById(R.id.language_button);
         manageBarbershopsButton = view.findViewById(R.id.manage_barbershops_button);
         progressBar = view.findViewById(R.id.progress_bar_profile);
         
@@ -97,8 +101,26 @@ public class ProfileFragment extends Fragment {
             startActivity(intent);
         });
         
+        languageButton.setOnClickListener(v -> showLanguageDialog());
+        
         // Logout button click handler
         logoutButton.setOnClickListener(v -> handleLogout(logoutButton));
+    }
+    
+    private void showLanguageDialog() {
+        String[] languages = {
+            getString(R.string.language_english),
+            getString(R.string.language_arabic)
+        };
+        String[] tags = {"en", "ar"};
+        
+        new AlertDialog.Builder(requireContext())
+            .setTitle(R.string.change_language)
+            .setItems(languages, (dialog, which) -> {
+                LocaleListCompat appLocale = LocaleListCompat.forLanguageTags(tags[which]);
+                AppCompatDelegate.setApplicationLocales(appLocale);
+            })
+            .show();
     }
     
     private void handleSaveProfile(MaterialButton saveButton, long userId) {

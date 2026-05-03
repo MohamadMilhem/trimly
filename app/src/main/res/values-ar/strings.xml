@@ -21,8 +21,10 @@
     <string name="passwords_mismatch">كلمات المرور غير متطابقة</string>
     <string name="registration_success">تم التسجيل بنجاح! يرجى تسجيل الدخول.</string>
     <string name="barbershop_image">صورة الصالون</string>
-    <string name="booking_service_format">خدمة #%1$d</string>
+    <string name="booking_service_format">%1$s</string>
+    <string name="booking_service_id_format">خدمة #%1$d</string>
     <string name="booking_barbershop_format">صالون #%1$d</string>
+    <string name="booking_barbershop_id_format">صالون #%1$d</string>
     <string name="featured_barbershops">صالونات مميزة</string>
     <string name="no_featured_barbershops">لا توجد صالونات مميزة</string>
     <string name="upcoming_bookings">الحجوزات القادمة</string>
@@ -58,6 +60,14 @@
     <string name="no_past_bookings">لا توجد حجوزات سابقة</string>
     <string name="cancel_booking">إلغاء الحجز</string>
     <string name="booking_cancelled">تم إلغاء الحجز بنجاح</string>
+    <string name="booking_status_updated">تم تحديث حالة الحجز</string>
+    <string name="booking_action_title">إدارة الحجز</string>
+    <string name="booking_action_confirm">تأكيد الحجز</string>
+    <string name="booking_action_complete">تحديد كمكتمل</string>
+    <string name="booking_action_no_show">تحديد كعدم حضور</string>
+    <string name="booking_action_cancel">إلغاء الحجز</string>
+    <string name="no_bookings_for_salons">لا توجد حجوزات بعد لصالوناتك</string>
+    <string name="no_past_bookings_for_salons">لا توجد حجوزات سابقة لصالوناتك</string>
 
      <string name="display_name_hint">الاسم المعروض</string>
      <string name="phone_hint">رقم الهاتف</string>
@@ -83,6 +93,8 @@
      <string name="error_invalid_latitude">خط عرض غير صحيح</string>
      <string name="error_invalid_longitude">خط طول غير صحيح</string>
      <string name="save">حفظ</string>
+     <string name="select_photo">اختيار صورة</string>
+     <string name="remove_photo">إزالة الصورة</string>
      <string name="manage_services">إدارة الخدمات</string>
      <string name="no_services_yet">لا توجد خدمات بعد. اضغط + لإضافة خدمتك الأولى.</string>
      <string name="add_service">إضافة خدمة</string>
@@ -100,15 +112,23 @@
     <string name="no_slots_for_date">لا توجد فترات لهذا التاريخ. اضغط + لإضافة التوفر.</string>
     <string name="select_start_time">اختر وقت البدء</string>
     <string name="select_end_time">اختر وقت الانتهاء</string>
+    <string name="start_hour_label">ساعة البدء</string>
+    <string name="end_hour_label">ساعة الانتهاء</string>
+    <string name="availability_period_hint">اختر بداية ونهاية فترة العمل، وسيتم تقسيم اليوم إلى فترات زمنية تلقائياً.</string>
     <string name="add_slot">إضافة فترة</string>
     <string name="delete_slot_confirm_title">حذف الفترة؟</string>
     <string name="delete_slot_confirm_message">هل أنت متأكد من حذف هذه الفترة الزمنية؟</string>
     <string name="cancel">إلغاء</string>
     <string name="error_invalid_time_range">يجب أن يكون وقت الانتهاء بعد وقت البدء</string>
     <string name="slot_added_success">تمت إضافة الفترة بنجاح</string>
+    <string name="slots_added_success">تمت إضافة فترات التوفر بنجاح</string>
     <string name="error_adding_slot">خطأ في إضافة الفترة</string>
+    <string name="slot_deleted_success">تم حذف الفترة</string>
+    <string name="slot_time_range_with_duration">%1$s - %2$s (%3$d دقيقة)</string>
 
     <string name="leave_review">اترك تقييماً</string>
+    <string name="write_review">اكتب تقييماً</string>
+    <string name="no_eligible_booking">تحتاج إلى حجز مكتمل لترك تقييم</string>
 
     <string name="review_dialog_title">قيّم تجربتك</string>
     <string name="rating_label">التقييم</string>
@@ -132,5 +152,58 @@
     <string name="favorite">المفضلة</string>
     <string name="favorite_barbershops">الصالونات المفضلة</string>
     <string name="no_favorite_barbershops">لم تقم بإضافة أي صالونات مفضلة بعد</string>
+
+    <!-- Barbershop Management Actions -->
+    <string name="barbershop_actions_title">إدارة %1$s</string>
+    <string name="action_edit_barbershop">تعديل الصالون</string>
+    <string name="action_manage_services">إدارة الخدمات</string>
+    <string name="action_manage_availability">إدارة التوفر</string>
+
+    <!-- Language Switching -->
+    <string name="language">اللغة</string>
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="change_language">تغيير اللغة</string>
+
+    <!-- Schedule Settings (AddEditBarbershop) -->
+    <string name="schedule_settings_header">ساعات العمل والجدول</string>
+    <string name="default_open_time">وقت الافتتاح</string>
+    <string name="default_close_time">وقت الإغلاق</string>
+    <string name="slot_duration">مدة الموعد</string>
+    <string name="weekly_days_off">أيام الإجازة الأسبوعية</string>
+    <string name="minutes_format">%d د</string>
+    <string name="day_sunday">الأحد</string>
+    <string name="day_monday">الإثنين</string>
+    <string name="day_tuesday">الثلاثاء</string>
+    <string name="day_wednesday">الأربعاء</string>
+    <string name="day_thursday">الخميس</string>
+    <string name="day_friday">الجمعة</string>
+    <string name="day_saturday">السبت</string>
+
+    <!-- Manage Availability (Override system) -->
+    <string name="default_schedule_summary">الجدول الافتراضي</string>
+    <string name="schedule_open_close_format">%1$s - %2$s</string>
+    <string name="slot_duration_format">مدة الموعد: %d د</string>
+    <string name="days_off_label">أيام الإجازة: %s</string>
+    <string name="add_day_off">إضافة يوم إجازة</string>
+    <string name="customize_hours">تخصيص الساعات</string>
+    <string name="edit_defaults">تعديل الإعدادات الافتراضية</string>
+    <string name="override_day_off">يوم إجازة</string>
+    <string name="override_custom_hours">ساعات مخصصة</string>
+    <string name="no_overrides_yet">لا توجد تعديلات على الجدول. الجدول الافتراضي مُفعّل.</string>
+    <string name="override_added">تمت إضافة تعديل الجدول</string>
+    <string name="override_deleted">تم حذف تعديل الجدول</string>
+    <string name="select_override_date">اختر التاريخ</string>
+    <string name="error_date_required">يرجى اختيار تاريخ</string>
+    <string name="delete_override_confirm_title">حذف التعديل؟</string>
+    <string name="delete_override_confirm_message">هل أنت متأكد من حذف هذا التعديل على الجدول؟</string>
+    <string name="day_off_on_date">يوم إجازة: %s</string>
+    <string name="custom_hours_on_date">%1$s: %2$s - %3$s</string>
+    <string name="closed_today">مغلق</string>
+    <string name="schedule_overrides_header">تعديلات الجدول</string>
+    <string name="no_days_off">لا يوجد</string>
+    <string name="custom_hours_dialog_title">تخصيص الساعات</string>
+    <string name="open_time_label">وقت الافتتاح</string>
+    <string name="close_time_label">وقت الإغلاق</string>
 
 </resources>

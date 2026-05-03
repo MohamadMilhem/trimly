@@ -49,6 +49,22 @@ public class BarbershopEntity {
     @ColumnInfo(name = "createdAt")
     private long createdAt;
     
+    /** Default opening time in "HH:mm" format (e.g. "09:00") */
+    @ColumnInfo(name = "defaultOpenTime")
+    private String defaultOpenTime;
+    
+    /** Default closing time in "HH:mm" format (e.g. "18:00") */
+    @ColumnInfo(name = "defaultCloseTime")
+    private String defaultCloseTime;
+    
+    /** Duration of each appointment slot in minutes (e.g. 30, 45, 60) */
+    @ColumnInfo(name = "slotDurationMinutes")
+    private int slotDurationMinutes;
+    
+    /** Comma-separated Calendar.DAY_OF_WEEK values for weekly days off (e.g. "6,7" for Fri+Sat) */
+    @ColumnInfo(name = "weeklyDaysOff")
+    private String weeklyDaysOff;
+    
     // Empty constructor for Room
     public BarbershopEntity() {}
     
@@ -66,6 +82,10 @@ public class BarbershopEntity {
         this.rating = rating;
         this.imageUrl = imageUrl;
         this.createdAt = createdAt;
+        this.defaultOpenTime = "09:00";
+        this.defaultCloseTime = "18:00";
+        this.slotDurationMinutes = 30;
+        this.weeklyDaysOff = "6";
     }
     
     // Getters and Setters
@@ -147,5 +167,37 @@ public class BarbershopEntity {
     
     public void setCreatedAt(long createdAt) {
         this.createdAt = createdAt;
+    }
+    
+    public String getDefaultOpenTime() {
+        return defaultOpenTime;
+    }
+    
+    public void setDefaultOpenTime(String defaultOpenTime) {
+        this.defaultOpenTime = defaultOpenTime;
+    }
+    
+    public String getDefaultCloseTime() {
+        return defaultCloseTime;
+    }
+    
+    public void setDefaultCloseTime(String defaultCloseTime) {
+        this.defaultCloseTime = defaultCloseTime;
+    }
+    
+    public int getSlotDurationMinutes() {
+        return slotDurationMinutes;
+    }
+    
+    public void setSlotDurationMinutes(int slotDurationMinutes) {
+        this.slotDurationMinutes = slotDurationMinutes;
+    }
+    
+    public String getWeeklyDaysOff() {
+        return weeklyDaysOff;
+    }
+    
+    public void setWeeklyDaysOff(String weeklyDaysOff) {
+        this.weeklyDaysOff = weeklyDaysOff;
     }
 }

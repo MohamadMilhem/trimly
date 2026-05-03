@@ -4,13 +4,25 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:background="@color/brand_blue_dark">
     
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="24dp">
         
+        <ImageView
+            android:id="@+id/app_logo"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:src="@drawable/ic_logo_internal"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="24dp"
+            android:scaleType="centerInside"/>
+
         <TextView
             android:id="@+id/register_title"
             android:layout_width="wrap_content"
@@ -18,16 +30,22 @@
             android:text="@string/register_title"
             android:textSize="32sp"
             android:textStyle="bold"
-            app:layout_constraintTop_toTopOf="parent"
+            android:textColor="@color/white"
+            android:fontFamily="serif"
+            app:layout_constraintTop_toBottomOf="@id/app_logo"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginTop="24dp"/>
+            android:layout_marginTop="16dp"/>
         
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/email_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/email_hint"
+            android:textColorHint="@color/brand_silver"
+            app:hintTextColor="@color/white"
+            app:boxStrokeColor="@color/brand_silver"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             app:layout_constraintTop_toBottomOf="@id/register_title"
             android:layout_marginTop="32dp">
             
@@ -36,6 +54,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textEmailAddress"
+                android:textColor="@color/white"
                 android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@._+-"/>
         </com.google.android.material.textfield.TextInputLayout>
         
@@ -44,6 +63,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/password_hint"
+            android:textColorHint="@color/brand_silver"
+            app:hintTextColor="@color/white"
+            app:boxStrokeColor="@color/brand_silver"
+            app:passwordToggleTint="@color/brand_silver"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             app:passwordToggleEnabled="true"
             app:layout_constraintTop_toBottomOf="@id/email_layout"
             android:layout_marginTop="16dp">
@@ -53,6 +77,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textPassword"
+                android:textColor="@color/white"
                 android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&amp;*()_+=[]{}\\|;:\',&lt;&gt;/?`~-"/>
         </com.google.android.material.textfield.TextInputLayout>
         
@@ -61,6 +86,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/confirm_password_hint"
+            android:textColorHint="@color/brand_silver"
+            app:hintTextColor="@color/white"
+            app:boxStrokeColor="@color/brand_silver"
+            app:passwordToggleTint="@color/brand_silver"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             app:passwordToggleEnabled="true"
             app:layout_constraintTop_toBottomOf="@id/password_layout"
             android:layout_marginTop="16dp">
@@ -70,6 +100,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textPassword"
+                android:textColor="@color/white"
                 android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&amp;*()_+=[]{}\\|;:\',&lt;&gt;/?`~-"/>
         </com.google.android.material.textfield.TextInputLayout>
         
@@ -79,6 +110,7 @@
             android:layout_height="wrap_content"
             android:text="@string/role_label"
             android:textSize="16sp"
+            android:textColor="@color/white"
             app:layout_constraintTop_toBottomOf="@id/confirm_password_layout"
             app:layout_constraintStart_toStartOf="parent"
             android:layout_marginTop="24dp"/>
@@ -97,6 +129,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/role_customer"
+                android:textColor="@color/white"
+                android:buttonTint="@color/brand_silver"
                 android:checked="true"/>
             
             <RadioButton
@@ -104,6 +138,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:textColor="@color/white"
+                android:buttonTint="@color/brand_silver"
                 android:text="@string/role_barber"/>
         </RadioGroup>
         
@@ -113,6 +149,8 @@
             android:layout_height="wrap_content"
             android:text="@string/register_button"
             android:textSize="16sp"
+            android:backgroundTint="@color/brand_silver"
+            android:textColor="@color/brand_blue_dark"
             app:layout_constraintTop_toBottomOf="@id/role_group"
             android:layout_marginTop="24dp"/>
         
@@ -121,19 +159,21 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/login_link"
-            android:textColor="?attr/colorPrimary"
+            android:textColor="@color/brand_silver"
             android:clickable="true"
             android:focusable="true"
             app:layout_constraintTop_toBottomOf="@id/register_button"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginTop="16dp"/>
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="24dp"/>
         
         <ProgressBar
             android:id="@+id/progress_bar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:visibility="gone"
+            android:indeterminateTint="@color/brand_silver"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"

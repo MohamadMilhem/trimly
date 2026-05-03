@@ -33,6 +33,9 @@ public interface AvailabilitySlotDao {
     @Query("SELECT * FROM availability_slots WHERE barbershopId = :barbershopId AND startTime = :startTime LIMIT 1")
     AvailabilitySlotEntity findByBarbershopAndTime(long barbershopId, long startTime);
 
+    @Query("SELECT * FROM availability_slots WHERE barbershopId = :barbershopId AND startTime <= :startTime AND endTime >= :endTime AND isBooked = 0 ORDER BY startTime ASC LIMIT 1")
+    AvailabilitySlotEntity findContainingAvailableSlot(long barbershopId, long startTime, long endTime);
+
     @Query("SELECT * FROM availability_slots WHERE barbershopId = :barbershopId")
     LiveData<List<AvailabilitySlotEntity>> getByBarbershopId(long barbershopId);
 

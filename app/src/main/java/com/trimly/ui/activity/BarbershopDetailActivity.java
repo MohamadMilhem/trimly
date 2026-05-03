@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -14,15 +15,21 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.trimly.R;
+import com.bumptech.glide.Glide;
+import com.trimly.data.local.AppDatabase;
+import com.trimly.data.local.dao.BookingDao;
 import com.trimly.data.repository.BarbershopRepository;
 import com.trimly.data.repository.ServiceRepository;
 import com.trimly.ui.adapter.ServiceAdapter;
+import com.trimly.util.AppExecutors;
+import com.trimly.util.SessionManager;
 
 import java.util.Locale;
 
 import androidx.lifecycle.ViewModelProvider;
-import com.trimly.data.local.entity.ReviewEntity;
+import com.trimly.data.local.entity.ReviewWithProfile;
 import com.trimly.ui.adapter.ReviewAdapter;
+import com.trimly.ui.fragment.ReviewDialogFragment;
 import com.trimly.viewmodel.ReviewViewModel;
 import com.trimly.viewmodel.FavoriteViewModel;
 import android.view.View;
@@ -47,7 +54,9 @@ public class BarbershopDetailActivity extends AppCompatActivity {
     private TextView averageRatingText;
     private TextView noReviewsText;
     private Button bookNowButton;
+    private com.google.android.material.button.MaterialButton writeReviewButton;
     private ImageButton favoriteButton;
+    private ImageView barbershopImageView;
     private RecyclerView recyclerView;
     private RecyclerView reviewsRecyclerView;
     private ProgressBar progressBar;
@@ -93,7 +102,9 @@ public class BarbershopDetailActivity extends AppCompatActivity {
         averageRatingText = findViewById(R.id.text_average_rating);
         noReviewsText = findViewById(R.id.text_no_reviews);
         bookNowButton = findViewById(R.id.button_book_now);
+        writeReviewButton = findViewById(R.id.button_write_review);
         favoriteButton = findViewById(R.id.button_favorite);
+        barbershopImageView = findViewById(R.id.image_barbershop);
         recyclerView = findViewById(R.id.recycler_view_services);
         reviewsRecyclerView = findViewById(R.id.recycler_view_reviews);
         progressBar = findViewById(R.id.progress_bar_barbershop_detail);
@@ -114,16 +125,11 @@ public class BarbershopDetailActivity extends AppCompatActivity {
 
     private void setupRecyclerView() {
         serviceAdapter = new ServiceAdapter(service -> {
-            com.trimly.ui.dialog.ServiceSelectionDialog dialog = 
-                com.trimly.ui.dialog.ServiceSelectionDialog.newInstance(getIntent().getLongExtra(EXTRA_BARBERSHOP_ID, -1));
-            dialog.setOnServiceSelectedListener(s -> {
-                android.content.Intent intent = new android.content.Intent(this, SlotSelectionActivity.class);
-                intent.putExtra(SlotSelectionActivity.EXTRA_BARBERSHOP_ID, getIntent().getLongExtra(EXTRA_BARBERSHOP_ID, -1));
-                intent.putExtra(SlotSelectionActivity.EXTRA_SERVICE_ID, s.getId());
-                intent.putExtra(SlotSelectionActivity.EXTRA_SERVICE_NAME, s.getName());
-                startActivity(intent);
-            });
-            dialog.show(getSupportFragmentManager(), "service_selection");
+            android.content.Intent intent = new android.content.Intent(this, SlotSelectionActivity.class);
+            intent.putExtra(SlotSelectionActivity.EXTRA_BARBERSHOP_ID, getIntent().getLongExtra(EXTRA_BARBERSHOP_ID, -1));
+            intent.putExtra(SlotSelectionActivity.EXTRA_SERVICE_ID, service.getId());
+            intent.putExtra(SlotSelectionActivity.EXTRA_SERVICE_NAME, service.getName());
+            startActivity(intent);
         }, null);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(serviceAdapter);
@@ -144,6 +150,13 @@ public class BarbershopDetailActivity extends AppCompatActivity {
                 ratingText.setText(String.format(Locale.getDefault(), "%.1f", barbershop.getRating()));
                 locationText.setText(barbershop.getLocation());
                 phoneText.setText("(555) 123-4567");
+
+                Glide.with(this)
+                    .load(barbershop.getImageUrl())
+                    .placeholder(android.R.drawable.ic_menu_gallery)
+                    .error(android.R.drawable.ic_menu_gallery)
+                    .centerCrop()
+                    .into(barbershopImageView);
                 
                 if (getSupportActionBar() != null) {
                     getSupportActionBar().setTitle(barbershop.getName());
@@ -156,7 +169,7 @@ public class BarbershopDetailActivity extends AppCompatActivity {
             bookNowButton.setEnabled(services != null && !services.isEmpty());
         });
 
-        reviewViewModel.getReviews(barbershopId).observe(this, reviews -> {
+        reviewViewModel.getReviewsWithProfile(barbershopId).observe(this, reviews -> {
             if (reviews == null || reviews.isEmpty()) {
                 noReviewsText.setVisibility(View.VISIBLE);
                 reviewsRecyclerView.setVisibility(View.GONE);
@@ -168,6 +181,7 @@ public class BarbershopDetailActivity extends AppCompatActivity {
                 reviewAdapter.setReviews(reviews);
                 averageRatingText.setText(calculateAverageRating(reviews));
             }
+            setupWriteReviewButton(barbershopId);
         });
 
         favoriteViewModel.isFavorite(barbershopId).observe(this, isFavorite -> {
@@ -198,12 +212,44 @@ public class BarbershopDetailActivity extends AppCompatActivity {
                 }
             }
         });
+
     }
 
-    private String calculateAverageRating(List<ReviewEntity> reviews) {
+    private void setupWriteReviewButton(long barbershopId) {
+        SessionManager sessionManager = SessionManager.getInstance(this);
+        long userId = sessionManager.getUserId();
+        String role = sessionManager.getRole();
+
+        if (userId == -1 || "BARBER_OWNER".equalsIgnoreCase(role)) {
+            writeReviewButton.setVisibility(View.GONE);
+            return;
+        }
+
+        BookingDao bookingDao = AppDatabase.getInstance(getApplication()).bookingDao();
+
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            Long eligibleBookingId = bookingDao.findEligibleBookingForReview(userId, barbershopId);
+            runOnUiThread(() -> {
+                if (eligibleBookingId != null) {
+                    writeReviewButton.setVisibility(View.VISIBLE);
+                    writeReviewButton.setOnClickListener(v -> {
+                        ReviewDialogFragment dialog = ReviewDialogFragment.newInstance(eligibleBookingId, barbershopId);
+                        dialog.show(getSupportFragmentManager(), "write_review");
+                    });
+                } else {
+                    writeReviewButton.setVisibility(View.VISIBLE);
+                    writeReviewButton.setOnClickListener(v -> {
+                        Toast.makeText(this, R.string.no_eligible_booking, Toast.LENGTH_SHORT).show();
+                    });
+                }
+            });
+        });
+    }
+
+    private String calculateAverageRating(List<ReviewWithProfile> reviews) {
         float sum = 0;
-        for (ReviewEntity review : reviews) {
-            sum += review.getRating();
+        for (ReviewWithProfile rwp : reviews) {
+            sum += rwp.getReview().getRating();
         }
         float average = sum / reviews.size();
         return String.format(Locale.getDefault(), getString(R.string.average_rating_format), average, reviews.size());

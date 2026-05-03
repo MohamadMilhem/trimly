@@ -24,10 +24,18 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
     public interface OnReviewClickListener {
         void onReviewClick(BookingEntity booking);
     }
+
+    public interface OnBookingClickListener {
+        void onBookingClick(BookingEntity booking);
+    }
     
     private final OnCancelClickListener cancelListener;
     private OnReviewClickListener reviewListener;
+    private OnBookingClickListener bookingClickListener;
+    private boolean ownerMode;
     private java.util.Map<Long, Boolean> reviewExistenceMap = new java.util.HashMap<>();
+    private java.util.Map<Long, String> serviceNameMap = new java.util.HashMap<>();
+    private java.util.Map<Long, String> barbershopNameMap = new java.util.HashMap<>();
     
     public BookingAdapter(OnCancelClickListener cancelListener) {
         super(DIFF_CALLBACK);
@@ -40,6 +48,21 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
     
     public void setReviewExistence(java.util.Map<Long, Boolean> reviewExistence) {
         this.reviewExistenceMap = reviewExistence;
+        notifyDataSetChanged();
+    }
+
+    public void setOnBookingClickListener(OnBookingClickListener listener) {
+        this.bookingClickListener = listener;
+    }
+
+    public void setOwnerMode(boolean ownerMode) {
+        this.ownerMode = ownerMode;
+        notifyDataSetChanged();
+    }
+
+    public void setNameMaps(java.util.Map<Long, String> serviceNames, java.util.Map<Long, String> barbershopNames) {
+        this.serviceNameMap = serviceNames != null ? serviceNames : new java.util.HashMap<>();
+        this.barbershopNameMap = barbershopNames != null ? barbershopNames : new java.util.HashMap<>();
         notifyDataSetChanged();
     }
     
@@ -98,9 +121,25 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
         }
         
         void bind(BookingEntity booking) {
-            // Temporary: Display IDs
-            serviceTextView.setText(itemView.getContext().getString(R.string.booking_service_format, booking.getServiceId()));
-            barbershopTextView.setText(itemView.getContext().getString(R.string.booking_barbershop_format, booking.getBarbershopId()));
+            itemView.setOnClickListener(v -> {
+                if (bookingClickListener != null) {
+                    bookingClickListener.onBookingClick(booking);
+                }
+            });
+
+            String serviceName = serviceNameMap.get(booking.getServiceId());
+            if (serviceName != null) {
+                serviceTextView.setText(itemView.getContext().getString(R.string.booking_service_format, serviceName));
+            } else {
+                serviceTextView.setText(itemView.getContext().getString(R.string.booking_service_id_format, booking.getServiceId()));
+            }
+
+            String barbershopName = barbershopNameMap.get(booking.getBarbershopId());
+            if (barbershopName != null) {
+                barbershopTextView.setText(barbershopName);
+            } else {
+                barbershopTextView.setText(itemView.getContext().getString(R.string.booking_barbershop_id_format, booking.getBarbershopId()));
+            }
             
             // Format date/time from timestamp
             SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy hh:mm a", Locale.getDefault());
@@ -126,7 +165,7 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
             statusTextView.setBackgroundColor(backgroundColor);
             
             // Show cancel button only for PENDING/CONFIRMED bookings
-            if ("PENDING".equals(status) || "CONFIRMED".equals(status)) {
+            if (!ownerMode && ("PENDING".equals(status) || "CONFIRMED".equals(status))) {
                 cancelButton.setVisibility(View.VISIBLE);
                 cancelButton.setOnClickListener(v -> {
                     if (cancelListener != null) {
@@ -137,7 +176,7 @@ public class BookingAdapter extends ListAdapter<BookingEntity, BookingAdapter.Vi
                 cancelButton.setVisibility(View.GONE);
             }
             
-            if ("COMPLETED".equals(status)) {
+            if (!ownerMode && "COMPLETED".equals(status)) {
                 boolean hasReview = reviewExistenceMap.getOrDefault(booking.getId(), false);
                 if (!hasReview) {
                     leaveReviewButton.setVisibility(View.VISIBLE);

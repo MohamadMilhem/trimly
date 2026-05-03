@@ -27,6 +27,9 @@ public interface ServiceDao {
     @Query("SELECT * FROM services WHERE id = :id")
     LiveData<ServiceEntity> getById(long id);
 
+    @Query("SELECT * FROM services WHERE id = :id LIMIT 1")
+    ServiceEntity getByIdSync(long id);
+
     @Query("SELECT * FROM services WHERE barbershopId = :barbershopId")
     LiveData<List<ServiceEntity>> getByBarbershopId(long barbershopId);
 
